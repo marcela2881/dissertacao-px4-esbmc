@@ -12,24 +12,26 @@ dessa primeira campanha; os resultados da segunda, com dez módulos
 complementares e a validação em bancada, estão na
 Seção~\ref{sec:resultados-segunda-campanha}.}
 
-\revisao{O resultado principal da campanha é a evidência limitada em
-nível de modelo: dez dos doze módulos, cobrindo as principais classes de
+\revisao{O resultado principal da primeira campanha é uma evidência limitada,
+em nível de modelo: dez dos doze módulos, que cobrem as principais classes de
 entrada não confiável, verificam-se livres de violações de segurança de memória
 e de \textit{overflow}} \corr{das classes habilitadas, nos caminhos alcançados
-sob $k = 10$\artigo{; a reexecução com as asserções de desenrolamento ligadas
+sob $k = 10$\artigo{. A reexecução com as asserções de desenrolamento ligadas
 mostrou que nenhum laço desses dez \textit{harnesses} excede o limite
-(Seção~\ref{sec:config-experimental})} --- qualificação cujo alcance exato é discutido na
-Seção~\ref{sec:ameacas-validade}.} \revisao{O resultado secundário é
-a triagem disciplinada de três contraexemplos, que levou a três conclusões
-distintas: um falso positivo por guarda omitida no contador de FIFO do BMI088, refutado \artigo{na
-conferência contra o código de produção}; uma observação de temperatura no BMI088 recusada pelos
-mantenedores; e um \textit{underflow} de inteiro sem sinal no driver GPS uBlox}
-\artigo{,
-proposto upstream como endurecimento defensivo (PR~\#27576) e posteriormente
-mostrado inalcançável no driver de produção, o que o torna um falso positivo por pré-condição ampla}\revisao{. Essa distinção entre os três
-casos é ela própria um resultado: contraexemplos de BMC expõem estados
-alcançáveis no modelo que o código de produção pode nunca alcançar, de modo que
-a triagem e a revisão pela comunidade são companhias necessárias às provas.}
+(Seção~\ref{sec:config-experimental})}. O alcance exato dessa qualificação é
+discutido na Seção~\ref{sec:ameacas-validade}.}
+
+\revisao{O resultado secundário é a triagem de três contraexemplos, que levou a
+três conclusões distintas. O contador de FIFO do BMI088 era um falso positivo
+por guarda omitida, refutado \artigo{na conferência contra o código de produção}.
+A observação de temperatura do BMI088 foi recusada pelos mantenedores. O
+\textit{underflow} de inteiro sem sinal no driver GPS uBlox foi proposto
+\textit{upstream} como endurecimento defensivo (PR~\#27576) e, depois, mostrado
+inalcançável no driver de produção, o que o torna um falso positivo por
+pré-condição ampla. Essa distinção entre os três casos é ela própria um
+resultado: contraexemplos de BMC expõem estados alcançáveis no modelo que o
+código de produção pode nunca alcançar, de modo que a triagem e a revisão pela
+comunidade são companhias necessárias às provas.}
 
 \section{Configuração Experimental}
 \label{sec:config-experimental}
