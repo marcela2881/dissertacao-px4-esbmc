@@ -192,7 +192,7 @@ uma consequência do custo computacional.}
 
 %% LC 23: etapa reescrita distinguindo as duas campanhas.
 %% LC 22: explicacao de nao determinismo mantida so aqui.
-\corr{A instrumentação tem por finalidade abstrair as entradas e saídas de \textit{hardware}, as chamadas ao sistema operacional NuttX e as dependências de outros módulos. Para isso, utiliza-se a primitiva \texttt{nondet\_T()}, em que \texttt{T} representa o tipo do dado. Essa primitiva permite ao verificador considerar qualquer valor representável por esse tipo, incluindo condições extremas, dados inválidos e respostas inesperadas do \textit{hardware}, sem exigir a enumeração manual de casos de teste~\cite{Cordeiro2012,ESBMC_GitHub}. Por exemplo, \texttt{nondet\_uint8()} representa qualquer valor entre $0$ e $255$.}
+\corr{A instrumentação abstrai as entradas e saídas de \textit{hardware}, as chamadas ao sistema operacional NuttX e as dependências de outros módulos. Para isso, usa-se a primitiva \texttt{nondet\_T()}, em que \texttt{T} é o tipo do dado. Ela faz o verificador considerar qualquer valor representável por esse tipo, inclusive condições extremas, dados inválidos e respostas inesperadas do \textit{hardware}, sem exigir que os casos de teste sejam enumerados à mão~\cite{Cordeiro2012,ESBMC_GitHub}. Por exemplo, \texttt{nondet\_uint8()} representa qualquer valor entre $0$ e $255$.}
 
 \corr{As duas campanhas aplicam essa abstração de formas diferentes. Na
 \textbf{primeira}, os \textit{harnesses} não contêm funções de \textit{stub}: os
@@ -207,16 +207,7 @@ parâmetros e o registro de mensagens ---, que preservam a assinatura original e
 devolvem valores não determinísticos (Seção~\ref{sec:segunda-campanha}).}
 
 %% LC 07: pre-condicoes tabuladas e justificadas.
-\corr{Os valores não determinísticos, porém, não ficam irrestritos: cada
-\textit{harness} restringe parte das entradas por pré-condições
-(\texttt{\_\_ESBMC\_assume}), seja para refletir a faixa que o código de produção
-de fato recebe, seja para concentrar a busca numa região de interesse. Essas
-restrições delimitam o alcance de cada veredito e estão tabuladas, com a
-justificativa de cada uma, na Tabela~\ref{tab:hipoteses-harness}. Pré-condições
-estreitas demais podem mascarar defeitos; pré-condições largas demais admitem
-estados que o driver real rejeita e produzem falsos positivos --- o mecanismo do
-candidato do contador de FIFO. Por isso, toda violação passa pela conferência
-contra o código de produção da etapa~(v).}
+\corr{Os valores não determinísticos, porém, não ficam irrestritos. Cada \textit{harness} restringe parte das entradas por pré-condições (\texttt{\_\_ESBMC\_assume}), seja para refletir a faixa que o código de produção de fato recebe, seja para concentrar a busca numa região de interesse. Essas restrições delimitam o alcance de cada veredito e estão tabuladas, com a justificativa de cada uma, na Tabela~\ref{tab:hipoteses-harness}. Pré-condições estreitas demais podem mascarar defeitos; largas demais admitem estados que o driver real rejeita e produzem falsos positivos, como no candidato do contador de FIFO. Por isso, toda violação passa pela conferência contra o código de produção da etapa~(v).}
 
 \begin{table}[!htb]
 \centering
@@ -258,7 +249,7 @@ contra o código de produção da etapa~(v).}
 
 
 %% LC 08: citacao Godefroid2005 removida.
-\corr{A restrição de 1 a 12 células refere-se exclusivamente ao \textit{harness} do módulo Battery Monitor da primeira campanha. Ela não representa uma restrição aplicada ao driver \texttt{batmon} da segunda campanha, que foi analisado separadamente e cujo achado envolve configurações de 16 células. Portanto, os resultados do Battery Monitor da primeira campanha não cobrem os cenários de 15S e 16S investigados na segunda. Para verificar se o limite alterava o veredito do módulo, o \textit{harness} foi reexecutado pela autora em 23/11/2026 com o limite superior elevado de 12 para 16 células (ESBMC~8.2.0, Z3, \texttt{--unwind 10 --overflow-check --no-unwinding-assertions}): resultado \textsc{verification successful}, em 190~s. Numa nova execução, em 23/11/2026, com limite de 900~s e com outro experimento rodando em paralelo na mesma máquina, o veredito foi o mesmo, em 278~s; com o limite de 120~s das execuções separadas, as três tentativas ficaram sem veredito (Seção~\ref{sec:resultados-gerais}). A diferença de tempo entre as duas execuções bem-sucedidas é compatível com a concorrência por processador e memória, e por isso só o veredito é comparável. Esse resultado diz respeito ao módulo Battery Monitor e não ao defeito do \texttt{batmon}, que é de outro módulo.}
+\corr{A restrição de 1 a 12 células vale só para o \textit{harness} do Battery Monitor da primeira campanha. Ela não se aplica ao driver \texttt{batmon} da segunda campanha, analisado à parte e cujo achado envolve configurações de 16 células; portanto, os resultados do Battery Monitor não cobrem os cenários de 15S e 16S da segunda. Para saber se o limite alterava o veredito, a autora reexecutou o \textit{harness} em 23/11/2026 com o limite elevado de 12 para 16 células (ESBMC~8.2.0, Z3, \texttt{--unwind 10 --overflow-check --no-unwinding-assertions}): o resultado foi \textsc{verification successful}, em 190~s. Numa nova execução no mesmo dia, com limite de 900~s e outro experimento rodando em paralelo na mesma máquina, o veredito foi o mesmo, em 278~s; com o limite de 120~s das execuções separadas, as três tentativas ficaram sem veredito (Seção~\ref{sec:resultados-gerais}). A diferença de tempo é compatível com a concorrência por processador e memória, e por isso só o veredito é comparável. O resultado diz respeito ao Battery Monitor, e não ao defeito do \texttt{batmon}, que é de outro módulo.}
 
 \corr{Para cada módulo, um arquivo de \textit{harness} centraliza as entradas
 não determinísticas, as pré-condições, as funções de teste e a função de
@@ -700,8 +691,7 @@ esses módulos se inserem.
 \section{Instrumentação e Preparação do Código}
 \label{sec:instrumentacao}
 
-A verificação formal de firmware embarcado apresenta desafios relacionados a
-dependências de hardware. O PX4 utiliza intensivamente a HAL do NuttX e as bibliotecas de comunicação I2C, SPI e UART~\cite{PX4_Documentation}. Executar o verificador sobre o código original resultaria em falhas de compilação pela ausência dessas dependências no ambiente de verificação.
+Verificar firmware embarcado esbarra nas dependências de \textit{hardware}. O PX4 usa intensamente a HAL do NuttX e as bibliotecas de comunicação I2C, SPI e UART~\cite{PX4_Documentation}, e executar o verificador sobre o código original falharia na compilação, porque essas dependências não existem no ambiente de verificação.
 
 %% LC 22: explicacao de nao determinismo removida daqui.
 \corr{A Etapa~(ii) descreveu como essas dependências são abstraídas por valores
@@ -777,9 +767,7 @@ motivação da segunda campanha.}
 \section{Propriedades Verificadas}
 \label{sec:propriedades}
 
-As propriedades de segurança foram organizadas em duas categorias: automáticas,
-verificadas pelo ESBMC a partir das flags de configuração, e customizadas,
-expressas por assertions inseridas no código.
+Esta seção detalha as duas categorias de propriedades apresentadas na etapa~(iii): as automáticas, ativadas por \textit{flags} do ESBMC, e as customizadas, escritas como \textit{assertions} nos \textit{harnesses}.
 
 \subsection{Propriedades Automáticas}
 
@@ -1175,4 +1163,4 @@ propriedades, e não de desacordo sobre a existência das violações.}
 \section{Resumo}
 \label{sec:resumo-metodologia}
 
-Este capítulo apresentou a metodologia de verificação formal aplicada ao PX4 Autopilot com o ESBMC. O procedimento foi organizado em oito etapas e aplicado em duas campanhas, que abrangeram 22 módulos distintos. Foram descritos os critérios de seleção dos módulos, a abstração das dependências de \textit{hardware} e do NuttX, a definição das propriedades de segurança e a configuração do verificador. Também foram apresentados os procedimentos de análise dos contraexemplos, conferência com o código de produção, validação cruzada com o CBMC e verificação de correções. A aplicação ao GPS uBlox ilustrou o fluxo da primeira campanha; a segunda ampliou a análise para dez módulos complementares e incorporou a execução do código original sob sanitizadores. Os resultados quantitativos, bem como a classificação e a discussão dos achados, são apresentados no Capítulo~\ref{cap:experimentos}.
+Este capítulo descreveu a metodologia aplicada ao PX4 Autopilot com o ESBMC: oito etapas, duas campanhas e 22 módulos distintos. Partiu-se dos critérios de seleção dos módulos e da abstração das dependências de \textit{hardware} e do NuttX; seguiram-se a definição das propriedades de segurança, a configuração do verificador e a análise dos contraexemplos, com conferência contra o código de produção, validação cruzada com o CBMC e verificação de correções. O GPS uBlox ilustrou o fluxo da primeira campanha. A segunda ampliou a análise para dez módulos complementares e passou a executar o código original sob sanitizadores. Os resultados quantitativos, a classificação e a discussão dos achados ficam no Capítulo~\ref{cap:experimentos}.
