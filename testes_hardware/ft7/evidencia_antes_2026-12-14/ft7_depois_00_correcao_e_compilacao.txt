@@ -1,0 +1,20 @@
+DEPOIS: firmware com a correcao do PR 28600 (patch correcao_upstream_pr28600.patch) aplicado sobre 8be2590c15.
+
+$ git apply --check .../correcao_upstream_pr28600.patch  -> aplica limpo
+$ grep -n "sizeof(_readbuf)" src/drivers/wind_sensor/ft_technologies/ft7_technologies.cpp
+163:            if (_byte_counter < (int)sizeof(_readbuf)) {
+201:                    memset(_readbuf, 0, sizeof(_readbuf));
+$ git diff --stat src/drivers/wind_sensor/ft_technologies/ft7_technologies.cpp
+ 1 file changed, 23 insertions(+), 8 deletions(-)      (diff completo: 64 linhas)
+
+$ make px4_fmu-v6xrt_default
+ flash: 2437604 B / 3968 KB (59.99%); sram 102780 B; itcm 226616 B
+ [272/272] Creating .../build/px4_fmu-v6xrt_default/px4_fmu-v6xrt_default.px4
+
+$ ls -l build/px4_fmu-v6xrt_default/*.px4
+-rw-r--r-- 1 bruno bruno 2202891 Dec 14 00:22 px4_fmu-v6xrt_default.px4
+$ md5sum build/px4_fmu-v6xrt_default/*.px4
+9ec572043d9d4263710aa15dffa2a2b0  px4_fmu-v6xrt_default.px4
+
+Configuracao local da placa igual a do ANTES (default.px4board com FT_TECHNOLOGIES e ROBOCLAW habilitados).
+Copiado para C:\Users\marce\Documents\ft7_ensaio\px4_fmu-v6xrt_default_ft7_DEPOIS.px4
