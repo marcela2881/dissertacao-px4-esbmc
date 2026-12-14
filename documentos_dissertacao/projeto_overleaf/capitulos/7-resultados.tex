@@ -16,7 +16,7 @@ Seção~\ref{sec:resultados-segunda-campanha}.}
 em nível de modelo: dez dos doze módulos, que cobrem as principais classes de
 entrada não confiável, verificam-se livres de violações de segurança de memória
 e de \textit{overflow}} \corr{das classes habilitadas, nos caminhos alcançados
-sob $k = 10$\artigo{. A reexecução com as asserções de desenrolamento ligadas
+sob os respectivos limites de desenrolamento ($k = 10$, $k = 15$ ou $k = 300$, conforme o módulo)\artigo{. A reexecução com as asserções de desenrolamento ligadas
 mostrou que nenhum laço desses dez \textit{harnesses} excede o limite
 (Seção~\ref{sec:config-experimental})}. O alcance exato dessa qualificação é
 discutido na Seção~\ref{sec:ameacas-validade}.}
@@ -80,7 +80,7 @@ veredito cobre \artigo{correspondentemente} menos propriedades. A aritmética de
 flutuante usa a codificação SMT padrão do ESBMC
 (\texttt{--floatbv})~\cite{Gadelha2020}.
 
-Como \texttt{--no-unwinding-assertions} está ativo, laços que excedem $k = 10$
+Como \texttt{--no-unwinding-assertions} está ativo, laços que excedem o limite $k$ de cada módulo ($k = 10$ na maioria)
 são truncados silenciosamente --- consequência discutida na
 Seção~\ref{sec:ameacas-validade} \artigo{e verificada a seguir}.
 
@@ -245,7 +245,7 @@ arquivos \texttt{test\_*.cpp} do repositório de artefatos.
 
 \revisao{Em vez de reportar percentual de cobertura de linhas --- que
 seria enganoso, já que cada harness abstrai a maior parte do seu módulo e
-explora apenas caminhos alcançáveis sob $k = 10$ --- a cobertura é
+explora apenas caminhos alcançáveis sob o limite $k$ de cada módulo --- a cobertura é
 caracterizada por \textbf{classe de entrada}, conforme a última coluna da
 Tabela~\ref{tab:modulos}.}
 
@@ -1692,7 +1692,7 @@ GPS, nem no MAVLink e no EKF2 com \texttt{--unwind 10}, nas re-execuções com a
 versão 8.1 (\texttt{validacao\_esbmc\_8.1/} no repositório); e a validação
 cruzada com o CBMC é parcial no GPS, pois só termina com limites reduzidos.}
 
-\corr{O limite de desenrolamento também é ameaça à validade interna.} A verificação foi limitada a $k = 10$ e, com
+\corr{O limite de desenrolamento também é ameaça à validade interna.} A verificação foi limitada ao $k$ de cada módulo ($k = 10$ na maioria, $15$ no Navigator e $300$ no MAVLink) e, com
 \texttt{--no-unwinding-assertions} habilitado, laços que excedem o limite são
 truncados silenciosamente --- de modo que um veredito \textsc{successful} pode
 ocultar falsos negativos mesmo abaixo da profundidade operacional pretendida.
