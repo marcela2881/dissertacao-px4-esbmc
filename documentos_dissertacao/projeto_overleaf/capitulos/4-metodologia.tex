@@ -188,13 +188,6 @@ tornou conhecida durante a primeira rodada e informou a configuração das segui
 é, portanto, um mecanismo de organização do trabalho e de priorização por criticidade, e não
 uma consequência do custo computacional.}
 
-A organização em rodadas reflete essa priorização: a primeira rodada concentra
-os drivers de sensores e comunicação de maior criticidade, cuja falha pode
-comprometer toda a missão; as rodadas subsequentes ampliam a cobertura para
-monitoramento, estimação de estado e navegação. Esse escalonamento permite
-identificar \revisao{candidatos} de alto impacto antes de investir tempo de
-verificação em módulos auxiliares.
-
 \subsection{Etapa~(ii) --- Instrumentação com \textit{Stubs}}
 
 %% LC 23: etapa reescrita distinguindo as duas campanhas.
@@ -635,21 +628,19 @@ que a amostra não é estatisticamente representativa do PX4
 (Seção~\ref{sec:ameacas-validade}).
 
 \corr{Assim, a criticidade operacional foi utilizada na formação do conjunto candidato, por elicitação junto à equipe SAGRES; o Algoritmo~\ref{alg:selecao} formaliza apenas a filtragem técnica posterior. A criticidade não foi convertida em uma pontuação nem aplicada como limiar quantitativo.}
-A aplicação do procedimento ao PX4 Autopilot (ramo main, commit 8be2590c15) resultou em um conjunto de 12 módulos, organizados em três rodadas conforme descrito na Seção~\ref{sec:visao-geral}. Os quatro módulos da primeira rodada foram selecionados por sua criticidade direta para a segurança de voo: drivers de sensores (IMU BMI088 e GPS uBlox), \corr{comunicação (MAVLink, \textit{buffer} de transmissão)} e controle de entrada (Expo RC). As rodadas subsequentes ampliam a cobertura para monitoramento de sistema, navegação e estimação de estado.
+Aplicado ao PX4 Autopilot (ramo main, commit 8be2590c15), o procedimento resultou em 12 módulos, organizados em três rodadas conforme a Seção~\ref{sec:visao-geral}. Os quatro da primeira rodada foram escolhidos por sua criticidade direta para a segurança de voo: drivers de sensores (IMU BMI088 e GPS uBlox), \corr{comunicação (MAVLink, \textit{buffer} de transmissão)} e controle de entrada (Expo RC). As rodadas seguintes ampliam a cobertura para monitoramento de sistema, navegação e estimação de estado.
 
 %% LC 19: citacao deSorbo2022 removida.
-\corr{Foram priorizados componentes cuja falha pode resultar na perda de
-controle do VANT ou na execução incorreta de missões autônomas.}
+\corr{Em todos os casos, priorizaram-se componentes cuja falha pode resultar na perda de controle do VANT ou na execução incorreta de missões autônomas.}
 Os resultados quantitativos da verificação de cada módulo \revisao{(veredito, achados e tempo de execução)} são apresentados no Capítulo~\ref{cap:experimentos} (Experimentos e Resultados), juntamente com a discussão dos contraexemplos e das decisões de configuração do ESBMC específicas para cada módulo.
 
-O driver IMU BMI088 integra acelerômetro e
-giroscópio via SPI~\cite{PX4_Documentation}, realizando a leitura de
-registradores, a conversão de dados brutos para unidades físicas (m/s² e rad/s),
- a aplicação de calibração e a leitura de temperatura. Dados incorretos da IMU
-propagam-se para a estimação de atitude e podem causar instabilidade de
-voo~\cite{Siddiqi2022}. O driver GPS uBlox realiza o parsing de mensagens do
+Os primeiros módulos são drivers de sensores. O driver da IMU BMI088 integra acelerômetro e
+giroscópio via SPI~\cite{PX4_Documentation}: lê registradores, converte os dados brutos para
+unidades físicas (m/s² e rad/s), aplica a calibração e lê a temperatura. Dados incorretos da
+IMU propagam-se para a estimação de atitude e podem causar instabilidade de
+voo~\cite{Siddiqi2022}. O driver GPS uBlox interpreta mensagens do
 protocolo UBX via UART~\cite{PX4_Documentation}; falhas no parser podem
-corromper as coordenadas e comprometer funções de failsafe, como Return-to-Launch.
+corromper as coordenadas e comprometer funções de \textit{failsafe}, como o Return-to-Launch.
 %% LC 20: renomeado "MAVLink (buffer de transmissao)".
 \corr{O módulo MAVLink implementa o protocolo de comunicação entre o autopiloto
 e a estação de controle~\cite{Ficco2022, Hamza2024}. O \textit{harness} deste
@@ -663,10 +654,8 @@ o tamanho máximo de pacote. Por isso, o módulo é referido neste texto como
 controle remoto, com aritmética de ponto flutuante; a função verificada é
 \texttt{math::expo()}, definida em
 \texttt{src/lib/mathlib/math/Functions.hpp} no commit \texttt{8be2590c15}.}
-Os módulos das rodadas seguintes ampliam a
-cobertura para monitoramento, navegação e estimação de estado. A
-Figura~\ref{fig:px4-modular} mostra a organização modular em que eles se
-inserem.
+A Figura~\ref{fig:px4-modular} mostra a organização modular do PX4 em que
+esses módulos se inserem.
 
 \begin{figure}[htb]
     \centering
