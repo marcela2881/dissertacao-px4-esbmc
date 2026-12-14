@@ -4,19 +4,15 @@
 %% LC 01: "Incluir tabela: ferramentas, versoes, flags e
 %% hipoteses de modelagem para cada etapa." -> Tabela tab:etapas-ferramentas.
 
-Este capítulo apresenta a metodologia empregada na verificação formal de módulos críticos do PX4 Autopilot com o ESBMC~\cite{Cordeiro2012}. O procedimento está organizado em oito etapas, conforme a numeração adotada no artigo derivado: (i) seleção dos módulos críticos; (ii) instrumentação para abstrair dependências de \textit{hardware}; (iii) especificação das propriedades de segurança; (iv) configuração e execução do ESBMC; (v) análise dos contraexemplos e conferência com o código de produção; (vi) reporte à comunidade PX4; (vii) validação cruzada com o CBMC e verificação de \textit{patches}; e (viii) reprodução em outro autopiloto (ArduPilot) e integração contínua. O módulo GPS uBlox é utilizado como exemplo para apresentar, de forma concreta, a aplicação dessas etapas.
+Este capítulo descreve como módulos críticos do PX4 Autopilot foram verificados com o ESBMC~\cite{Cordeiro2012}. O procedimento tem oito etapas, numeradas como no artigo derivado: (i) selecionar os módulos críticos; (ii) isolar as dependências de \textit{hardware}; (iii) especificar as propriedades de segurança; (iv) configurar e executar o ESBMC; (v) analisar os contraexemplos e conferi-los com o código de produção; (vi) reportar à comunidade PX4; (vii) fazer a validação cruzada com o CBMC e verificar \textit{patches}; e (viii) reproduzir o caso em outro autopiloto (ArduPilot) e na integração contínua. Para tornar as etapas concretas, o módulo GPS uBlox serve de exemplo ao longo do capítulo.
 
-\corr{A metodologia foi aplicada em duas campanhas, que totalizam 22 módulos distintos. A \textbf{primeira campanha}, apresentada no artigo derivado, abrangeu doze módulos relacionados a sensoriamento, estimação, navegação e comunicação. Nessa etapa, os \textit{harnesses} foram construídos a partir da transcrição de trechos do código do PX4. A \textbf{segunda campanha}, desenvolvida no âmbito desta dissertação, acrescentou dez módulos em três frentes: oito candidatos adicionais em módulos de entrada e de sistema, o driver de saída RoboClaw e o driver de bateria batmon. Nessa segunda etapa, a verificação e a conferência foram realizadas sobre o código-fonte \emph{original} do PX4, com \textit{replay} sob sanitizadores (Seção~\ref{sec:segunda-campanha}). As duas campanhas utilizaram o commit \texttt{8be2590c15}, exceto o batmon, cuja análise foi conferida contra o \texttt{main} de 13/10/2026 (commit \texttt{c9b9e4e25e}).}
+\corr{O método foi aplicado em duas campanhas, que somam 22 módulos distintos. A \textbf{primeira}, apresentada no artigo derivado, cobriu doze módulos de sensoriamento, estimação, navegação e comunicação, com \textit{harnesses} construídos a partir da transcrição de trechos do código do PX4. A \textbf{segunda}, desenvolvida nesta dissertação, acrescentou dez módulos em três frentes: oito candidatos adicionais de entrada e de sistema, o driver de saída RoboClaw e o driver de bateria batmon. Nela, a verificação e a conferência partiram do código-fonte \emph{original} do PX4, com \textit{replay} sob sanitizadores (Seção~\ref{sec:segunda-campanha}). As duas campanhas usaram o commit \texttt{8be2590c15}, exceto o batmon, conferido contra o \texttt{main} de 13/10/2026 (commit \texttt{c9b9e4e25e}).}
 
-Dentro da etapa~(v), a
-conferência contra o código de produção é a que separa violação alcançável no
-modelo de falso positivo: foi ela que reclassificou o candidato do contador de
-FIFO do BMI088 (Seção~\ref{subsec:imu-fifo}), que já havia sido proposto
-\textit{upstream}, como falso positivo.
+Dentro da etapa~(v), a conferência contra o código de produção é o passo que separa a violação alcançável do falso positivo de modelagem. Foi ela que reclassificou como falso positivo o contador de FIFO do BMI088 (Seção~\ref{subsec:imu-fifo}), que já havia sido proposto \textit{upstream}.
 
 %% LC: a descricao de quais etapas seguem Sousa et al. ficou so na Secao de visao geral; aqui resta a distincao feita na etapa (v).
 %% LC 02: ordem real da primeira campanha.
-\corr{Embora as etapas sejam apresentadas em ordem lógica, sua execução não seguiu essa sequência em todos os casos da primeira campanha. Nos casos do GPS e do contador de FIFO do BMI088, o reporte (vi) ocorreu imediatamente após a execução do ESBMC (iv), pois as \textit{issues} foram abertas para solicitar a triagem da comunidade. A conferência com o código de produção (v) foi realizada posteriormente, a partir da análise do código e das manifestações dos mantenedores. Assim, nesses casos, a sequência efetiva foi (i)--(iv), (vi), (v) e (vii). Essa inversão é considerada na discussão das ameaças à validade (Seção~\ref{sec:ameacas-validade}). Na segunda campanha, adotou-se a ordem prevista: nenhum candidato foi reportado antes da conferência com o código de produção e da execução do \textit{replay} (Seção~\ref{sec:segunda-campanha}).}
+\corr{As etapas estão em ordem lógica, mas a execução nem sempre a seguiu na primeira campanha. No GPS e no contador de FIFO do BMI088, as \textit{issues} foram abertas logo depois da execução do ESBMC (iv), para pedir a triagem da comunidade; a conferência com o código de produção (v) veio depois, a partir da análise do código e das respostas dos mantenedores. A sequência efetiva foi, portanto, (i)--(iv), (vi), (v) e (vii). Essa inversão é discutida nas ameaças à validade (Seção~\ref{sec:ameacas-validade}). Na segunda campanha, a ordem prevista foi respeitada: nenhum candidato foi reportado antes da conferência e do \textit{replay} (Seção~\ref{sec:segunda-campanha}).}
 
 \corr{A Tabela~\ref{tab:etapas-ferramentas} resume, para cada etapa, as
 ferramentas, versões, opções e hipóteses de modelagem empregadas.}
@@ -80,18 +76,7 @@ ferramentas, versões, opções e hipóteses de modelagem empregadas.}
 \section{Visão Geral da Abordagem}
 \label{sec:visao-geral}
 
-\corr{A Figura~\ref{fig:metodologia-visao-geral} sintetiza as oito etapas da metodologia e indica como elas foram aplicadas nas duas campanhas. O fluxo destaca a conferência com o código de produção, necessária para distinguir violações reproduzíveis de resultados decorrentes das limitações do modelo.} \corr{As
-etapas~(i) e~(iv)--(vi) seguem o fluxo de Sousa et al.~\cite{Sousa2026}; as
-etapas~(ii) e~(iii) são específicas de \textit{firmware}, e as etapas~(vii)
-e~(viii) são acréscimos deste trabalho. A conferência (etapa~v) é feita por
-leitura do código na primeira campanha e por \textit{replay} do código real sob
-sanitizadores na segunda. No fluxo consolidado, o reporte~(vi) ocorre após a
-conferência e é reservado aos achados que permanecem relevantes após essa
-triagem. Essa ordem foi seguida na segunda campanha. Na primeira, porém, as
-\textit{issues} do GPS e do contador de FIFO foram abertas antes da conferência,
-para solicitar a triagem da comunidade; essa exceção histórica está descrita
-na abertura deste capítulo e na etapa~(vi). Falsos positivos e resultados sem
-violação não são reportados como defeitos.}
+\corr{A Figura~\ref{fig:metodologia-visao-geral} resume as oito etapas e mostra como foram aplicadas nas duas campanhas. O ponto central do fluxo é a conferência com o código de produção, que distingue violações reproduzíveis de resultados causados pelas limitações do modelo. As etapas~(i) e~(iv)--(vi) seguem o fluxo de Sousa et al.~\cite{Sousa2026}; as etapas~(ii) e~(iii) são específicas de \textit{firmware}, e as etapas~(vii) e~(viii) são acréscimos deste trabalho. A conferência (etapa~v) é feita por leitura do código na primeira campanha e por \textit{replay} do código real sob sanitizadores na segunda. No fluxo consolidado, o reporte~(vi) vem depois da conferência e é reservado aos achados que sobrevivem à triagem; falsos positivos e resultados sem violação não são reportados como defeitos. A exceção da primeira campanha (as \textit{issues} do GPS e do FIFO, abertas antes da conferência) está descrita na abertura do capítulo e na etapa~(vi).}
 
 %% LC 03: seta "sem violacao" -> reporte removida.
 \begin{figure}[!tb]
@@ -157,27 +142,10 @@ violação não são reportados como defeitos.}
 \end{figure}
 
 %% Prof. Lucas: "O que voce define como verificacao modular?" -- CORRIGIDO
-\revisao{Foi adotada a verificação modular --- abordagem na qual o sistema é
-decomposto em unidades funcionais (módulos) verificadas de forma independente, e
-não como um único artefato monolítico. Cada módulo é isolado de suas dependências
-por meio de abstrações (\textit{stubs}), e as propriedades de segurança são
-verificadas no escopo local da unidade, o que reduz o tamanho do espaço de
-estados analisado em cada execução do verificador~\cite{Cordeiro2012}.}
-
-\revisao{A escolha decorre da dimensão da base de código.}
-A árvore \texttt{src/} do PX4 soma aproximadamente 710 mil linhas de
-código C/C++ (arquivos-fonte e cabeçalhos, contadas com \texttt{wc -l} no
-commit 8be2590c15)\revisao{.
-Essa dimensão torna a verificação monolítica impraticável devido à
-explosão combinatória do espaço de estados~\cite{Biere1999}.}
+\revisao{Adotou-se a verificação modular: o sistema é decomposto em unidades funcionais (módulos), verificadas de forma independente, em vez de tratado como um único artefato. Cada módulo é isolado de suas dependências por \textit{stubs}, e as propriedades de segurança são verificadas no escopo local da unidade, o que reduz o espaço de estados em cada execução~\cite{Cordeiro2012}. A escolha decorre do tamanho da base: a árvore \texttt{src/} do PX4 soma cerca de 710 mil linhas de C/C++ (arquivos-fonte e cabeçalhos, contadas com \texttt{wc -l} no commit 8be2590c15), o que torna a verificação monolítica impraticável pela explosão combinatória do espaço de estados~\cite{Biere1999}.}
 
 %% Prof. Lucas: "O que voce define como remessa?" -- CORRIGIDO
-\corr{A verificação da primeira campanha foi organizada em três rodadas. Neste
-trabalho, uma rodada designa um conjunto de módulos verificados em um mesmo ciclo
-de trabalho, agrupados por afinidade funcional ou por prioridade de criticidade.
-A organização em rodadas permite escalonar o esforço de verificação, priorizando
-primeiro os componentes cuja falha tem maior impacto sobre a segurança de voo e
-ampliando a cobertura em ciclos subsequentes.}
+\corr{A primeira campanha foi organizada em três rodadas. Uma rodada é um conjunto de módulos verificados no mesmo ciclo de trabalho, agrupados por afinidade funcional ou por criticidade. Isso permitiu escalonar o esforço: primeiro os componentes cuja falha mais afeta a segurança de voo, depois a ampliação da cobertura.}
 
 %% LC 04: definicao de harness em destaque.
 \corr{\paragraph{Definição de \textit{harness}.} Neste trabalho, um
@@ -191,21 +159,9 @@ campanha; \texttt{harness\_main()} na segunda, porque o código original do PX4
 já define uma \texttt{main} por meio de \texttt{ModuleBase}) e seleciona, por
 uma variável de escolha, qual dos testes do arquivo será verificado.}
 
-O ESBMC suporta verificação modular por contratos de função, nos
-quais pré-condições e pós-condições são especificadas formalmente para cada
-função\footnote{Documentação oficial do ESBMC sobre contratos de função: \url{https://esbmc.github.io/docs/function-contracts/}}. Neste trabalho, optou-se por uma abordagem
-complementar: em vez de contratos explícitos, as propriedades foram expressas
-diretamente como \textit{assertions} nos \textit{harnesses}.
+O ESBMC aceita verificação modular por contratos de função, em que pré e pós-condições são especificadas formalmente para cada função\footnote{Documentação oficial do ESBMC sobre contratos de função: \url{https://esbmc.github.io/docs/function-contracts/}}. Aqui se optou por outra via: as propriedades foram escritas diretamente como \textit{assertions} nos \textit{harnesses}.
 %% LC 05: justificativa reescrita por campanha.
-\corr{Duas razões justificam essa escolha. Primeiro, as propriedades de
-interesse vêm de documentos externos ao código (\textit{datasheets}, manuais e
-especificações de protocolo) e se expressam naturalmente como condições sobre
-o resultado de uma chamada, que é o que uma \textit{assertion} no
-\textit{harness} captura. Segundo, um contrato precisaria ser anotado na própria
-função verificada: na primeira campanha, as funções transcritas no
-\textit{harness} são curtas e não justificariam a sobrecarga de contratos; na
-segunda, anotar contratos exigiria modificar o código-fonte do PX4, o que essa
-campanha justamente evita.}
+\corr{Há duas razões. As propriedades de interesse vêm de documentos externos ao código (\textit{datasheets}, manuais e especificações de protocolo) e se expressam naturalmente como condições sobre o resultado de uma chamada, que é o que uma \textit{assertion} captura. Além disso, um contrato precisaria ser anotado na própria função verificada: na primeira campanha, as funções transcritas no \textit{harness} são curtas demais para justificar essa sobrecarga; na segunda, anotar contratos exigiria alterar o código-fonte do PX4, o que a campanha evita de propósito.}
 
 \subsection{Etapa~(i) --- Seleção de Módulos Críticos}
 
