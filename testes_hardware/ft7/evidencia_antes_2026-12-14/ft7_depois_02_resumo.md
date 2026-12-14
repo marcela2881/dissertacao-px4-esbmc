@@ -18,3 +18,17 @@ Observacao: o dmesg ainda mostra "Build datetime: Nov 1 2026 20:42:17" e o mesmo
 - ANTES (3 provocacoes: 23:56:24, 00:07:58, 00:16:17): consultas da Pixhawk param no instante do 'l' e so voltam depois de reinicio.
 - DEPOIS (2 provocacoes: 00:32:12, 00:32:23): consultas continuam a 20 por 2 s; nenhuma parada.
 Limitacoes: estado da Pixhawk durante o silencio do ANTES nao capturado; n pequeno (3 vs 2); um unico emulador/linha.
+
+# DEPOIS: console da Pixhawk (boot 04:28:50 UTC = 00:28:50 local; 'l' em 00:32:12 e 00:32:23)
+| status (elapsed) | hora local aprox. | read | observacao |
+|---|---|---|---|
+| 74,8 s | 00:30:05 | 747 | antes do 'l' |
+| 163,8 s | 00:31:34 | 1636 | antes do 'l' |
+| 257,7 s | 00:33:08 | 2573 | DEPOIS dos dois 'l': segue a 10 leituras/s |
+| 335,0 s | 00:34:25 | 3345 | idem |
+| 353,6 s | 00:34:44 | 3531 | idem; com_err: 0 events em todos |
+
+listener (00:33:08): speed 12.30000, direction -1.57080, status 0, dado com 0,005442 s.
+work_queue, linha ft7_technologies: 10912,7 Hz / 92 us (elapsed 257,7 s, ~45 s depois do 2o 'l');
+20,0 Hz / 50007 us (elapsed 335,0 s); 20,0 Hz / 50057 us (elapsed 353,6 s). No ANTES normal: 20,0 Hz / 50 ms.
+Leitura isolada de ~10,9 kHz nao se repetiu; nao ha work_queue anterior ao 'l' neste boot. Nao interpretado.

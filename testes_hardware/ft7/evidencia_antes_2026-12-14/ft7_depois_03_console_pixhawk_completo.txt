@@ -1,0 +1,311 @@
+
+NuttShell (NSH) NuttX-11.0.0
+nsh> dmesg
+HW arch: PX4_FMU_V6XRT
+HW type: V6XRT
+HW FMUM ID: 0x000
+HW BASE ID: 0x000
+PX4 git-hash: 8be2590c1529517ccd54fbc09ae138402517baf4
+PX4 version: Release 0.0.0 (255)
+OS: NuttX
+OS version: Release 11.0.0 (184549631)
+OS git-hash: b0b49a210696dd0074dff9531fd1603afb0cc2e4
+Build datetime: Nov  1 2026 20:42:17
+Build uri: localhost
+Build variant: default
+Toolchain: GNU GCC, 13.2.1 20231009
+PX4GUID: 000900000000000000008292b37f1832580e
+MCU: i.MX RT1170 rB0, rev. 0
+INFO  [bsondump] DECODED_SIZE:5 SAVED_SIZE:-1
+
+INFO  [param] selected parameter default file /fs/mtd_params
+INFO  [param] importing from '/fs/mtd_params'
+INFO  [parameters] BSON document size 1421 bytes, decoded 1421 bytes (INT32:29, FLOAT:37)
+INFO  [param] selected parameter backup file /fs/microsd/parameters_backup.bson
+Board architecture defaults: /etc/init.d/rc.board_arch_defaults
+Board defaults: /etc/init.d/rc.board_defaults
+ifup can0...OK
+ifup can1...OK
+ifup can2...OK
+Loading airframe: /etc/init.d/airframes/4001_quad_x
+INFO  [dataman] data manager file '/fs/microsd/dataman' size is 128528 bytes
+Board sensors: /etc/init.d/rc.board_sensors
+icm42686p #0 on SPI bus 1 rotation 12
+bmi088_accel #0 on SPI bus 3 rotation 4
+bmi088_gyro #0 on SPI bus 3 rotation 4
+icm42688p #0 on SPI bus 2 rotation 6
+bmm150 #0 on I2C bus 3 address 0x10
+ERROR [SPI_I2C] ist8310: no instance started (no device on bus?)
+bmp388 #0 on I2C bus 3 address 0x77
+bmp388 #1 on I2C bus 2 (external) address 0x76
+ekf2 [523:237]
+INFO  [px4io] IO FW CRC match
+INFO  [dshot] No channels configured
+INFO  [dshot] Exiting
+INFO  [uavcan] Node ID 1, bitrate 1000000
+Board mavlink: /etc/init.d/rc.board_mavlink
+Starting Main GPS on /dev/ttyS1
+Starting FT Technologies Digital Wind Sensor (serial) on /dev/ttyS5
+INFO  [ft7_technologies] port name: /dev/ttyS5
+Starting MAVLink on /dev/ttyS2
+INFO  [mavlink] mode: Normal, data rate: 1200 B/s on /dev/ttyS2 @ 38400B
+Starting MAVLink on ethernet
+INFO  [mavlink] mode: Normal, data rate: 100000 B/s on udp port 14550 remote port 14550
+WARN  [mavlink] no broadcasting address found
+INFO  [cdcacm_autostart] Starting CDC/ACM autostart
+INFO  [logger] logger started (mode=all)
+
+NuttShell (NSH) NuttX-11.0.0
+nsh> INFO  [logger] Max log file size: 1024 MiB
+INFO  [logger] Start file log (type: full)
+INFO  [logger] [logger] /fs/microsd/log/2026-12-14/04_28_50.ulg    
+INFO  [logger] Opened full log file: /fs/microsd/log/2026-12-14/04_28_50.ulg
+sercon: Registering CDC/ACM serial driver
+sercon: Successfully registered the CDC/ACM serial driver
+INFO  [cdcacm_autostart] Starting mavlink on /dev/ttyACM0 (SYS_USB_AUTO=2)
+INFO  [mavlink] mode: Onboard, data rate: 100000 B/s on /dev/ttyACM0 @ 2000000B
+WARN  [health_and_arming_checks] Preflight Fail: heading estimate invalid
+INFO  [mavlink] Starting mavlink shell
+nsh> param show SENS_FTX_CFG
+Symbols: x = used, + = saved, * = unsaved, l = locked
+x +   SENS_FTX_CFG [1054,1615] : 102
+
+ 1277/1940 parameters used.
+nsh> ft7_technologies status
+ft7_technologies: port: /dev/ttyS5
+ft7_technologies: read: 747 events, 74822054us elapsed, 100163.39us avg, min 100031us max 110468us 448.118us rms
+ft7_technologies: com_err: 0 events
+nsh> ft7_technologies status
+ft7_technologies: port: /dev/ttyS5
+ft7_technologies: read: 1636 events, 163847847us elapsed, 100151.50us avg, min 100030us max 110468us 348.752us rms
+ft7_technologies: com_err: 0 events
+nsh> ft7_technologies status
+ft7_technologies: port: /dev/ttyS5
+ft7_technologies: read: 2573 events, 257680354us elapsed, 100147.83us avg, min 100030us max 110468us 312.045us rms
+ft7_technologies: com_err: 0 events
+nsh> listener sensor_airflow
+
+TOPIC: sensor_airflow
+ sensor_airflow
+    timestamp: 291737043 (0.005442 seconds ago)
+    device_id: 0 (Type: 0x00, UNKNOWN:0 (0x00))
+    speed: 12.30000
+    direction: -1.57080
+    status: 0
+
+nsh> work_queue status
+
+Work Queue: 17 threads                          RATE        INTERVAL
+|__ 1) wq:rate_ctrl    
+|   |__ 1) control_allocator                808.7 Hz         1237 us
+|   |__ 2) mc_rate_control                  808.7 Hz         1237 us
+|   \__ 3) vehicle_angular_velocity         808.7 Hz         1236 us
+|__ 2) wq:SPI0         
+|   \__ 1) i2c_launcher                       1.0 Hz       999059 us (1000000 us)
+|__ 3) wq:SPI1         
+|   \__ 1) icm42686p                        808.7 Hz         1237 us
+|__ 4) wq:SPI2         
+|   \__ 1) icm42688p                        807.6 Hz         1238 us
+|__ 5) wq:SPI3         
+|   |__ 1) bmi088_accel                     799.9 Hz         1250 us (1250 us)
+|   \__ 2) bmi088_gyro                      666.0 Hz         1501 us
+|__ 6) wq:I2C0         
+|   \__ 1) i2c_launcher                       1.0 Hz       999139 us (1000000 us)
+|__ 7) wq:I2C2         
+|   \__ 1) bmp388                            23.1 Hz        43292 us (43300 us)
+|__ 8) wq:I2C3         
+|   |__ 1) bmm150                            20.0 Hz        49973 us (50000 us)
+|   \__ 2) bmp388                            23.1 Hz        43298 us (43300 us)
+|__ 9) wq:nav_and_controllers
+|   |__ 1) ekf2_selector                    302.2 Hz         3309 us
+|   |__ 2) flight_mode_manager               50.0 Hz        19998 us
+|   |__ 3) land_detector                    100.9 Hz         9908 us
+|   |__ 4) mc_att_control                   202.2 Hz         4946 us
+|   |__ 5) mc_hover_thrust_estimator        101.1 Hz         9892 us
+|   |__ 6) mc_pos_control                   100.9 Hz         9911 us
+|   |__ 7) sensors                          202.2 Hz         4946 us
+|   |__ 8) vehicle_acceleration             202.2 Hz         4945 us
+|   |__ 9) vehicle_air_data                  23.1 Hz        43294 us
+|   |__10) vehicle_gps_position               3.3 Hz       299733 us
+|   \__11) vehicle_magnetometer              27.6 Hz        36200 us
+|__ 10) wq:INS0         
+|   |__ 1) ekf2                             202.2 Hz         4946 us
+|   \__ 2) vehicle_imu                      202.2 Hz         4946 us
+|__ 11) wq:INS1         
+|   |__ 1) ekf2                             191.7 Hz         5216 us
+|   \__ 2) vehicle_imu                      263.4 Hz         3796 us
+|__ 12) wq:INS2         
+|   |__ 1) ekf2                             201.9 Hz         4953 us
+|   \__ 2) vehicle_imu                      201.9 Hz         4952 us
+|__ 13) wq:hp_default   
+|   |__ 1) battery_status                   100.0 Hz        10000 us
+|   |__ 2) board_adc                        100.0 Hz        10001 us (10000 us)
+|   |__ 3) gyro_fft                         404.4 Hz         2473 us
+|   |__ 4) manual_control                     5.0 Hz       200022 us
+|   |__ 5) mc_autotune_attitude_control     805.1 Hz         1242 us
+|   |__ 6) pwm_out                            3.3 Hz       299426 us (300000 us)
+|   |__ 7) rc_update                          0.0 Hz            0 us
+|   |__ 8) safety_button                     30.3 Hz        33003 us (33000 us)
+|   \__ 9) tone_alarm                         0.1 Hz     14843362 us
+|__ 14) wq:uavcan       
+|   |__ 1) uavcan                           333.3 Hz         3001 us (3000 us)
+|   |__ 2) uavcan-actuators-esc               3.3 Hz       299442 us (300000 us)
+|   \__ 3) uavcan-actuators-servo             3.3 Hz       299445 us (300000 us)
+|__ 15) wq:ttyS4        
+|   \__ 1) px4io                             44.5 Hz        22451 us
+|__ 16) wq:ttyS5        
+|   \__ 1) ft7_technologies               10912.7 Hz           92 us
+\__ 17) wq:lp_default   
+    |__ 1) cdcacm_autostart                   2.0 Hz       501449 us
+    |__ 2) gyro_calibration                  49.1 Hz        20353 us (20000 us)
+    |__ 3) load_mon                           2.0 Hz       499825 us (500000 us)
+    |__ 4) mag_bias_estimator                49.1 Hz        20352 us (20000 us)
+    |__ 5) parameters                         0.0 Hz            0 us
+    \__ 6) send_event                        29.7 Hz        33658 us (33333 us)
+nsh> ft7_technologies status
+ft7_technologies: port: /dev/ttyS5
+ft7_technologies: read: 3345 events, 334992630us elapsed, 100147.27us avg, min 100030us max 110468us 298.968us rms
+ft7_technologies: com_err: 0 events
+nsh> work_queue status
+
+Work Queue: 17 threads                          RATE        INTERVAL
+|__ 1) wq:rate_ctrl    
+|   |__ 1) control_allocator                808.7 Hz         1237 us
+|   |__ 2) mc_rate_control                  808.7 Hz         1237 us
+|   \__ 3) vehicle_angular_velocity         808.7 Hz         1237 us
+|__ 2) wq:SPI0         
+|   \__ 1) i2c_launcher                       1.0 Hz       997444 us (1000000 us)
+|__ 3) wq:SPI1         
+|   \__ 1) icm42686p                        808.7 Hz         1237 us
+|__ 4) wq:SPI2         
+|   \__ 1) icm42688p                        807.6 Hz         1238 us
+|__ 5) wq:SPI3         
+|   |__ 1) bmi088_accel                     799.9 Hz         1250 us (1250 us)
+|   \__ 2) bmi088_gyro                      666.1 Hz         1501 us
+|__ 6) wq:I2C0         
+|   \__ 1) i2c_launcher                       1.0 Hz       997510 us (1000000 us)
+|__ 7) wq:I2C2         
+|   \__ 1) bmp388                            23.1 Hz        43294 us (43300 us)
+|__ 8) wq:I2C3         
+|   |__ 1) bmm150                            20.0 Hz        49972 us (50000 us)
+|   \__ 2) bmp388                            23.1 Hz        43299 us (43300 us)
+|__ 9) wq:nav_and_controllers
+|   |__ 1) ekf2_selector                    303.3 Hz         3297 us
+|   |__ 2) flight_mode_manager               50.0 Hz        19996 us
+|   |__ 3) land_detector                    101.1 Hz         9891 us
+|   |__ 4) mc_att_control                   202.2 Hz         4946 us
+|   |__ 5) mc_hover_thrust_estimator        101.1 Hz         9892 us
+|   |__ 6) mc_pos_control                   101.1 Hz         9891 us
+|   |__ 7) sensors                          202.2 Hz         4946 us
+|   |__ 8) vehicle_acceleration             202.2 Hz         4946 us
+|   |__ 9) vehicle_air_data                  23.1 Hz        43281 us
+|   |__10) vehicle_gps_position               3.3 Hz       299826 us
+|   \__11) vehicle_magnetometer              27.4 Hz        36543 us
+|__ 10) wq:INS0         
+|   |__ 1) ekf2                             202.2 Hz         4946 us
+|   \__ 2) vehicle_imu                      202.2 Hz         4946 us
+|__ 11) wq:INS1         
+|   |__ 1) ekf2                             190.4 Hz         5252 us
+|   \__ 2) vehicle_imu                      263.4 Hz         3796 us
+|__ 12) wq:INS2         
+|   |__ 1) ekf2                             201.9 Hz         4953 us
+|   \__ 2) vehicle_imu                      201.9 Hz         4952 us
+|__ 13) wq:hp_default   
+|   |__ 1) battery_status                   100.0 Hz         9999 us
+|   |__ 2) board_adc                        100.0 Hz        10001 us (10000 us)
+|   |__ 3) gyro_fft                         404.4 Hz         2473 us
+|   |__ 4) manual_control                     5.0 Hz       199645 us
+|   |__ 5) mc_autotune_attitude_control     805.3 Hz         1242 us
+|   |__ 6) pwm_out                            3.3 Hz       299737 us (300000 us)
+|   |__ 7) rc_update                          0.0 Hz            0 us
+|   |__ 8) safety_button                     30.3 Hz        33001 us (33000 us)
+|   \__ 9) tone_alarm                         0.0 Hz            0 us
+|__ 14) wq:uavcan       
+|   |__ 1) uavcan                           333.3 Hz         3001 us (3000 us)
+|   |__ 2) uavcan-actuators-esc               3.3 Hz       299749 us (300000 us)
+|   \__ 3) uavcan-actuators-servo             3.3 Hz       299504 us (300000 us)
+|__ 15) wq:ttyS4        
+|   \__ 1) px4io                             44.6 Hz        22447 us
+|__ 16) wq:ttyS5        
+|   \__ 1) ft7_technologies                  20.0 Hz        50007 us
+\__ 17) wq:lp_default   
+    |__ 1) cdcacm_autostart                   2.0 Hz       497591 us
+    |__ 2) gyro_calibration                  49.3 Hz        20288 us (20000 us)
+    |__ 3) load_mon                           2.0 Hz       499650 us (500000 us)
+    |__ 4) mag_bias_estimator                49.3 Hz        20288 us (20000 us)
+    |__ 5) parameters                         0.0 Hz            0 us
+    \__ 6) send_event                        29.8 Hz        33601 us (33333 us)
+nsh> ft7_technologies status
+ft7_technologies: port: /dev/ttyS5
+ft7_technologies: read: 3531 events, 353615941us elapsed, 100146.12us avg, min 100030us max 110468us 294.349us rms
+ft7_technologies: com_err: 0 events
+nsh> work_queue status
+
+Work Queue: 17 threads                          RATE        INTERVAL
+|__ 1) wq:rate_ctrl    
+|   |__ 1) control_allocator                808.7 Hz         1237 us
+|   |__ 2) mc_rate_control                  808.7 Hz         1237 us
+|   \__ 3) vehicle_angular_velocity         808.7 Hz         1236 us
+|__ 2) wq:SPI0         
+|   \__ 1) i2c_launcher                       1.0 Hz       998620 us (1000000 us)
+|__ 3) wq:SPI1         
+|   \__ 1) icm42686p                        808.7 Hz         1237 us
+|__ 4) wq:SPI2         
+|   \__ 1) icm42688p                        807.7 Hz         1238 us
+|__ 5) wq:SPI3         
+|   |__ 1) bmi088_accel                     799.9 Hz         1250 us (1250 us)
+|   \__ 2) bmi088_gyro                      666.2 Hz         1501 us
+|__ 6) wq:I2C0         
+|   \__ 1) i2c_launcher                       1.0 Hz       998689 us (1000000 us)
+|__ 7) wq:I2C2         
+|   \__ 1) bmp388                            23.1 Hz        43295 us (43300 us)
+|__ 8) wq:I2C3         
+|   |__ 1) bmm150                            20.0 Hz        49973 us (50000 us)
+|   \__ 2) bmp388                            23.1 Hz        43300 us (43300 us)
+|__ 9) wq:nav_and_controllers
+|   |__ 1) ekf2_selector                    303.3 Hz         3297 us
+|   |__ 2) flight_mode_manager               50.0 Hz        19992 us
+|   |__ 3) land_detector                    101.1 Hz         9890 us
+|   |__ 4) mc_att_control                   202.2 Hz         4946 us
+|   |__ 5) mc_hover_thrust_estimator        101.1 Hz         9888 us
+|   |__ 6) mc_pos_control                   101.1 Hz         9889 us
+|   |__ 7) sensors                          202.2 Hz         4946 us
+|   |__ 8) vehicle_acceleration             202.2 Hz         4945 us
+|   |__ 9) vehicle_air_data                  23.1 Hz        43235 us
+|   |__10) vehicle_gps_position               3.4 Hz       296181 us
+|   \__11) vehicle_magnetometer              27.4 Hz        36499 us
+|__ 10) wq:INS0         
+|   |__ 1) ekf2                             202.2 Hz         4945 us
+|   \__ 2) vehicle_imu                      202.2 Hz         4946 us
+|__ 11) wq:INS1         
+|   |__ 1) ekf2                             193.3 Hz         5175 us
+|   \__ 2) vehicle_imu                      263.2 Hz         3799 us
+|__ 12) wq:INS2         
+|   |__ 1) ekf2                             201.9 Hz         4952 us
+|   \__ 2) vehicle_imu                      202.0 Hz         4950 us
+|__ 13) wq:hp_default   
+|   |__ 1) battery_status                   100.0 Hz         9999 us
+|   |__ 2) board_adc                        100.0 Hz        10001 us (10000 us)
+|   |__ 3) gyro_fft                         404.4 Hz         2473 us
+|   |__ 4) manual_control                     5.0 Hz       198580 us
+|   |__ 5) mc_autotune_attitude_control     804.1 Hz         1244 us
+|   |__ 6) pwm_out                            3.3 Hz       299599 us (300000 us)
+|   |__ 7) rc_update                          0.0 Hz            0 us
+|   |__ 8) safety_button                     30.3 Hz        33000 us (33000 us)
+|   \__ 9) tone_alarm                         0.0 Hz            0 us
+|__ 14) wq:uavcan       
+|   |__ 1) uavcan                           333.3 Hz         3001 us (3000 us)
+|   |__ 2) uavcan-actuators-esc               3.3 Hz       299611 us (300000 us)
+|   \__ 3) uavcan-actuators-servo             3.3 Hz       299613 us (300000 us)
+|__ 15) wq:ttyS4        
+|   \__ 1) px4io                             44.6 Hz        22436 us
+|__ 16) wq:ttyS5        
+|   \__ 1) ft7_technologies                  20.0 Hz        50057 us
+\__ 17) wq:lp_default   
+    |__ 1) cdcacm_autostart                   2.0 Hz       488667 us
+    |__ 2) gyro_calibration                  49.3 Hz        20274 us (20000 us)
+    |__ 3) load_mon                           2.0 Hz       499547 us (500000 us)
+    |__ 4) mag_bias_estimator                49.3 Hz        20273 us (20000 us)
+    |__ 5) parameters                         0.0 Hz            0 us
+    \__ 6) send_event                        29.8 Hz        33588 us (33333 us)
+nsh> 
