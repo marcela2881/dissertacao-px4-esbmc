@@ -1,0 +1,17 @@
+(Capturado ANTES do comando 'l': elapsed 32,3 s no driver; ESP32 em t=32s tinha consultas=318)
+
+nsh> ft7_technologies status
+ft7_technologies: port: /dev/ttyS5
+ft7_technologies: read: 323 events, 32344798us elapsed, 100138.69us avg, min 100028us max 101817us 232.516us rms
+ft7_technologies: com_err: 0 events
+nsh> listener sensor_airflow
+
+TOPIC: sensor_airflow
+ sensor_airflow
+    timestamp: 38105384 (0.056081 seconds ago)
+    device_id: 0 (Type: 0x00, UNKNOWN:0 (0x00))
+    speed: 12.30000
+    direction: -1.57080
+    status: 0
+
+(work_queue desta captura: ft7_technologies  19.9 Hz  50134 us)
