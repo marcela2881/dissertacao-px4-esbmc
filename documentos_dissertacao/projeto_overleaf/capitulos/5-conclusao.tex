@@ -38,7 +38,7 @@ vereditos valem para os modelos: apenas $2{,}4\,\%$ das linhas de código dos
 conclusão sobre cada driver depende da conferência contra o código de produção. A
 reexecução com as asserções de desenrolamento ligadas mostrou que nenhum laço
 desses \textit{harnesses} excede o limite usado, de modo que o resultado não
-depende de truncamento silencioso. O Battery Monitor, cujo \textit{harness} limitava a 12 células, foi reexecutado com o limite elevado para 16 e também foi verificado sem violação (Seção~\ref{sec:modulos-verificados}), o que não se estende ao driver \texttt{batmon}, que é outro módulo.
+depende de truncamento silencioso. O Battery Monitor, cujo \textit{harness} limitava a entrada a 12 células, foi reexecutado com o limite elevado para 16 e também foi verificado sem violação (Seção~\ref{sec:modulos-verificados}). Esse resultado não se aplica ao driver \texttt{batmon}, analisado à parte na segunda campanha.
 
 \textbf{Temperatura do BMI088.} O verificador produziu uma leitura de
 $86{,}25\,^{\circ}$C, acima do limite operacional de $85\,^{\circ}$C do
@@ -102,8 +102,8 @@ execuções.
 distintos (dois falsos positivos de modelagem, por causas diferentes, e uma especificação
 disputada), e a prova formal de que o estado violador do GPS não ocorre no
 driver de produção.
-\item \textbf{Segunda campanha.} Dez módulos verificados sobre o código
-original, com defeitos reproduzidos por \textit{replay}, dois deles observados em
+\item \textbf{Segunda campanha.} Dez módulos analisados sobre o código
+original, dos quais sete tiveram defeitos reproduzidos por \textit{replay}, dois deles observados em
 bancada, dois relatos ao PX4 e uma correção aceita no ESBMC.
 \item \textbf{Artefato público.} \textit{Harnesses}, registros, programas de
 \textit{replay}, capturas de bancada e roteiros de reprodução.
@@ -243,7 +243,7 @@ exposto. Na segunda, o critério foi atendido: o \texttt{batmon} e o RoboClaw, c
 defeito reproduzido no código real, não são referenciados por nenhum teste
 unitário, e o \texttt{sumd} tem um teste que não verifica os valores decodificados
 e não detecta o defeito. Quanto à \textbf{QE3}, nove dos doze módulos
-foram verificados com a invocação padrão, e três exigiram opções específicas. Quanto à \textbf{QE4}, que mede a eficácia nas duas campanhas, nenhum dos três contraexemplos da primeira foi reproduzido como defeito (dois falsos positivos de modelagem e uma especificação disputada), ao passo que, na segunda, sete de dez módulos tiveram o efeito previsto reproduzido no código real, dois foram falsos positivos de modelagem e um não apresentou defeito de memória. A diferença acompanha a mudança de método, mas a seleção dos candidatos também mudou, e os dois efeitos não podem ser separados com os dados desta pesquisa.
+foram verificados com a invocação padrão, e três exigiram opções específicas. Quanto à \textbf{QE4}, que mede a eficácia nas duas campanhas, nenhum dos três contraexemplos da primeira foi reproduzido como defeito (dois falsos positivos de modelagem e uma especificação disputada), ao passo que, na segunda, sete de dez módulos tiveram o efeito previsto reproduzido no código real, dois foram falsos positivos de modelagem e um não apresentou defeito de memória. O falso positivo do modelo de \texttt{snprintf} do ESBMC foi registrado à parte, por ser uma limitação da ferramenta e não o desfecho de um módulo do PX4. A diferença acompanha a mudança de método, mas a seleção dos candidatos também mudou, e os dois efeitos não podem ser separados com os dados desta pesquisa.
 
 %% LC: alegações de custo e de casos de canto qualificadas.
 Os resultados indicam que o BMC é aplicável a módulos de \textit{firmware} de
