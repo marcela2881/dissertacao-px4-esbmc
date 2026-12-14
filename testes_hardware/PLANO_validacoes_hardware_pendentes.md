@@ -6,7 +6,7 @@ O orientador pediu pelo menos duas validações em hardware. Situação:
 |---|---|---|
 | GPS (placa → GPS) | feito em 27–28/10/2026 (`validacao_gps_hardware_2026-10/`) | o estado do contraexemplo não ocorre no driver de produção |
 | RoboClaw, Bug 1 | feito em 11/11/2026 (`roboclaw/hardware_pixhawk6xrt/`) | o defeito ocorre na placa e a correção funciona |
-| FT7 (sensor de vento) | **adiado** | — |
+| FT7 (sensor de vento) | **feito em 2026-12-14** (antes: 3 de 3 com parada; depois: 0 de 5) | `ft7/evidencia_antes_2026-12-14/` |
 | GPS (GPS → placa) | **adiado** | — |
 
 A confirmar com o orientador: se a validação do GPS de outubro conta como uma

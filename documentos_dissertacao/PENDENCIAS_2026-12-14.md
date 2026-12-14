@@ -5,9 +5,9 @@ Base: a lista de 23/11 (`PENDENCIAS_2026-11-23.md`) e o que ficou aberto em 25/1
 ## Hoje, em ordem
 | # | Item | Quem | Tempo |
 |---|---|---|---|
-| 1 | FT7 antes e depois da correção (PR 28600), com o emulador no ESP32; guia em `testes_hardware/ft7/GUIA_ft7_passo_a_passo_2026-11.md`. A autora tem o cabo USB de dados. O orientador aprovou o ensaio. | Autora (bancada) | ~1 h + compilação |
+| 1 | FT7 antes e depois da correção (PR 28600), com o emulador no ESP32; guia em `testes_hardware/ft7/GUIA_ft7_passo_a_passo_2026-11.md`. A autora tem o cabo USB de dados. O orientador aprovou o ensaio. | Autora (bancada) | **FEITO 14/12** |
 | 2 | Conferir no GitHub: PR 27576 (data do fechamento), issues 26865 e 26866, PR 27575, e o workflow de CI no fork | Autora | 30 min |
-| 3 | Escrever a seção do FT7 na dissertação só com o que vier das capturas; atualizar evidência, LOGS.md e matriz | Assistente | 1–2 h |
+| 3 | Escrever a seção do FT7 na dissertação só com o que vier das capturas; atualizar evidência, LOGS.md e matriz | Assistente | **FEITO 14/12** (7-resultados.tex, subseção da Frente A) |
 | 4 | Zenodo: nova versão depois do último commit dos harnesses; DOI nos três lugares | Autora (assistente prepara o texto) | 20 min |
 | 5 | Lattes: IARTES (2025 – out/2026), fim das bolsas (31/10/2026), SAGRES (31/10/2024) | Autora | 15 min |
 | 6 | Mensagem ao orientador com as decisões pendentes (abaixo) | Assistente rascunha; autora envia | 15 min |

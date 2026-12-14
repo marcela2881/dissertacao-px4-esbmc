@@ -1477,6 +1477,27 @@ quinze minutos nesse limite, a contagem de propriedades foi tomada do CBMC.}
 %% LC: explicado por que o sumd nao foi reportado de novo (ja relatado por terceiro, PR fechado sem merge) e o efeito observado.
 \corr{O \texttt{sumd} merece uma explicação à parte, porque o defeito é reproduzido, persiste no \texttt{main} e continua sem correção. Ele não foi reportado de novo porque já havia sido relatado por outra pessoa, com a mesma análise, em 08/10/2026 (PR~\#29031, refeito como \#29117); o mantenedor fechou o PR sem \textit{merge} e sem comentário em 13/10/2026. Abrir outra \textit{issue} duplicaria o relato sem acrescentar informação ao projeto. O efeito observado é a escrita de um byte além de \texttt{sumd\_data[64]}, sobre a variável vizinha \texttt{crc16\_high}, com um quadro legítimo de $32$ canais.}
 
+\paragraph{\corr{Validação em hardware do \texttt{ft7\_technologies}, antes e depois da correção.}}
+\corr{Para o defeito do \texttt{ft7\_technologies}, a verificação formal foi complementada por um ensaio em placa. Usou-se uma Pixhawk~6X-RT (\texttt{px4\_fmu-v6xrt}) com o driver iniciado na porta \texttt{/dev/ttyS5} (TELEM2) e um ESP32 que emula o sensor FT7: a cada consulta da placa, o emulador responde \texttt{\$WI,WVP=123,090,0*CS} (12,3~m/s, $90^{\circ}$, estado~0). O emulador também gera, sob comando do operador, uma linha de 48~bytes (46 vírgulas e CRLF) sem o delimitador esperado, maior que o vetor \texttt{\_readbuf[30]} do driver. Na condição \emph{antes}, a placa rodou o \textit{firmware} com o commit \texttt{8be2590c15}, sem a correção; na condição \emph{depois}, o mesmo código com o \textit{patch} do PR~\#28600 aplicado localmente (arquivo binário de 2\,202\,891~bytes, \texttt{md5} \texttt{9ec572043d9d4263710aa15dffa2a2b0}). Como a compilação do segundo \textit{firmware} foi incremental, a data de compilação e o \textit{hash} exibidos pelo \texttt{dmesg} permaneceram os do primeiro; a evidência de que o \textit{firmware} novo estava em execução é o \texttt{md5} do arquivo gravado e o comportamento descrito a seguir.}
+
+\corr{Em operação normal, nas duas condições, o emulador contou 20 consultas a cada 2~s (10~Hz); o \texttt{work\_queue} mostrou o driver a 20,0~Hz (50~ms) e o \texttt{listener sensor\_airflow} mostrou velocidade $12{,}3$~m/s, direção $-1{,}5708$~rad e estado~0. Na condição \emph{antes}, três provocações com linha longa (23:56:24, 00:07:58 e 00:16:17, horário local) tiveram o mesmo resultado: as consultas vistas pelo emulador cessaram imediatamente (últimos contadores 969, 911 e 834) e só voltaram depois de um reinício da Pixhawk, ocorrido 141, 79 e 89~s mais tarde. Na condição \emph{depois}, cinco linhas longas (00:32:12, 00:32:23, 00:36:46, 00:37:21 e 00:37:28) não interromperam as consultas, que continuaram a 20 por 2~s, com 12~bytes por consulta; o \texttt{ft7\_technologies status} registrou zero erros de comunicação e nenhum reinício (placa inicializada às 04:28:50~UTC), e o \texttt{listener} permaneceu atualizado ($0{,}005$~s desde a última amostra).}
+
+\begin{table}[H]
+\centering
+\caption{\corr{Ensaio em hardware do \texttt{ft7\_technologies}: linha longa sem delimitador, antes e depois da correção.}}
+\begin{tabular}{|l|c|c|}
+\hline
+\textbf{Condição} & \textbf{Provocações} & \textbf{Consultas interrompidas} \\
+\hline
+\corr{Antes (sem correção)} & \corr{3} & \corr{3 de 3 (até reiniciar a placa)} \\
+\hline
+\corr{Depois (PR~\#28600)} & \corr{5} & \corr{0 de 5} \\
+\hline
+\end{tabular}
+\end{table}
+
+\corr{Este ensaio tem limites que precisam ser declarados. (i)~O estado da Pixhawk \emph{durante} o silêncio da condição \emph{antes} não foi capturado; os consoles coletados são posteriores aos reinícios, de modo que o mecanismo (travamento do driver, saída do processo ou outro) \textbf{não foi medido}, e só se afirma que as consultas cessaram no emulador e voltaram depois do reinício. (ii)~Antes de o primeiro teste com linha longa houve uma parada espontânea das consultas (23:47:52, com o contador de linhas longas em zero), seguida de reinício, o que mostra que a condição \emph{antes} tem ao menos um fator de confusão não explicado. (iii)~O número de provocações é pequeno (3 e 5), com um único emulador e uma única linha. (iv)~Houve um intervalo transitório de 2~s com consultas reduzidas (16 e 6, em vez de 20) na condição \emph{depois}, sem causa investigada, e uma única amostra do \texttt{work\_queue} com 10\,912,7~Hz (92~$\mu$s), isolada, também sem explicação. (v)~Não foi usado o sensor FT7 real. Mesmo assim, a diferença observada (3 de 3 contra 0 de 5) é coerente com o defeito reproduzido formalmente e com a correção \textit{upstream}.}
+
 \subsection{\corr{Frente B --- Driver de saída RoboClaw}}
 \label{subsec:2c-roboclaw}
 

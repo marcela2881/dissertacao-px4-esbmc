@@ -27,3 +27,6 @@ O Z3 externo (`z3 -in`) concluiu vários módulos nos logs de `resultados/`. O Z
 
 ## Contagens de VCC
 Não são tabuladas no paper. Cada execução registra `Generated N VCC(s)` no próprio log.
+
+## 2026-12-14 — FT7 antes e depois (hardware)
+`testes_hardware/ft7/evidencia_antes_2026-12-14/`: Pixhawk 6X-RT + ESP32 emulando o FT7 em TELEM2 (/dev/ttyS5). Antes (8be2590c15, sem correção): 3 de 3 linhas longas pararam as consultas até reiniciar a placa. Depois (patch do PR 28600, md5 9ec572043d9d4263710aa15dffa2a2b0): 0 de 5. Mecanismo não medido; limites no `ft7_depois_02_resumo.md`. Texto em `7-resultados.tex` (Frente A).
