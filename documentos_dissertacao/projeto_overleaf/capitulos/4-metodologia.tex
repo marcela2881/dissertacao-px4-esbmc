@@ -112,10 +112,11 @@ ferramentas, versões, opções e hipóteses de modelagem empregadas.}
   \node[conf, below=6mm of e5] (conf) {\textbf{Conferência contra o código de produção}\\[1pt]
     1.\textsuperscript{a} campanha: leitura do código\\
     2.\textsuperscript{a} campanha: \textit{replay} do código real {\footnotesize+} ASan/UBSan};
-  \node[dec, below=6mm of conf] (dec) {Reproduz em\\produção?};
+  \node[dec, below=6mm of conf] (dec) {Desfecho da\\conferência?};
 
   \node[desf, below=10mm of dec] (def) {Defeito reproduzido};
   \node[outn, left=20mm of def] (fp) {Falso positivo (de modelagem ou da ferramenta)};
+  \node[outn, left=8mm of fp] (dis) {Especificação disputada};
   \node[outn, right=20mm of def] (ok) {Sem violação até o limite $k$};
 
   \node[dir, right=2.4cm of e1.north east, anchor=north west] (e6) {(vi) Reporte à comunidade PX4\\(condicionado à revisão)};
@@ -125,8 +126,9 @@ ferramentas, versões, opções e hipóteses de modelagem empregadas.}
   \foreach \a/\b in {e1/e2,e2/e3,e3/e4,e4/e5,e5/conf,conf/dec,e6/e7,e7/e8}
     \draw[->] (\a) -- (\b);
 
-  \draw[->] (dec) -- node[rot, right] {sim} (def);
-  \draw[->] (dec.west) -| node[rot, pos=0.25, above] {guarda\\omitida} (fp.north);
+  \draw[->] (dec) -- node[rot, right] {reproduz} (def);
+  \draw[->] (dec.west) -| node[rot, pos=0.25, above] {não\\reproduz} (fp.north);
+  \draw[->] (dec.west) -| node[rot, pos=0.25, above] {propriedade\\contestada} (dis.north);
   \draw[->] (dec.east) -| node[rot, pos=0.25, above] {nenhuma\\violação} (ok.north);
 
   \draw[->] (def.south) -- ++(0,-5mm) -| ([xshift=7mm]e6.east) -- (e6.east);
@@ -139,7 +141,7 @@ ferramentas, versões, opções e hipóteses de modelagem empregadas.}
   \node[conf, text width=3mm, minimum height=3mm, right=5mm of t2] (l3) {};
   \node[right=1mm of l3, font=\scriptsize, anchor=west] {conferência (1.\textsuperscript{a} e 2.\textsuperscript{a} campanhas)};
 \end{tikzpicture}}
-\caption[Metodologia de verificação em oito etapas]{Metodologia de verificação em oito etapas, aplicada em duas campanhas. A figura mostra a decisão de reprodução; a classificação completa, que inclui a especificação disputada e o falso positivo da ferramenta, está na Seção~\ref{sec:contraexemplos}. Elaborado pela autora.}
+\caption[Metodologia de verificação em oito etapas]{Metodologia de verificação em oito etapas, aplicada em duas campanhas. A classificação completa dos desfechos está na Seção~\ref{sec:contraexemplos}. Elaborado pela autora.}
 \label{fig:metodologia-visao-geral}
 \end{figure}
 
@@ -838,7 +840,7 @@ Cada propriedade customizada é apresentada em três níveis de abstração: (i)
 
 \textbf{Propriedade 1 --- Faixa operacional de temperatura do BMI088.}
 
-\textit{Especificação em linguagem natural:} conforme o datasheet do fabricante Bosch Sensortec~\cite{Bosch2021}, a temperatura lida do sensor de temperatura integrado ao BMI088 deve estar contida na faixa operacional do componente, definida entre $-40\,^{\circ}$C e $+85\,^{\circ}$C. Valores fora dessa faixa indicam leitura inválida e não devem ser utilizados como entrada para os cálculos de compensação térmica do EKF2.
+\textit{Especificação em linguagem natural:} conforme o datasheet do fabricante Bosch Sensortec~\cite{Bosch2021}, a temperatura lida do sensor de temperatura integrado ao BMI088 deve estar contida na faixa operacional do componente, definida entre $-40\,^{\circ}$C e $+85\,^{\circ}$C. Adotou-se, como propriedade exploratória, a hipótese de que valores fora dessa faixa indicariam leitura inválida e não deveriam ser usados como entrada para os cálculos de compensação térmica do EKF2; essa hipótese não é um requisito de software comprovado, como se discute a seguir.
 
 \textit{Formalização:}
 
@@ -1123,11 +1125,14 @@ teria ocultado o Bug~1.}
 
 \corr{Cada candidato alcançável passa por \textit{replay}: a função \emph{real}
 do PX4 é compilada com um compilador comum (g++) e executada com os valores do
-contraexemplo, sob ASan e UBSan. O critério é binário --- se o código real
+contraexemplo, sob ASan e UBSan. O critério é o mesmo da etapa~(v), com três desfechos. Se o código real
 reproduz o efeito previsto (o byte 130 no RoboClaw, o acesso a
 \texttt{voltage\_cell\_v[14]} no batmon, a escrita em \texttt{\_port[128]} no
-MicroStrain), o candidato é defeito reproduzido; se não reproduz, investiga-se a
-guarda de produção que o \textit{harness} omitiu, como no \texttt{bst}. Quando há
+MicroStrain), o candidato é defeito reproduzido. Se não reproduz, investiga-se a
+causa: uma guarda de produção que o \textit{harness} omitiu (como no \texttt{bst}) ou uma
+pré-condição ampla demais (como no \texttt{Common}) o tornam falso positivo de modelagem; uma
+falha do próprio verificador o torna falso positivo da ferramenta; e uma propriedade que os
+mantenedores não aceitam como requisito o torna especificação disputada. Quando há
 correção, o mesmo \textit{harness} é reverificado com o \textit{patch}
 (\texttt{-DCORRECAO}) e deve passar; para os três candidatos corrigidos
 \textit{upstream}, a reverificação usa a correção do próprio PX4
