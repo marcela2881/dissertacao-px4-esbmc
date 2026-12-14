@@ -1,0 +1,26 @@
+(Colado pela autora depois do 'l'. As saidas de status/listener/work_queue que vieram junto sao IDENTICAS
+ as de ft7_antes_06b (elapsed 32344798us), ou seja, rolagem antiga do console, nao uma nova captura.
+ uptime: comando inexistente neste NSH. O dmesg abaixo e do boot atual: log 2026-12-14/03_58_45.ulg.)
+
+nsh> uptime
+nsh: uptime: command not found
+nsh> dmesg
+HW arch: PX4_FMU_V6XRT
+HW type: V6XRT
+PX4 git-hash: 8be2590c1529517ccd54fbc09ae138402517baf4
+PX4 version: Release 0.0.0 (255)
+OS: NuttX
+OS version: Release 11.0.0 (184549631)
+OS git-hash: b0b49a210696dd0074dff9531fd1603afb0cc2e4
+Build datetime: Nov  1 2026 20:42:17
+Build uri: localhost
+Build variant: default
+Toolchain: GNU GCC, 13.2.1 20231009
+MCU: i.MX RT1170 rB0, rev. 0
+...
+Starting Main GPS on /dev/ttyS1
+Starting FT Technologies Digital Wind Sensor (serial) on /dev/ttyS5
+INFO  [ft7_technologies] port name: /dev/ttyS5
+...
+INFO  [logger] [logger] /fs/microsd/log/2026-12-14/03_58_45.ulg
+(trechos de sensores/mavlink omitidos nesta copia; texto integral esta no chat da sessao)
