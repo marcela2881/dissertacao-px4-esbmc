@@ -16,3 +16,16 @@ Horarios: Monitor do ESP32 = relogio do notebook (Manaus, UTC-4); log da Pixhawk
 Antes da 2a provocacao: ft7_technologies status = read 5107 events, 511484944us elapsed (00:07), driver ativo desde o boot das 23:58:45, sem reinicio.
 Observacao anterior sem 'l': em 23:47:52 (ESP32 t=758s, linhas longas=0) as consultas tambem pararam em 3087 e a Pixhawk voltou depois com driver reiniciado.
 Pendente: capturar o status da Pixhawk em ate 5 s depois do 'l'.
+
+## 3a provocacao (00:16)
+- 'l' enviado: 00:16:17.440. consultas 817 -> 834 e parou; bytes 9814 -> 10008, parado; ultima consulta ha ate 30,4 s (00:16:47).
+- Monitor sem linhas de 00:16:47 a 00:17:43; ESP32 reiniciado (t=44s em 00:17:43, contadores zerados).
+- 00:17:43: bytes recebidos=7 sem consulta completa; consultas voltam a subir em 00:17:49 (5, depois +20 a cada 2 s).
+- Console (status): read 362 / elapsed 36254210us e read 414 / elapsed 41462934us -> driver com ~36 s de vida, ou seja,
+  capturado DEPOIS de a Pixhawk reiniciar (por volta de 00:17:45), nao durante o silencio.
+- Tempo do 'l' ate o reinicio estimado da Pixhawk: cerca de 89 s.
+
+## Resumo das 3 provocacoes (lado do sensor/ESP32)
+- 3 de 3: no instante do 'l' as consultas da Pixhawk param e nao voltam enquanto a Pixhawk nao reinicia.
+- Estado da Pixhawk DURANTE o silencio: nao capturado (limitacao).
+- Nao foi estabelecido se os reinicios foram espontaneos ou por religar o USB (pergunta pendente a autora).
