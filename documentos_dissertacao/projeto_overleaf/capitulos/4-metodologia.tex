@@ -557,58 +557,21 @@ fronteira não seriam alcançadas por este \textit{harness}.}
 
 \corr{Os limites desse \textit{harness} --- a \textit{assertion} final, que é uma tautologia, as diferenças em relação ao driver de produção e o reexame com propriedade não tautológica --- são discutidos na Seção~\ref{subsec:gps-limites-harness}, junto ao estudo de caso.}
 
-Para concretizar a aplicação da metodologia, esta seção percorre
-\revisao{as oito etapas} tendo o driver GPS uBlox como objeto de verificação. O driver,
-com \revisao{$1.712$ linhas de código} (o \textit{harness}
-correspondente tem 294 linhas), é responsável pelo parsing de mensagens
-do protocolo UBX recebidas via UART e pela atualização das estruturas de dados de
-posição e velocidade consumidas pelo estimador EKF2.
+Para concretizar a aplicação da metodologia, esta seção percorre \revisao{as oito etapas} tendo o driver GPS uBlox como objeto. O driver tem \revisao{$1.712$ linhas de código} (o \textit{harness} correspondente tem 294) e interpreta as mensagens do protocolo UBX recebidas pela UART, atualizando as estruturas de posição e velocidade que o estimador EKF2 consome.
 
-\textbf{Seleção.} O GPS uBlox foi incluído na primeira rodada por sua posição
-crítica na cadeia de navegação: coordenadas corrompidas podem comprometer o
-Return-to-Launch e outras funções de failsafe que dependem de posição
-absoluta~\cite{Wanner2024}.
+\textbf{Seleção.} O GPS uBlox entrou na primeira rodada por ocupar uma posição crítica na cadeia de navegação: coordenadas corrompidas podem comprometer o Return-to-Launch e outras funções de \textit{failsafe} que dependem de posição absoluta~\cite{Wanner2024}.
 
-\textbf{Instrumentação.} \corr{Os bytes que o driver receberia da UART foram
-declarados como valores não determinísticos na função de teste e passados ao
-trecho transcrito do driver}, simulando tanto pacotes UBX bem formados
-quanto dados corrompidos ou truncados. A função \texttt{dumpGpsData()}, que copia
-pacotes recebidos para um buffer de diagnóstico, foi incluída no harness por
-conter aritmética sobre tipos sem sinal em sua verificação de espaço disponível.
+\textbf{Instrumentação.} \corr{Os bytes que o driver receberia da UART foram declarados como valores não determinísticos na função de teste e passados ao trecho transcrito do driver}, o que simula tanto pacotes UBX bem formados quanto dados corrompidos ou truncados. A função \texttt{dumpGpsData()}, que copia os pacotes recebidos para um buffer de diagnóstico, entrou no \textit{harness} porque sua verificação de espaço disponível faz aritmética com tipos sem sinal.
 
-\textbf{Propriedades.} Além das verificações automáticas de segurança de
-memória, foi especificada a propriedade~\eqref{eq:prop_gps}: o comprimento do
-buffer de diagnóstico não deve superar \texttt{GPS\_DUMP\_DATA\_SIZE} (200
-bytes no \textit{harness}; no driver de produção, o registro tem 79 bytes)
-após qualquer operação de escrita.
+\textbf{Propriedades.} Além das verificações automáticas de segurança de memória, especificou-se a propriedade~\eqref{eq:prop_gps}: depois de qualquer escrita, o comprimento do buffer de diagnóstico não deve superar \texttt{GPS\_DUMP\_DATA\_SIZE} (200 bytes no \textit{harness}; no driver de produção, o registro tem 79 bytes).
 
 \textbf{Execução.} A verificação foi executada com Boolector 3.2.4,
 \texttt{--unwind 10} e \texttt{--overflow-check}, \revisao{concluindo em $64{,}9$
 segundos, como mediana de três execuções no servidor descrito na
 Seção~\ref{sec:config-experimental}}.
 
-\textbf{Análise.} \revisao{O ESBMC parou na primeira violação --- um
-underflow aritmético: quando \texttt{dump\_data->len} supera 200, a expressão
-\texttt{GPS\_DUMP\_DATA\_SIZE - dump\_data->len}, em que
-\texttt{GPS\_DUMP\_DATA\_SIZE} é um \texttt{\#define} de valor 200 (do tipo
-\texttt{int}) e \texttt{len}, um \texttt{uint8\_t} promovido a \texttt{int},
-produz um valor negativo ($200 - 207 = -7$ no contraexemplo), que é convertido
-para \texttt{size\_t} --- um valor enorme --- na comparação com
-\texttt{write\_len}, tornando a guarda
-de proteção sempre falsa. O \texttt{memcpy} subsequente copia dados sem
-restrição de limite, violando os limites do objeto alocado. No driver
-de produção (\texttt{gps.cpp}, linha 741), a expressão correspondente é
-\texttt{sizeof(dump\_data->data) - dump\_data->len}, avaliada em
-\texttt{size\_t} (sem sinal), sobre um buffer de 79 bytes
-(\texttt{msg/GpsDump.msg}).}
-\revisao{O contraexemplo, produzido pela função
-\texttt{test\_gps\_real\_bit\_operation} (\texttt{test\_choice = 3}), tem
-\texttt{input\_len = 10} e \texttt{dump\_buffer.len = 207}. A revisão do
-mantenedor do PX4 no PR~\#27576 e a análise do código de produção mostraram
-que o estado violador não ocorre no driver real: o laço de escrita limita
-\texttt{write\_len} ao espaço livre e zera \texttt{len} após publicar o
-registro. Essa inalcançabilidade foi depois verificada formalmente por prova
-indutiva (Seção~\ref{subsec:gps-inducao}).}
+\textbf{Análise.} \revisao{O ESBMC parou na primeira violação, um \textit{underflow} aritmético. Quando \texttt{dump\_data->len} supera 200, a subtração \texttt{GPS\_DUMP\_DATA\_SIZE - dump\_data->len} (um \texttt{\#define} de valor 200, do tipo \texttt{int}, menos um \texttt{uint8\_t} promovido a \texttt{int}) dá um valor negativo ($200 - 207 = -7$ no contraexemplo). Convertido para \texttt{size\_t}, esse valor vira um número enorme na comparação com \texttt{write\_len}, a guarda de proteção fica sempre falsa e o \texttt{memcpy} seguinte copia sem limite, violando os limites do objeto alocado. O contraexemplo, produzido pela função \texttt{test\_gps\_real\_bit\_operation} (\texttt{test\_choice = 3}), tem \texttt{input\_len = 10} e \texttt{dump\_buffer.len = 207}.}
+\revisao{Esse estado, porém, não ocorre no driver real. No driver de produção (\texttt{gps.cpp}, linha 741), a expressão correspondente é \texttt{sizeof(dump\_data->data) - dump\_data->len}, avaliada em \texttt{size\_t} (sem sinal) sobre um buffer de 79 bytes (\texttt{msg/GpsDump.msg}), e o laço de escrita limita \texttt{write\_len} ao espaço livre e zera \texttt{len} depois de publicar o registro. Foi o que mostraram a revisão do mantenedor no PR~\#27576 e a análise do código de produção, e a inalcançabilidade foi depois verificada formalmente por prova indutiva (Seção~\ref{subsec:gps-inducao}).}
 
 \textbf{Reporte.} O \revisao{achado} foi reportado à comunidade PX4 via Issue
 \#26866\footnote{\url{https://github.com/PX4/PX4-Autopilot/issues/26866}},
