@@ -254,8 +254,10 @@ Han (2024)          & Fuzzing         & \textbf{Controle de voo}& Empírico   & 
 Khatiri (2024)      & Simulação       & \textbf{PX4 VANTs}      & Ferramenta & Simulação             & Aerialist \\ \hline
 Wang (2021)         & Estudo de defeitos & \textbf{PX4, ArduPilot} & Empírico & 569 defeitos        & --        \\ \hline
 Di Sorbo (2022)     & Análise SW      & \textbf{UAV software}   & Empírico   & Relatos de defeito    & --        \\ \hline
-\textbf{Este trabalho} & \textbf{BMC + \textit{replay}} & \textbf{PX4 firmware}   & \textbf{Empírico (2 campanhas)} & \textbf{Modelos de verificação e código original: 3 contraex.\ triados$^\dagger$; 7 de 10 módulos com efeitos reproduzidos$^\ddagger$} & \textbf{ESBMC (+ CBMC)} \\ \hline
+\textbf{Este trabalho} & \textbf{BMC + \textit{replay}} & \textbf{PX4 firmware}   & \textbf{Empírico (2 campanhas)} & \textbf{Modelos e código original$^{\dagger,\ddagger}$} & \textbf{ESBMC (+ CBMC)} \\ \hline
 \end{tabular}
+
+\end{table}
 
 \scriptsize
 \begin{flushleft}
@@ -263,7 +265,8 @@ $^\dagger$Primeira campanha: três contraexemplos, todos triados como não-defei
 $^\ddagger$Segunda campanha: dez módulos, sete com o efeito previsto reproduzido no código
 real; desfechos de cada um na Tabela~\ref{tab:desfechos-segunda}.
 \end{flushleft}
-\end{table}
+\normalsize
+
 
 A comparação evidencia o recorte desta pesquisa: aplicar BMC a modelos de
 verificação construídos a partir da análise do código-fonte de \textit{drivers} de um sistema de produção
