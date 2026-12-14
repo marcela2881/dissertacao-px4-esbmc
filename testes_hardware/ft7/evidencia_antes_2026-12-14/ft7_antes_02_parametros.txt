@@ -1,0 +1,6 @@
+nsh> param set RBCLW_SER_CFG 0
++ RBCLW_SER_CFG: curr: 102 -> new: 0
+nsh> param set SENS_FTX_CFG 102
+  SENS_FTX_CFG: curr: 0 -> new: 102
+nsh> param save
+nsh> reboot

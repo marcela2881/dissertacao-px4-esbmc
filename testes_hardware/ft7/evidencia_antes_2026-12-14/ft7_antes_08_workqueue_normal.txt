@@ -1,0 +1,70 @@
+nsh> work_queue status
+
+Work Queue: 17 threads                          RATE        INTERVAL
+|__ 1) wq:rate_ctrl    
+|   |__ 1) control_allocator                808.7 Hz         1237 us
+|   |__ 2) mc_rate_control                  808.7 Hz         1237 us
+|   \__ 3) vehicle_angular_velocity         808.8 Hz         1236 us
+|__ 2) wq:SPI0         
+|   \__ 1) i2c_launcher                       1.0 Hz       999507 us (1000000 us)
+|__ 3) wq:SPI1         
+|   \__ 1) icm42686p                        808.5 Hz         1237 us
+|__ 4) wq:SPI2         
+|   \__ 1) icm42688p                        807.4 Hz         1239 us
+|__ 5) wq:SPI3         
+|   |__ 1) bmi088_accel                     799.8 Hz         1250 us (1250 us)
+|   \__ 2) bmi088_gyro                      665.8 Hz         1502 us
+|__ 6) wq:I2C0         
+|   \__ 1) i2c_launcher                       1.0 Hz       999770 us (1000000 us)
+|__ 7) wq:I2C2         
+|   \__ 1) bmp388                            23.1 Hz        43281 us (43300 us)
+|__ 8) wq:I2C3         
+|   |__ 1) bmm150                            20.0 Hz        49900 us (50000 us)
+|   \__ 2) bmp388                            23.1 Hz        43280 us (43300 us)
+|__ 9) wq:nav_and_controllers
+|   |__ 1) ekf2_selector                    299.7 Hz         3337 us
+|   |__ 2) flight_mode_manager               50.0 Hz        19994 us
+|   |__ 3) land_detector                    100.5 Hz         9946 us
+|   |__ 4) mc_att_control                   202.2 Hz         4946 us
+|   |__ 5) mc_hover_thrust_estimator        101.1 Hz         9891 us
+|   |__ 6) mc_pos_control                   100.4 Hz         9959 us
+|   |__ 7) sensors                          202.2 Hz         4946 us
+|   |__ 8) vehicle_acceleration             202.3 Hz         4944 us
+|   |__ 9) vehicle_air_data                  23.1 Hz        43289 us
+|   |__10) vehicle_gps_position               3.3 Hz       299552 us
+|   \__11) vehicle_magnetometer              27.6 Hz        36211 us
+|__ 10) wq:INS0         
+|   |__ 1) ekf2                             202.2 Hz         4946 us
+|   \__ 2) vehicle_imu                      202.2 Hz         4946 us
+|__ 11) wq:INS1         
+|   |__ 1) ekf2                             193.1 Hz         5178 us
+|   \__ 2) vehicle_imu                      263.5 Hz         3796 us
+|__ 12) wq:INS2         
+|   |__ 1) ekf2                             201.9 Hz         4953 us
+|   \__ 2) vehicle_imu                      202.0 Hz         4951 us
+|__ 13) wq:hp_default   
+|   |__ 1) battery_status                   100.0 Hz        10000 us
+|   |__ 2) board_adc                        100.0 Hz        10005 us (10000 us)
+|   |__ 3) gyro_fft                         404.4 Hz         2473 us
+|   |__ 4) manual_control                     5.0 Hz       199698 us
+|   |__ 5) mc_autotune_attitude_control     804.9 Hz         1242 us
+|   |__ 6) pwm_out                            3.4 Hz       298501 us (300000 us)
+|   |__ 7) rc_update                          0.0 Hz            0 us
+|   |__ 8) safety_button                     30.3 Hz        33003 us (33000 us)
+|   \__ 9) tone_alarm                         0.2 Hz      4305255 us
+|__ 14) wq:uavcan       
+|   |__ 1) uavcan                           333.0 Hz         3003 us (3000 us)
+|   |__ 2) uavcan-actuators-esc               3.3 Hz       298552 us (300000 us)
+|   \__ 3) uavcan-actuators-servo             3.3 Hz       298566 us (300000 us)
+|__ 15) wq:ttyS4        
+|   \__ 1) px4io                             44.6 Hz        22441 us
+|__ 16) wq:ttyS5        
+|   \__ 1) ft7_technologies                  20.0 Hz        50104 us
+\__ 17) wq:lp_default   
+    |__ 1) cdcacm_autostart                   2.0 Hz       500555 us
+    |__ 2) gyro_calibration                  50.0 Hz        19999 us (20000 us)
+    |__ 3) load_mon                           2.0 Hz       497884 us (500000 us)
+    |__ 4) mag_bias_estimator                50.0 Hz        19991 us (20000 us)
+    |__ 5) parameters                         0.0 Hz            0 us
+    \__ 6) send_event                        30.0 Hz        33322 us (33333 us)
+nsh>

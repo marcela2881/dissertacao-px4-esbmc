@@ -1,0 +1,11 @@
+nsh> listener sensor_airflow
+
+TOPIC: sensor_airflow
+ sensor_airflow
+    timestamp: 82650843 (0.000097 seconds ago)
+    device_id: 0 (Type: 0x00, UNKNOWN:0 (0x00))
+    speed: 12.30000
+    direction: -1.57080
+    status: 0
+
+nsh>
