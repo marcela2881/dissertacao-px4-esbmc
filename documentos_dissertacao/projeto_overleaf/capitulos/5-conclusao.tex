@@ -69,10 +69,16 @@ apresentou defeito de memória.
 
 \textbf{Validação em bancada.} Numa Pixhawk~6X~RT, o driver do RoboClaw
 transmitiu o byte de dados 130, fora da faixa de 0 a 127 do protocolo, e deixou
-de fazê-lo com a correção aplicada. O controlador de motores foi emulado.
+de fazê-lo com a correção aplicada. No driver do sensor de vento FT7, uma linha
+longa enviada por um emulador interrompeu as consultas em três de três
+provocações com o \textit{firmware} original, e em nenhuma de cinco com o
+\textit{patch}. Nos dois casos o dispositivo externo foi emulado, e no FT7 o mecanismo da
+interrupção não foi medido; os limites estão na Seção~\ref{subsec:validacao-bancada}.
 
 \textbf{Correção na ferramenta.} A campanha expôs um defeito no modelo de
-\texttt{snprintf} do ESBMC, confirmado e corrigido pelos mantenedores.
+\texttt{snprintf} do ESBMC, confirmado e corrigido pelos mantenedores. Ele é um
+falso positivo da ferramenta, e não do modelo do PX4, e por isso ficou fora da
+contagem dos dez módulos.
 
 \section{Contribuições}
 \label{sec:conclusao-contribuicoes}
@@ -84,7 +90,7 @@ As contribuições são as cinco enunciadas na Introdução
 
 \begin{enumerate}
 \item \textbf{Metodologia em oito etapas.} Seleção de módulos~(i),
-instrumentação com \textit{stubs}~(ii), especificação de propriedades~(iii),
+abstração das dependências de \textit{hardware}~(ii), especificação de propriedades~(iii),
 execução do verificador~(iv), análise de contraexemplos com conferência contra
 o código de produção~(v), reporte~(vi), validação cruzada e verificação de
 \textit{patch}~(vii), e reprodução em outro autopiloto com integração
@@ -97,7 +103,7 @@ distintos (dois falsos positivos de modelagem, por causas diferentes, e uma espe
 disputada), e a prova formal de que o estado violador do GPS não ocorre no
 driver de produção.
 \item \textbf{Segunda campanha.} Dez módulos verificados sobre o código
-original, com defeitos reproduzidos por \textit{replay}, um deles observado em
+original, com defeitos reproduzidos por \textit{replay}, dois deles observados em
 bancada, dois relatos ao PX4 e uma correção aceita no ESBMC.
 \item \textbf{Artefato público.} \textit{Harnesses}, registros, programas de
 \textit{replay}, capturas de bancada e roteiros de reprodução.
@@ -146,9 +152,12 @@ dominado pelo trabalho de escrever \textit{harnesses}, triar contraexemplos e
 conferir o código de produção. Esse esforço não foi medido, e nenhuma afirmação
 sobre custo total de adoção se sustenta nos dados deste trabalho.
 
-\textbf{Validação em bancada.} Os ensaios cobrem dois achados. No do RoboClaw,
+\textbf{Validação em bancada.} Os ensaios cobrem três achados. No do RoboClaw,
 o controlador de motores foi emulado, o \textit{firmware} precisou de duas
-alterações declaradas e só um dos dois defeitos foi exercitado; no do GPS, não
+alterações declaradas e só um dos dois defeitos foi exercitado. No do FT7, o
+sensor também foi emulado, a amostra é pequena (três provocações antes, cinco
+depois, com um único emulador) e não se capturou o estado da placa durante a
+interrupção, de modo que o ensaio mostra o efeito da correção, e não a sua causa. No do GPS, não
 havia receptor conectado.
 
 %% LC: aplicabilidade ao SAGRES.
@@ -180,9 +189,10 @@ descrito por Ficco et al.~\cite{Ficco2022}.
 %% LC: seção numerada, para que as referências apontem
 %% para ela.
 A validação em bancada pode ser estendida aos demais achados da segunda
-campanha. O sensor de vento FT7 e o batmon são os candidatos imediatos: o
-primeiro usa a mesma interface serial do ensaio do RoboClaw, e o segundo
-exigiria emular uma bateria SMBus. Para o RoboClaw, falta observar a reação de
+campanha. O batmon é o candidato imediato, pois exigiria emular uma bateria SMBus; o
+sensor de vento FT7, que usa a mesma interface serial do ensaio do RoboClaw, já foi validado
+dessa forma (Seção~\ref{subsec:validacao-bancada}), e resta repeti-lo com o sensor real e capturar o
+estado da placa durante a interrupção. Para o RoboClaw, falta observar a reação de
 um controlador real ao byte fora da faixa, que o manual não especifica, e repetir o ensaio
 com o \textit{driver} refatorado na \textit{main} (PR~\#29473), a pedido de um colaborador do projeto na própria \textit{issue}, já que o relato vale para a \textit{release}/1.18. Para o
 GPS, falta o sentido do receptor para a placa.
