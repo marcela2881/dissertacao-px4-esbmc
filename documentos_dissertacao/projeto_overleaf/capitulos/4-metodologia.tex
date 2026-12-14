@@ -112,7 +112,7 @@ ferramentas, versões, opções e hipóteses de modelagem empregadas.}
   \node[conf, below=6mm of e5] (conf) {\textbf{Conferência contra o código de produção}\\[1pt]
     1.\textsuperscript{a} campanha: leitura do código\\
     2.\textsuperscript{a} campanha: \textit{replay} do código real {\footnotesize+} ASan/UBSan};
-  \node[dec, below=6mm of conf] (dec) {Desfecho da\\conferência?};
+  \node[dec, below=6mm of conf] (dec) {Resultado da\\análise?};
 
   \node[desf, below=10mm of dec] (def) {Defeito reproduzido};
   \node[outn, left=20mm of def] (fp) {Falso positivo (de modelagem ou da ferramenta)};
@@ -353,11 +353,7 @@ seguem para as etapas seguintes e com qual prioridade.}
 \paragraph{Conferência contra o código de produção.}
 \label{subsec:etapa-replay}
 
-\revisao{Esta conferência decide se um candidato é defeito reproduzido ou falso
-positivo de modelagem, e é a que sustenta a distinção que organiza os resultados deste
-trabalho. Um contraexemplo é sempre válido \emph{para o modelo codificado}; o que
-se verifica é se o estado violado persiste quando o
-\textit{harness} sai de cena e o código de produção entra em seu lugar.}
+\revisao{Esta conferência permite avaliar se o candidato é um defeito reproduzido no código de produção ou se decorre de limitações do modelo de verificação. A análise também considera os casos em que a propriedade especificada é contestada pelos mantenedores e aqueles em que a violação resulta de uma limitação da própria ferramenta. Essa classificação sustenta a distinção que organiza os resultados deste trabalho: um contraexemplo é sempre válido \emph{para o modelo codificado}, e sua relevância para o código de produção depende de a violação persistir quando o \textit{harness} sai de cena e o código de produção entra em seu lugar, e de a propriedade ser adequada.}
 Ela pode ser feita de duas formas: por \textit{replay} ou por leitura do
 código de produção.
 
