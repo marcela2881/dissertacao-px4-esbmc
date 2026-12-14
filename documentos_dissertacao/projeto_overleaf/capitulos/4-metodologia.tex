@@ -1065,6 +1065,28 @@ GPS e o \texttt{Common}); \textbf{especificação disputada}, quando a violaçã
 no modelo, mas a própria propriedade, derivada do \textit{datasheet}, foi
 contestada pelos mantenedores (a observação de temperatura); e \textbf{defeito
 reproduzido}, quando o efeito previsto foi reproduzido no código real.
+\begin{table}[!htb]
+\centering
+\caption{\corr{Classificação dos desfechos adotada neste trabalho}}
+\label{tab:classificacao-desfechos}
+\footnotesize
+\begin{tabular}{|>{\raggedright\arraybackslash}p{4.2cm}|>{\raggedright\arraybackslash}p{9.4cm}|}
+\hline
+\textbf{Classificação} & \textbf{Significado} \\
+\hline
+\corr{Defeito reproduzido} & \corr{o efeito previsto aparece na execução do código de produção} \\
+\hline
+\corr{Falso positivo de modelagem} & \corr{a violação decorre de diferença entre o modelo e o código real (guarda omitida ou pré-condição ampla)} \\
+\hline
+\corr{Falso positivo da ferramenta} & \corr{o alerta decorre de falha ou limitação do verificador, e não do modelo nem do código; é registrado à parte} \\
+\hline
+\corr{Especificação disputada} & \corr{a violação é real no modelo, mas a propriedade não é reconhecida como requisito pelos mantenedores} \\
+\hline
+\corr{Sem violação (ou sem defeito de memória)} & \corr{nenhuma violação foi encontrada no escopo e no limite $k$ analisados} \\
+\hline
+\end{tabular}
+\end{table}
+
 \corr{No caso do GPS, a falha reportada pelo
 ESBMC não é a violação da \textit{assertion} da propriedade~\eqref{eq:prop_gps},
 e sim a verificação automática de limites dentro do \texttt{memcpy}
@@ -1121,14 +1143,13 @@ teria ocultado o Bug~1.}
 
 \corr{Cada candidato alcançável passa por \textit{replay}: a função \emph{real}
 do PX4 é compilada com um compilador comum (g++) e executada com os valores do
-contraexemplo, sob ASan e UBSan. O critério é o mesmo da etapa~(v), com três desfechos. Se o código real
+contraexemplo, sob ASan e UBSan. O critério é o da etapa~(v). Se o código real
 reproduz o efeito previsto (o byte 130 no RoboClaw, o acesso a
 \texttt{voltage\_cell\_v[14]} no batmon, a escrita em \texttt{\_port[128]} no
 MicroStrain), o candidato é defeito reproduzido. Se não reproduz, investiga-se a
 causa: uma guarda de produção que o \textit{harness} omitiu (como no \texttt{bst}) ou uma
-pré-condição ampla demais (como no \texttt{Common}) o tornam falso positivo de modelagem; uma
-falha do próprio verificador o torna falso positivo da ferramenta; e uma propriedade que os
-mantenedores não aceitam como requisito o torna especificação disputada. Quando há
+pré-condição ampla demais (como no \texttt{Common}) o tornam falso positivo de modelagem; e uma propriedade que os
+mantenedores não aceitam como requisito o torna especificação disputada. Uma falha do próprio verificador, como o modelo de \texttt{snprintf} do ESBMC no \texttt{logger}, é registrada à parte, como falso positivo da ferramenta, e não conta como desfecho do módulo. Quando há
 correção, o mesmo \textit{harness} é reverificado com o \textit{patch}
 (\texttt{-DCORRECAO}) e deve passar; para os três candidatos corrigidos
 \textit{upstream}, a reverificação usa a correção do próprio PX4

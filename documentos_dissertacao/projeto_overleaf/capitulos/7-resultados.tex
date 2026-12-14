@@ -166,12 +166,12 @@ de interesse do módulo.}
 módulo, e não arbitrá-lo:}
 
 \begin{itemize}
-\item \revisao{\textbf{$k = 10$ (padrão, nove módulos).} Nesses módulos, os laços
+\item \revisao{\textbf{$k = 10$ (padrão, dez módulos).} Nesses módulos, os laços
 percorrem estruturas de dimensão pequena e fixa --- canais de rádio, saídas de PWM, elementos
 de matriz de covariância --- todos com menos de dez iterações no pior caso. O valor cobre o
 laço inteiro, e aumentá-lo não acrescentaria execuções novas.} \artigo{A reexecução com as
-asserções de desenrolamento ligadas confirma isso: nenhuma delas falha nesses
-\textit{harnesses} (Tabela~\ref{tab:unwinding}).}
+asserções de desenrolamento ligadas confirma isso: nenhuma delas falha nos oito
+\textit{harnesses} sem violação (Tabela~\ref{tab:unwinding}).}
 
 \item \revisao{\textbf{$k = 15$ (Navigator/Mission).} O laço itera sobre
 \textit{waypoints} da missão carregada\artigo{, e com $k = 15$ nenhuma asserção de
@@ -226,7 +226,7 @@ respondida.}
     exigem opções diferentes da invocação padrão, e quais opções.
     \textit{Critério:} questão descritiva, sem limiar de aceitação.}
     \item \textbf{QE4:} Como os candidatos identificados se distribuem entre defeitos reproduzidos no código de produção, falsos positivos de modelagem e especificações disputadas?
-    \corr{\textit{Métrica:} por campanha, número de candidatos classificados como defeito reproduzido, falso positivo de modelagem, especificação disputada ou sem defeito.
+    \corr{\textit{Métrica:} por campanha, número de candidatos classificados como defeito reproduzido, falso positivo de modelagem, especificação disputada ou sem defeito. O falso positivo da ferramenta (modelo de \texttt{snprintf} do ESBMC, observado no \texttt{logger}) é registrado à parte e não entra nessa contagem.
     \textit{Critério:} questão descritiva, sem limiar de aceitação.}
 \end{itemize}
 
@@ -1159,7 +1159,7 @@ previsto reproduzido no código real, dois foram falsos positivos de modelagem
 mudança de método, que passou a verificar o código original e a exigir
 reprodução fora do verificador. Mas a seleção dos módulos também mudou, pois os
 candidatos adicionais foram indicados pelo SAGRES, e não há como separar os dois
-efeitos com os dados desta pesquisa.}
+efeitos com os dados desta pesquisa. O alarme falso do modelo de \texttt{snprintf} do ESBMC, observado ao verificar o \texttt{logger}, é um falso positivo da ferramenta, registrado à parte, e não integra a contagem dos dez módulos.}
 \end{tcolorbox}
 
 \corr{Essa resposta refere-se apenas à configuração do verificador. O esforço de
