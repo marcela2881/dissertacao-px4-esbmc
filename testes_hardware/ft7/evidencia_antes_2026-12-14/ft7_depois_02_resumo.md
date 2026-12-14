@@ -36,6 +36,6 @@ Leitura isolada de ~10,9 kHz nao se repetiu; nao ha work_queue anterior ao 'l' n
 # DEPOIS: Monitor completo (ft7_depois_01c): cinco linhas longas, nenhuma parada
 'l' (linhas longas=1..5) em 00:32:12, 00:32:23, 00:36:46, 00:37:21, 00:37:28.
 Em todas as cinco as consultas continuaram (cerca de 20 por 2 s) e bytes recebidos continuou subindo (12 B por consulta).
-Unica irregularidade: t=466-468 s (00:37:03-00:37:05), +16 e +6 consultas em 2 s (normal +20), retomada normal em t=470 s (+19);
+Log completo ate t=702 s (00:40:59), 345 linhas, 6983 consultas, linhas longas=5 no final; nenhuma parada. Variacoes de +-1 a +2 consultas por 2 s ocorrem (ex.: +18 em 3 janelas apos o t=466 s). Unica queda grande: t=466-468 s (00:37:03-00:37:05), +16 e +6 consultas em 2 s (normal +20), retomada normal em t=470 s (+19);
 ocorreu ~17 s depois do 3o 'l' e ~18 s antes do 4o; causa nao investigada.
 Total medido no DEPOIS: 5 de 5 sem parada. Total no ANTES: 3 de 3 com parada ate o reinicio.
