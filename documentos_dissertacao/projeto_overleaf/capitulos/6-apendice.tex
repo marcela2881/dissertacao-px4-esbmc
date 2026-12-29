@@ -479,8 +479,8 @@ VERIFICATION FAILED
 \end{lstlisting}
 
 \corr{O resultado foi inicialmente associado à validação da faixa de entrada
-e relacionado às categorias CWE-1284 (\textit{Improper Validation of Specified
-Quantity in Input}) e CWE-20 (\textit{Improper Input Validation}). Essa
+e relacionado à categoria CWE-1284 (\textit{Improper Validation of Specified
+Quantity in Input}). Essa
 associação deve ser entendida como classificação do cenário investigado, não
 como confirmação de uma vulnerabilidade. Conforme discutido na
 Seção~\ref{subsec:imu-temperatura}, a observação foi reportada à comunidade
@@ -570,14 +570,16 @@ sinal muito grande. Com isso, a condição da guarda não limita
 observado no \textit{harness}; a análise de alcançabilidade no driver de
 produção é tratada separadamente na Seção~\ref{subsec:gps-inducao}.
 
+\lc{O Capítulo~\ref{cap:metodologia} explica que a falha é a checagem automática de limites no \texttt{memcpy}, porque a asserção é tautológica. Aqui se lê que o traço viola $\phi_{\text{gps}}$. Corrija a primeira frase desta seção.}
+
+
 \corr{O ESBMC reporta uma única propriedade violada
 (Listagem~\ref{lst:contraex_gps}): a falha de
 \artigo{desreferência} no \texttt{memcpy}. O \textit{underflow} aritmético é a causa raiz,
 e não uma segunda violação independente --- a ferramenta encerra na primeira
 violação encontrada. A classificação CWE-191 (\textit{Integer Underflow (Wrap or Wraparound)})
 $\rightarrow$~CWE-195 (\textit{Signed to Unsigned Conversion Error})
-$\rightarrow$~CWE-119 (\textit{Improper Restriction of Operations within the
-Bounds of a Memory Buffer}) reflete essa
+$\rightarrow$~CWE-787 (\textit{Out-of-bounds Write}) reflete essa
 relação de causa e efeito.}
 
 \begin{lstlisting}[

@@ -74,6 +74,9 @@ ferramentas, versões, opções e hipóteses de modelagem empregadas.}
 
 \corr{A máquina da autora é um computador com AMD Ryzen~7 5700U (8 núcleos, 16 \textit{threads}) e 15~GB de RAM, dos quais 11~GB ficam disponíveis ao WSL2 (Ubuntu 24.04.2 LTS).}
 
+\lc{A tabela diz que o solver do RoboClaw não foi registrado, mas a Seção~\ref{subsec:2c-roboclaw} informa Z3. Na Frente~A, a tabela traz só o ESBMC~8.1.0, e a Seção~\ref{subsec:2c-candidatos} acrescenta o 8.5.0. Padronize pelos logs.}
+
+
 %% LC: CPU e RAM da maquina da autora informadas; versao e solver de cada veredito reunidos na Tabela tab:versoes-segunda.
 \section{Visão Geral da Abordagem}
 \label{sec:visao-geral}
@@ -210,6 +213,9 @@ foram escritos \textit{stubs} de fato --- \texttt{read}, \texttt{write} e
 parâmetros e o registro de mensagens ---, que preservam a assinatura original e
 devolvem valores não determinísticos (Seção~\ref{sec:segunda-campanha}).}
 
+\lc{Nos \textit{harnesses} publicados, só o do RoboClaw (no \textit{branch} \texttt{brave-euler}) inclui o \texttt{.cpp} original, com \textit{stubs} e \texttt{harness\_main()}. Os oito candidatos e o \texttt{batmon} transcrevem o trecho e usam \texttt{main()}. Corrija a descrição ou verifique o arquivo original.}
+
+
 %% LC 07: pre-condicoes tabuladas e justificadas.
 \corr{Os valores não determinísticos, porém, não ficam irrestritos. Cada \textit{harness} restringe parte das entradas por pré-condições (\texttt{\_\_ESBMC\_assume}), seja para refletir a faixa que o código de produção de fato recebe, seja para concentrar a busca numa região de interesse. Essas restrições delimitam o alcance de cada veredito e estão tabuladas, com a justificativa de cada uma, na Tabela~\ref{tab:hipoteses-harness}. Pré-condições estreitas demais podem mascarar defeitos; largas demais admitem estados que o driver real rejeita e produzem falsos positivos, como no candidato do contador de FIFO. Por isso, toda violação passa pela conferência contra o código de produção da etapa~(v).}
 
@@ -254,6 +260,9 @@ devolvem valores não determinísticos (Seção~\ref{sec:segunda-campanha}).}
 
 %% LC 08: citacao Godefroid2005 removida.
 \corr{A restrição de 1 a 12 células vale só para o \textit{harness} do Battery Monitor da primeira campanha. Ela não se aplica ao driver \texttt{batmon} da segunda campanha, analisado à parte e cujo achado envolve configurações de 16 células; portanto, os resultados do Battery Monitor não cobrem os cenários de 15S e 16S da segunda. Para saber se o limite alterava o veredito, a autora reexecutou o \textit{harness} em 23/11/2026 com o limite elevado de 12 para 16 células (ESBMC~8.2.0, Z3, \texttt{--unwind 10 --overflow-check --no-unwinding-assertions}): o resultado foi \textsc{verification successful}, em 190~s. Numa nova execução no mesmo dia, com limite de 900~s e outro experimento rodando em paralelo na mesma máquina, o veredito foi o mesmo, em 278~s; com o limite de 120~s das execuções separadas, as três tentativas ficaram sem veredito (Seção~\ref{sec:resultados-gerais}). A diferença de tempo é compatível com a concorrência por processador e memória, e por isso só o veredito é comparável. O resultado diz respeito ao Battery Monitor, e não ao defeito do \texttt{batmon}, que é de outro módulo.}
+
+\lc{No RC Update, as faixas são mais estreitas que as do PX4: \texttt{params.yaml} aceita mínimo de 800 a 1500, \textit{trim} de 800 a 2200 e máximo de 1500 a 2200. Reexecute com as faixas reais e cite o arquivo.}
+
 
 \corr{Para cada módulo, um arquivo de \textit{harness} centraliza as entradas
 não determinísticas, as pré-condições, as funções de teste e a função de
@@ -488,6 +497,9 @@ cada alteração do código, servindo de salvaguarda contra regressões; emprega
 CBMC, e não o ESBMC, por ser mais simples de instalar no ambiente de integração
 contínua.}
 
+\lc{O \textit{workflow} rodou uma vez, em 1/6/2026, e falhou antes de verificar, porque usa \texttt{upload-artifact@v3}. Ele também analisa cópias coladas no YAML: mudar o driver não muda o resultado. Conserte e compile o arquivo real, ou retire ``salvaguarda contra regressões''.}
+
+
 \section{Exemplo Ilustrativo: GPS uBlox}
 \label{sec:exemplo-ilustrativo}
 
@@ -620,6 +632,9 @@ que a amostra não é estatisticamente representativa do PX4
 
 \corr{Assim, a criticidade operacional foi utilizada na formação do conjunto candidato, por elicitação junto à equipe SAGRES; o Algoritmo~\ref{alg:selecao} formaliza apenas a filtragem técnica posterior. A criticidade não foi convertida em uma pontuação nem aplicada como limiar quantitativo.}
 Aplicado ao PX4 Autopilot (ramo main, commit 8be2590c15), o procedimento resultou em 12 módulos, organizados em três rodadas conforme a Seção~\ref{sec:visao-geral}. Os quatro da primeira rodada foram escolhidos por sua criticidade direta para a segurança de voo: drivers de sensores (IMU BMI088 e GPS uBlox), \corr{comunicação (MAVLink, \textit{buffer} de transmissão)} e controle de entrada (Expo RC). As rodadas seguintes ampliam a cobertura para monitoramento de sistema, navegação e estimação de estado.
+
+\lc{Peça à equipe do SAGRES a lista de módulos indicados e a data da reunião, e publique-a em apêndice como registro retrospectivo. Poucas linhas dão à seleção a rastreabilidade que hoje falta.}
+
 
 %% LC 19: citacao deSorbo2022 removida.
 \corr{Em todos os casos, priorizaram-se componentes cuja falha pode resultar na perda de controle do VANT ou na execução incorreta de missões autônomas.}
@@ -924,6 +939,9 @@ do estimador. É, por isso, a categoria de propriedade mais robusta das três:
 independe de fidelidade entre documento e implementação e não envolve traduzir
 grandeza física em variável de programa.}
 
+\lc{A propriedade foi bem escolhida, mas a prova vale para \texttt{compute\_kalman\_gain}, que você escreveu no \textit{harness}. Logo, ela depende da fidelidade do modelo, ao contrário do que esta frase diz. Reescreva.}
+
+
 \revisao{\textit{Formalização:}}
 
 \begin{equation}
@@ -1115,6 +1133,9 @@ orientador: o do RoboClaw (\textit{Issue}~\#29785) e o do batmon
 (\textit{Issue}~\#29787). Ambos aguardavam triagem na data de fechamento deste
 texto.}
 
+\lc{Atualize a situação: a \#29785 recebeu resposta em 14/11, sem \textit{backport} para a 1.18 e com pedido de teste no driver refatorado; a \#29787 tem um PR de correção aberto por terceiro (\#30169, de 4/12). Isso fortalece o achado do \texttt{batmon}.}
+
+
 %% LC: desfechos por frente movidos para o capítulo de Resultados (Seção~\ref{sec:resultados-segunda-campanha}); aqui ficam o protocolo e a organização.
 
 
@@ -1154,6 +1175,9 @@ correção, o mesmo \textit{harness} é reverificado com o \textit{patch}
 (\texttt{-DCORRECAO}) e deve passar; para os três candidatos corrigidos
 \textit{upstream}, a reverificação usa a correção do próprio PX4
 (\texttt{-DCORRECAO\_UPSTREAM}).}
+
+\lc{Informe, por módulo, o que o \textit{replay} executa. O do RoboClaw compila o arquivo do PX4 e o do \texttt{sumd} copia a função inteira; \texttt{batmon}, \texttt{IridiumSBD} e \texttt{externalChecks} usam trechos transcritos. ``Função real compilada'' só vale para o primeiro.}
+
 
 \corr{A validação cruzada com o CBMC foi estendida a todos os \textit{harnesses},
 com as opções mapeadas para os equivalentes mais próximos

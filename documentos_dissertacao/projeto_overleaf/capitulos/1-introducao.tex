@@ -7,7 +7,10 @@ Essa preocupação é particularmente relevante em missões realizadas em regiõ
 
 Entre as plataformas empregadas no desenvolvimento de sistemas de controle de voo está o PX4 Autopilot, uma solução de código aberto implementada em C e C++~\cite{PX4_GitHub}. Em projetos de grande porte, atividades como testes e revisão de código são fundamentais para avaliar a qualidade do software. No entanto, essas práticas exercitam cenários previamente definidos e não garantem a análise de todos os comportamentos possíveis~\cite{Godefroid2005}. Assim, falhas relacionadas a combinações específicas de entradas, condições extremas ou limites de operação podem permanecer sem identificação.
 
-Entre os problemas relevantes para esse tipo de sistema estão os \textit{overflows} aritméticos, os acessos inválidos à memória e as violações de limites estabelecidos para sensores. Para investigar situações dessa natureza, esta pesquisa utiliza a técnica de \textit{Bounded Model Checking} (BMC). O BMC analisa sistematicamente as execuções representadas no modelo até um limite de desenrolamento previamente estabelecido. Quando uma propriedade é violada dentro desse limite, o verificador pode produzir um contraexemplo, isto é, uma sequência de execução que evidencia a violação no modelo~\cite{Biere1999}. Dessa forma, a técnica permite examinar combinações de entradas e condições que podem não estar contempladas nos testes tradicionais~\cite{Beyer2022}.
+Entre os problemas relevantes para esse tipo de sistema estão os \textit{overflows} aritméticos, os acessos inválidos à memória e as violações de limites estabelecidos para sensores. Para investigar situações dessa natureza, esta pesquisa utiliza a técnica de \textit{Bounded Model Checking} (BMC). O BMC analisa sistematicamente as execuções representadas no modelo até um limite de desenrolamento previamente estabelecido. Quando uma propriedade é violada dentro desse limite, o verificador pode produzir um contraexemplo, isto é, uma sequência de execução que evidencia a violação no modelo~\cite{Biere1999}. Dessa forma, a técnica permite examinar combinações de entradas e condições que podem não estar contempladas nos testes tradicionais~\cite{Biere1999}.
+
+%% LC: frase apoiada em Biere1999, no lugar de Beyer2022 (que descreve a história e as ferramentas, sem comparar BMC com testes).
+
 
 Os resultados do BMC dependem das propriedades especificadas, da representação das dependências do programa e do limite de desenrolamento adotado. Portanto, a ausência de contraexemplos significa que não foram encontradas violações nas condições analisadas, mas não demonstra, por si só, que o programa esteja livre de defeitos. Essa limitação é especialmente importante em sistemas embarcados, nos quais dependências de \textit{hardware} e componentes externos precisam ser representados para que os módulos possam ser analisados isoladamente.
 
@@ -31,18 +34,24 @@ A amostra principal reúne 12 módulos, distribuídos em oito classes de entrada
 
 Diante desse contexto, a pesquisa busca responder à seguinte questão: é viável aplicar \textit{Bounded Model Checking} a um firmware de controle de voo de porte industrial, com tempo de verificação por módulo compatível com o uso prático, produzindo evidências auditáveis sobre propriedades de segurança relacionadas à memória e à aritmética, respeitados os limites do modelo e do desenrolamento?
 
+\lc{A pergunta é boa, mas ``compatível com o uso prático'' precisa de um limiar. A conclusão admite que o esforço humano não foi medido. Restrinja a pergunta ao tempo de máquina ou apresente uma estimativa de horas por \textit{harness}.}
+
+
 %% LC: acrescentada a QE4 (eficacia: defeitos reproduzidos versus falsos positivos), que a segunda campanha responde; resposta no Cap. de resultados.
 Essa questão é desdobrada em quatro questões experimentais, respondidas no Capítulo~\ref{cap:experimentos}:
 
 \begin{description}[leftmargin=1.5cm, style=nextline]
 \item[\textbf{QE1}] Qual é a latência de verificação por módulo em \textit{hardware} de prateleira?
 
-\item[\textbf{QE2}] O BMC expõe violações alcançáveis no modelo em código que os testes unitários existentes do PX4 não referenciam?
+\item[\textbf{QE2}] Em código que os testes unitários existentes do PX4 não referenciam, o BMC expõe candidatos que sobrevivem à triagem como defeito reproduzido?
 
 \item[\textbf{QE3}] Quais configurações são necessárias para tornar a verificação de cada módulo tratável?
 
 \item[\textbf{QE4}] Como os candidatos identificados se distribuem entre defeitos reproduzidos no código de produção, falsos positivos de modelagem e especificações disputadas?
 \end{description}
+
+%% LC: QE2 reescrita com a mesma redação da Introdução e do Capítulo de resultados (critério: defeito reproduzido após a triagem).
+
 
 \section{Delimitação: método e estudo de caso}
 \label{sec:delimitacao}
@@ -107,6 +116,9 @@ A pesquisa também se justifica por sua relação com o projeto SAGRES, voltado 
 
 Quanto ao contexto regulatório, no Brasil, o enquadramento de uma operação em linha de visada visual (VLOS) ou além dela (BVLOS) é estabelecido pela ICA~100-40 do DECEA~\cite{DECEA_ICA10040} e depende das características de cada operação, e não apenas de ela ocorrer em região remota. Para esta pesquisa, o que importa é a dificuldade de acesso e de recuperação do equipamento, qualquer que seja o regime.
 
+\lc{A edição de 2023 da ICA~100-40 foi revogada pela Portaria DECEA nº~2.094/DNOR8, de 18/3/2026, em vigor desde 1/7/2026. Atualize a referência e confira se a definição de VLOS e BVLOS continua igual.}
+
+
 Por fim, a documentação do procedimento e dos artefatos experimentais permite que outros pesquisadores examinem e reproduzam as etapas realizadas. A contribuição não consiste em garantir a segurança integral do sistema ou eliminar todos os defeitos, mas em oferecer um processo sistemático para selecionar módulos, instrumentá-los, verificar propriedades delimitadas e analisar as evidências produzidas.
 
 \section{Contribuições Científicas}
@@ -120,13 +132,19 @@ Este trabalho apresenta cinco contribuições principais. As três primeiras est
 
 \item \artigo{\textbf{Evidência experimental delimitada pelo modelo:} os \textit{harnesses} de dez módulos do PX4 foram verificados sem violações das propriedades instrumentadas de segurança de memória e de \textit{overflow} aritmético, até o limite de desenrolamento adotado. O tempo total da campanha com os 12 módulos foi de aproximadamente 159 segundos, ou 94 segundos quando desconsiderado o GPS uBlox (Capítulo~\ref{cap:experimentos}).}
 
-\item \novo{\textbf{Triagem documentada dos achados da primeira campanha:} classificação dos três contraexemplos produzidos em dois módulos, com dois falsos positivos de modelagem e uma especificação disputada. No GPS uBlox, a violação no modelo (CWE-191 $\rightarrow$ CWE-195 $\rightarrow$ CWE-119, Issue~\#26866) levou a uma guarda proposta no PR~\#27576; a prova indutiva sobre o laço real de \texttt{dumpGpsData()}, feita com ESBMC e CBMC, mostrou que o estado violador não ocorre no driver de produção, e o candidato foi classificado como falso positivo por pré-condição ampla (Seções~\ref{subsec:patch-gps} e~\ref{subsec:gps-inducao}). No BMI088, o contador de FIFO foi classificado como falso positivo por guarda omitida, e a observação de temperatura (Issue~\#26865, PR~\#27575), também reproduzida no ArduPilot (Issue~\#33272), como especificação disputada, por não ter sido aceita pelos mantenedores.}
+\item \novo{\textbf{Triagem documentada dos achados da primeira campanha:} classificação dos três contraexemplos produzidos em dois módulos, com dois falsos positivos de modelagem e uma especificação disputada. No GPS uBlox, a violação no modelo (CWE-191 $\rightarrow$ CWE-195 $\rightarrow$ CWE-787, Issue~\#26866) levou a uma guarda proposta no PR~\#27576; a prova indutiva sobre o laço real de \texttt{dumpGpsData()}, feita com ESBMC e CBMC, mostrou que o estado violador não ocorre no driver de produção, e o candidato foi classificado como falso positivo por pré-condição ampla (Seções~\ref{subsec:patch-gps} e~\ref{subsec:gps-inducao}). No BMI088, o contador de FIFO foi classificado como falso positivo por guarda omitida, e a observação de temperatura (Issue~\#26865, PR~\#27575), também reproduzida no ArduPilot (Issue~\#33272), como especificação disputada, por não ter sido aceita pelos mantenedores.}
 
-\item \novo{\textbf{Segunda campanha: aplicação complementar do método:} aplicação da metodologia a dez módulos complementares, sendo oito módulos adicionais do PX4, o driver RoboClaw e o driver \texttt{batmon}, para avaliar sua aplicação além da amostra principal. No RoboClaw, foi identificado um defeito na rotina de terminação de voo: o driver envia ao controlador do motor valores de byte superiores a 127, fora da faixa aceita pelo protocolo de comunicação. A ocorrência foi reproduzida por \textit{replay} no código original e observada em bancada, em uma Pixhawk~6X~RT com o controlador de motores emulado. O defeito do driver do sensor de vento FT7 também foi observado em bancada, antes e depois da correção. No \texttt{batmon}, foi identificada uma escrita fora dos limites do arranjo \texttt{voltage\_cell\_v[14]} quando a contagem de células atinge 16, no \textit{commit} \texttt{c9b9e4e25e}. Os resultados dos oito módulos adicionais, incluindo defeitos já corrigidos, candidatos ainda não corrigidos, falsos positivos e casos sem violação, são detalhados no Capítulo~\ref{cap:experimentos}.}
+\item \novo{\textbf{Segunda campanha: aplicação complementar do método:} aplicação da metodologia a dez módulos complementares, sendo oito módulos adicionais do PX4, o driver RoboClaw e o driver \texttt{batmon}, para avaliar sua aplicação além da amostra principal. No RoboClaw, foi identificado um defeito na rotina de terminação de voo: o driver envia ao controlador do motor valores de byte superiores a 127, fora da faixa aceita pelo protocolo de comunicação. A ocorrência foi reproduzida por \textit{replay} no código original e observada em bancada, em uma Pixhawk~6X~RT com o controlador de motores emulado. O defeito do driver do sensor de vento FT7 também foi observado em bancada, antes e depois da correção. No \texttt{batmon}, foi identificada uma escrita fora dos limites do arranjo \texttt{voltage\_cell\_v[14]} quando a contagem de células atinge 16, no \textit{commit} \texttt{c9b9e4e25e}. Quatro dos sete defeitos reproduzidos já eram públicos quando a campanha foi executada (três corrigidos pelo projeto em setembro de 2026 e o \texttt{sumd}, relatado por terceiro em 8/10), e redescobri-los valida o método. Os achados novos são o RoboClaw e o \texttt{batmon}, que aguardavam triagem dos mantenedores no fechamento do texto, e o \texttt{MicroStrain}, de impacto desprezível e não reportado. Os resultados dos oito módulos adicionais, incluindo defeitos já corrigidos, candidatos ainda não corrigidos, falsos positivos e casos sem violação, são detalhados no Capítulo~\ref{cap:experimentos}.}
 
 \item \artigo{\textbf{Artefato público para reprodução:} disponibilização dos \textit{harnesses}, dos registros de execução e dos \textit{scripts} utilizados na pesquisa, permitindo a consulta e a reprodução dos experimentos (\url{https://github.com/marcela2881/dissertacao-px4-esbmc}; Zenodo, DOI \texttt{10.5281/zenodo.23282236}).}
 
 \end{enumerate}
+
+\lc{As pastas de novembro citadas no texto (\texttt{fifo\_guardas}, \texttt{baseline\_cppcheck}, \texttt{roboclaw\_uninit}, \texttt{evidencia\_segunda\_campanha}) estão só em um \textit{branch} de trabalho. Leve-as ao \texttt{main}, crie uma \textit{tag}, arquive nova versão no Zenodo e cite essa versão.}
+
+
+%% LC: descoberta separada de redescoberta na quarta contribuição (quatro dos sete defeitos já eram públicos; achados novos: RoboClaw, batmon e MicroStrain).
+
 
 \section{Organização do Trabalho}
 \label{sec:organizacao}

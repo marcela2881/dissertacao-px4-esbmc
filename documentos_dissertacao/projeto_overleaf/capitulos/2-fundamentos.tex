@@ -135,7 +135,10 @@ for (int i = 0; i < n; i++)
     soma += v[i];      // acesso a v[i]: vale 0 <= i < N ?
 \end{lstlisting}
 
-O vetor \texttt{v} tem \texttt{N} posições, e o laço acessa \texttt{v[i]} para valores de \texttt{i} entre $0$ e \texttt{n}$-1$. Para \texttt{n} não negativo, o acesso é seguro se $n \leq N$. O limite de desenrolamento também deve ser suficiente para representar as iterações analisadas. O ESBMC desenrola o laço até $k$ vezes, cria versões sucessivas das variáveis na forma SSA (\textit{Static Single Assignment}) e gera, para cada acesso a \texttt{v[i]}, uma condição de verificação (VCC) que exige $0 \leq i < N$. Essas condições são submetidas ao solver SMT: se houver uma execução representada até $k$ que permita $n>N$, a fórmula pode ser satisfatível e produzir um contraexemplo de acesso fora dos limites; caso contrário, a propriedade é válida dentro do limite analisado.
+%% LC: exemplo numérico (N=4, n<=5, k=6) com forma SSA, VCC e modelo do solver (n=5, i=4).
+Tome \texttt{N}~$=4$ (um vetor \texttt{int v[4]}), \texttt{n} não determinístico com $n \leq 5$ e $k=6$. O laço acessa \texttt{v[i]} para \texttt{i} entre $0$ e \texttt{n}$-1$, de modo que o acesso é seguro se, e somente se, $n \leq N$. O ESBMC desenrola o laço até $k$ vezes e renomeia as variáveis na forma SSA (\textit{Static Single Assignment}): $i_0 = 0$ e $i_{j+1} = i_j + 1$, de modo que $i_j = j$ na iteração $j$. Cada acesso a \texttt{v[i]} gera uma condição de verificação (VCC), que só precisa valer quando a iteração é alcançada: $\mathrm{VCC}_j:\ (i_j < n) \rightarrow (0 \leq i_j \wedge i_j < 4)$. Para $j=0,\dots,3$ a condição é válida. Para $j=4$, ela se reduz a $(4 < n) \rightarrow \text{falso}$, isto é, falha quando $n \geq 5$.
+
+O ESBMC entrega ao solver SMT a restrição $n \leq 5$ junto com a negação das VCCs. A fórmula é satisfatível, e o modelo devolvido pelo solver, $n=5$ e $i=4$, é o contraexemplo: na quinta iteração o laço lê \texttt{v[4]}, fora dos limites. Se a restrição fosse $n \leq 4$, a fórmula seria insatisfatível, e a propriedade valeria dentro do limite analisado. O valor $k=6$ basta aqui porque $n \leq 5$ impede uma sexta iteração; com $k=4$, a asserção de desenrolamento (descrita a seguir) acusaria que o laço pode ir além do limite.
 
 \subsection{Tratamento de Laços, Completude e $k$-Indução}
 
@@ -143,6 +146,9 @@ Aplicar BMC a programas exige desenrolar (\textit{unwinding}) os laços até $k$
 %% citacao trocada para Gadelha2017.
 Com a opção \texttt{--no-unwinding-assertions}, laços que ultrapassam $k$ podem ser truncados sem que essa insuficiência seja sinalizada~\cite{Gadelha2017}.
 %% citacao trocada para Gadelha2017.
+
+\lc{Não encontrei essa opção na versão estendida de Gadelha2017 no arXiv, que trata da $k$-indução. Para o comportamento da \textit{flag}, cite a documentação do ESBMC. Mantenha Gadelha2017 no parágrafo seguinte.}
+
 
 Sob uma codificação fiel do modelo e com o limite de desenrolamento adequadamente
 tratado, o BMC é \textit{sound} e completo até $k$: todo contraexemplo encontrado
@@ -219,7 +225,10 @@ O ESBMC (\textit{Efficient SMT-Based Context-Bounded Model Checker}) verifica pr
 %% Context-Bounded Model Checker" nos quatro lugares do documento.
 \subsection{Pipeline de Verificação}
 
-O fluxo do ESBMC é resumido na Figura~\ref{fig:esbmc_pipeline}. O código passa pelo \textit{front-end} correspondente --- Clang para C/C++, Soot para Kotlin e CPython para Python, conforme as linguagens ilustradas ---, que gera a representação intermediária (programa GOTO). A execução simbólica transforma essa representação em fórmulas limitadas à profundidade $k$, das quais são derivadas as condições de verificação (VCCs). Após simplificação, as VCCs são enviadas ao solver SMT (na primeira campanha, o Boolector~3.2.4; na segunda, Boolector ou Z3). SAT indica a existência de um contraexemplo no modelo, enquanto UNSAT indica que a propriedade é satisfeita até $k$~\cite{Cordeiro2012}.
+O fluxo do ESBMC é resumido na Figura~\ref{fig:esbmc_pipeline}. O código passa pelo \textit{front-end} correspondente --- Clang para C/C++, Soot para Kotlin, o analisador gramatical para Solidity e a AST do CPython para Python, conforme as linguagens ilustradas ---, que gera a representação intermediária (programa GOTO). A execução simbólica transforma essa representação em fórmulas limitadas à profundidade $k$, das quais são derivadas as condições de verificação (VCCs). Após simplificação, as VCCs são enviadas ao solver SMT (na primeira campanha, o Boolector~3.2.4; na segunda, Boolector ou Z3). SAT indica a existência de um contraexemplo no modelo, enquanto UNSAT indica que a propriedade é satisfeita até $k$~\cite{Cordeiro2012}.
+
+%% LC: texto passa a citar os quatro front-ends da figura, incluindo Solidity.
+
 
 \begin{figure}[ht]
   \centering
@@ -285,7 +294,10 @@ qual uma fraqueza mais específica é filha de uma mais abstrata; por exemplo,
 CWE-787 (\textit{Out-of-bounds Write}) é filha de CWE-119 (\textit{Improper
 Restriction of Operations within the Bounds of a Memory Buffer})~\cite{MITRE_CWE}.
 
-Esta pesquisa emprega sete entradas da CWE para classificar os achados do Capítulo~\ref{cap:resultados}: CWE-20 (\textit{Improper Input Validation}), CWE-1284 (\textit{Improper Validation of Specified Quantity in Input}), CWE-119 (\textit{Improper Restriction of Operations within the Bounds of a Memory Buffer}), CWE-190 (\textit{Integer Overflow or Wraparound}), CWE-191 (\textit{Integer Underflow (Wrap or Wraparound)}), CWE-195 (\textit{Signed to Unsigned Conversion Error}) e CWE-787 (\textit{Out-of-bounds Write})~\cite{MITRE_CWE}. A nomenclatura da CWE-191 utiliza \textit{underflow} em um sentido específico de segurança, associado ao retorno cíclico (\textit{wraparound}) de uma operação aritmética; sob a perspectiva da análise numérica, esse comportamento corresponde a um overflow por wraparound, e não ao underflow entendido como resultado pequeno demais para ser representado. No GPS uBlox, a cadeia CWE-191 $\rightarrow$ CWE-195 $\rightarrow$ CWE-119 descreve o contraexemplo do \textit{harness}: a subtração de \texttt{len} de \texttt{GPS\_DUMP\_DATA\_SIZE} pode resultar em valor negativo, que a comparação com \texttt{write\_len} (\texttt{size\_t}) converte em um número sem sinal muito grande, e a guarda deixa o \texttt{memcpy} ultrapassar o \textit{buffer}. Essa cadeia não descreve o driver de produção, em que a subtração é feita em \texttt{size\_t} e o estado violador é inalcançável (Capítulo~\ref{cap:resultados}).
+Esta pesquisa emprega cinco entradas da CWE para classificar os achados do Capítulo~\ref{cap:resultados}: CWE-1284 (\textit{Improper Validation of Specified Quantity in Input}), CWE-190 (\textit{Integer Overflow or Wraparound}), CWE-191 (\textit{Integer Underflow (Wrap or Wraparound)}), CWE-195 (\textit{Signed to Unsigned Conversion Error}) e CWE-787 (\textit{Out-of-bounds Write})~\cite{MITRE_CWE}. Evitam-se as entradas genéricas CWE-119 e CWE-20, que o MITRE desaconselha para classificar casos concretos: a escrita fora dos limites recebe a CWE-787, e a falta de validação da faixa de temperatura, a CWE-1284. A nomenclatura da CWE-191 utiliza \textit{underflow} em um sentido específico de segurança, associado ao retorno cíclico (\textit{wraparound}) de uma operação aritmética; sob a perspectiva da análise numérica, esse comportamento corresponde a um overflow por wraparound, e não ao underflow entendido como resultado pequeno demais para ser representado. No GPS uBlox, a cadeia CWE-191 $\rightarrow$ CWE-195 $\rightarrow$ CWE-787 descreve o contraexemplo do \textit{harness}: a subtração de \texttt{len} de \texttt{GPS\_DUMP\_DATA\_SIZE} pode resultar em valor negativo, que a comparação com \texttt{write\_len} (\texttt{size\_t}) converte em um número sem sinal muito grande, e a guarda deixa o \texttt{memcpy} ultrapassar o \textit{buffer}. Essa cadeia não descreve o driver de produção, em que a subtração é feita em \texttt{size\_t} e o estado violador é inalcançável (Capítulo~\ref{cap:resultados}).
+
+%% LC: entradas genéricas (CWE-119 e CWE-20) retiradas da classificação; escrita fora dos limites = CWE-787; temperatura = CWE-1284; cadeia ajustada em todo o texto.
+
 
 \section{PX4 Autopilot}
 
@@ -389,6 +401,9 @@ anteriores em sistemas embarcados \textit{safety-critical} estabeleceram
 metodologias aplicáveis a VANTs~\cite{Mzid2024}, e a combinação de Model Checking
 com análise de código embarcado tem se mostrado eficaz na detecção de defeitos que
 escapam a abordagens baseadas apenas em testes~\cite{Khairullah2022, Sousa2026}.
+
+\lc{O resumo de Khairullah2022 é um panorama de verificação formal e não mostra que \textit{model checking} detecta o que os testes perdem. Em Mzid2024, no que pude consultar, não há menção a VANTs. Troque as fontes ou reduza a afirmação.}
+
 %% metodos formais DO-333 (nao substitui testes automaticamente). LC:
 %% Chatterjee2022 nao sustentava a frase -- trocado por Sousa2026.
 

@@ -15,6 +15,9 @@ de noventa segundos; na segunda, os tempos não foram registrados de forma
 sistemática, e a afirmação de tempo não se estende a ela. Todo veredito pode ser
 refeito a partir dos artefatos publicados.
 
+\lc{Para sustentar esta frase, publique os artefatos de novembro no \texttt{main} e peça a um colega que refaça um veredito de cada campanha seguindo só o README. Relate o resultado desse teste em uma linha.}
+
+
 %% LC: 'verificados' trocado por 'analisados'; afirmacao de tempo restrita a primeira campanha.
 Os três objetivos específicos foram atendidos da seguinte forma. O objetivo~O1,
 propor a metodologia, corresponde às oito etapas do
@@ -39,6 +42,9 @@ conclusão sobre cada driver depende da conferência contra o código de produç
 reexecução com as asserções de desenrolamento ligadas mostrou que nenhum laço
 desses \textit{harnesses} excede o limite usado, de modo que o resultado não
 depende de truncamento silencioso. O Battery Monitor, cujo \textit{harness} limitava a entrada a 12 células, foi reexecutado com o limite elevado para 16 e também foi verificado sem violação (Seção~\ref{sec:modulos-verificados}). Esse resultado não se aplica ao driver \texttt{batmon}, analisado à parte na segunda campanha.
+
+\lc{A referência está errada: o Battery Monitor com 16 células aparece na Seção~\ref{sec:resultados-gerais}. Diga também que o veredito levou 190 e 278\,s, acima do critério de 120\,s da QE1, ainda que em outra máquina.}
+
 
 \textbf{Temperatura do BMI088.} O verificador produziu uma leitura de
 $86{,}25\,^{\circ}$C, acima do limite operacional de $85\,^{\circ}$C do
@@ -151,6 +157,9 @@ indireta.
 dominado pelo trabalho de escrever \textit{harnesses}, triar contraexemplos e
 conferir o código de produção. Esse esforço não foi medido, e nenhuma afirmação
 sobre custo total de adoção se sustenta nos dados deste trabalho.
+
+\lc{Estime esse esforço em três módulos, a partir das datas do repositório: escrita do \textit{harness}, triagem e conferência. Mesmo aproximado e declarado como estimativa, o número responde à parte da pergunta que ficou aberta.}
+
 
 \textbf{Validação em bancada.} Os ensaios cobrem três achados. No do RoboClaw,
 o controlador de motores foi emulado, o \textit{firmware} precisou de duas
@@ -272,3 +281,6 @@ ainda assim produzir evidência da mesma natureza, limitada, reproduzível e
 auditável. Três situações foram mantidas distintas ao longo do texto: o verificador encontrar uma violação no modelo, o problema ser reproduzido no código de produção e os mantenedores o reconhecerem como defeito. Só a última dá a um achado a condição de defeito confirmado, e nenhum achado deste trabalho a alcançou até o fechamento do texto. A lição que atravessa as duas campanhas é que um contraexemplo é o
 início da triagem, e que a conferência contra o código de produção é a etapa
 que separa um achado de um artefato do modelo.
+
+\lc{A conclusão é honesta e bem delimitada. Acrescente um parágrafo para quem queira repetir o método: por qual tipo de módulo começar, quais etapas nunca pular e quando parar e classificar como falso positivo.}
+

@@ -44,11 +44,17 @@ e segurança de memória. Nesse caso, a ferramenta integra o processo de quem
 mantém o código; nesta pesquisa, é aplicada externamente a um projeto aberto que
 não foi escrito para ser verificado.
 
+\lc{O artigo fala em um estilo de verificação desenvolvido ao longo de quatro anos na AWS, não em quatro anos de uso. Ajuste a frase e confirme no texto completo a página das cinco mil execuções diárias.}
+
+
 \textit{Surveys} recentes~\cite{Beyer2022, Beyer2024} indicam que boa parte dos
 trabalhos de verificação ainda se concentra em programas sintéticos ou
 \textit{benchmarks} padronizados, e não em sistemas reais de produção --- lacuna
 que motiva diretamente este trabalho. Cabe a ressalva de que essa observação
 decorre de um levantamento exploratório, não de uma medição sistemática.
+
+\lc{Beyer2024 é o relatório da SV-COMP, não um \textit{survey}, e o resumo de Beyer2022 não diz isso. Assuma a observação como sua, a partir da Tabela~\ref{tab:trabalhos-relacionados}, e cite a SV-COMP como exemplo de avaliação por \textit{benchmarks}.}
+
 %% LC: afirmacao de lacuna atenuada -- nao atribuida aos relatorios
 %% de competicao, que nao a sustentam.
 
@@ -80,6 +86,9 @@ artigo da trilha de demonstrações do FSE 2025. A otimização não foi emprega
 nesta pesquisa, mas é relevante para módulos de firmware com estruturas
 repetitivas como as do PX4. 
 
+\lc{O resumo de Wu2024 relata falhas de especificação encontradas em tempo razoável e propõe melhorias de eficiência. Isso não demonstra escalabilidade. Escreva o que foi verificado e o que foi encontrado.}
+
+
 %% LC: informado que a otimizacao VO-GCSE nao foi usada neste
 %% trabalho. LC: FuSeBMC retirado deste paragrafo (discutido na
 %% subsecao de abordagens nao-BMC, como desenvolvimento relacionado).
@@ -95,6 +104,9 @@ al.~\cite{Luckcuck2019}, em \textit{survey} sistemático, discutem os desafios
 da verificação de robôs autônomos e apontam que o firmware de autopiloto segue
 pouco explorado.
 
+\lc{O resumo de Luckcuck2019 trata de robótica autônoma em geral e não menciona \textit{firmware} de autopiloto. Cite a página em que isso aparece ou retire a afirmação; a lacuna se sustenta com o seu próprio levantamento.}
+
+
 Entre os trabalhos mais próximos do objeto desta pesquisa, Taylor et
 al.~\cite{Taylor2021} propõem o Avis, um \textit{model checking}
 \textit{in-situ} para VANTs que executa o firmware em simulação e injeta falhas
@@ -109,6 +121,9 @@ em funções de conversão de ponto flutuante; a tese que consolida o
 trabalho~\cite{Pollien2023} combina Frama-C e o assistente de provas Coq. Trata-se
 de verificação dedutiva, que exige anotações manuais extensas, diferentemente do
 BMC automatizado adotado aqui.
+
+\lc{Bernardeschi2023 usa o PVS, um provador interativo com lógica de ordem superior, e co-simulação por FMI. Corrija ``lógica temporal'' aqui e ``NuSMV'' na Tabela~\ref{tab:trabalhos-relacionados}.}
+
 
 Outros estudos caracterizam problemas de segurança nesse domínio. Di Sorbo et
 al.~\cite{deSorbo2022} identificam automaticamente problemas de \textit{safety}
@@ -156,6 +171,9 @@ subconjunto de Ada, permite provar estaticamente a ausência de erros de execuç
 na compilação~\cite{McCormick2015}. As três compartilham o custo estrutural que
 motiva a escolha do BMC: exigem disciplina de anotação ou de linguagem que uma
 base pré-existente e não anotada, como a do PX4, não satisfaz.
+
+\lc{Isso vale para o SPARK, mas não para o Astrée, que analisa C existente por interpretação abstrata, sem trocar de linguagem. Os custos dele são licença, configuração e alarmes falsos. Confira o Polyspace do mesmo modo e separe os casos.}
+
 
 %% LC: esforco comparado sobre o mesmo recorte de doze modulos (10.400 linhas de codigo-alvo), nao sobre as 710 mil; esforco de anotar declarado como nao medido.
 \textbf{Análise estática aplicada ao próprio PX4.} O PX4 já submete seu código a análise
@@ -267,6 +285,9 @@ real; desfechos de cada um na Tabela~\ref{tab:desfechos-segunda}.
 \end{flushleft}
 \normalsize
 
+\lc{Na linha Cordeiro (2012), o objeto não é só \textit{benchmark}: o resumo cita aplicações embarcadas de telecomunicações, controle e dispositivos médicos. Corrija a célula, porque esse é um antecedente direto do seu trabalho.}
+
+
 
 A comparação evidencia o recorte desta pesquisa: aplicar BMC a modelos de
 verificação construídos a partir da análise do código-fonte de \textit{drivers} de um sistema de produção
@@ -325,3 +346,6 @@ estudo que aplique BMC a modelos de \textit{drivers} de um autopiloto de
 produção e faça a triagem dos contraexemplos no código original, em análise
 conduzida de forma independente do projeto.
 As alternativas metodológicas são discutidas na Seção~\ref{subsec:rel-nao-bmc}.
+
+\lc{A lacuna está bem delimitada. Registre no protocolo a data da busca, as expressões usadas e o número de trabalhos lidos; sem isso, o leitor não consegue avaliar ``não foi identificado estudo''.}
+

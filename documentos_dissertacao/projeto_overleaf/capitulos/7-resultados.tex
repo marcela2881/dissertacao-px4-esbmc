@@ -33,6 +33,9 @@ resultado: contraexemplos de BMC expõem estados alcançáveis no modelo que o
 código de produção pode nunca alcançar, de modo que a triagem e a revisão pela
 comunidade são companhias necessárias às provas.}
 
+\lc{Esta abertura separa com clareza o que vale para o modelo e o que vale para o driver. Leve a mesma precisão para o resumo e para a conclusão.}
+
+
 \section{Configuração Experimental}
 \label{sec:config-experimental}
 
@@ -80,9 +83,15 @@ veredito cobre \artigo{correspondentemente} menos propriedades. A aritmética de
 flutuante usa a codificação SMT padrão do ESBMC
 (\texttt{--floatbv})~\cite{Gadelha2020}.
 
+\lc{O Capítulo~\ref{cap:metodologia} diz que o \textit{harness} não verifica o \textit{parser}, e sim o \textit{buffer} de transmissão. Aqui, nas tabelas, na figura e na conclusão aparece ``MAVLink Parser'' com laços de \textit{parsing}. Padronize o nome; a banca vai perguntar.}
+
+
 Como \texttt{--no-unwinding-assertions} está ativo, laços que excedem o limite $k$ de cada módulo ($k = 10$ na maioria)
 são truncados silenciosamente --- consequência discutida na
 Seção~\ref{sec:ameacas-validade} \artigo{e verificada a seguir}.
+
+\lc{No PDF, as opções de linha de comando citadas no texto saem com um só traço, porque a fonte une os dois hifens; quem copiar o comando terá erro. Desative essa ligadura. Dê também títulos curtos às Seções~\ref{sec:segunda-campanha} e~\ref{sec:severidade}: os cabeçalhos se sobrepõem.}
+
 
 %% LC: \textbf{[IMPORTANTE]} RECOMENDAÇÃO TRANSVERSAL Nº 3 --- A QUE MAIS FORTALECE O RESULTADO PRINCIPAL, E CUSTA CERCA DE TRÊS MINUTOS DE MÁQUINA.
 %% LC: O resultado principal declarado é ``dez dos doze módulos verificam-se livres de violações até o limite de desenrolamento''. Mas a campanha roda com --no-unwinding-assertions. A combinação tem um efeito que a dissertação reconhece com todas as letras nas Ameaças à Validade: laços que excedem k são truncados SILENCIOSAMENTE, ``de modo que um veredito SUCCESSFUL pode ocultar falsos negativos''. Ou seja: o resultado principal é enunciado sob a única configuração que o impede de ser conclusivo, e o próprio texto o admite.
@@ -135,6 +144,9 @@ repositório de artefatos.}
 
 %% LC: Laço do GPS excede k = 10; reexecutar com k cobrindo 210 bytes; reportar resultado.
 \corr{A pedido do orientador, o GPS foi reexecutado com $k = 211$, que cobre os 210 bytes do laço do \texttt{memcpy}, com as asserções de desenrolamento ligadas (\texttt{esbmc test\_gps\_driver.cpp --unwind 211 --overflow-check}). A execução foi feita pela autora em 23/11/2026, com o ESBMC~8.2.0 e o Z3, no WSL2 do notebook da autora (AMD Ryzen 7 5700U, 16 núcleos lógicos, 11~GiB de memória, Ubuntu~24.04.2), que não é a máquina da primeira campanha; por isso os tempos desta seção não são comparáveis com os da Tabela~\ref{tab:resultados}. O Boolector não está compilado nessa versão. Foram duas variantes: o \textit{harness} original e a variante de propriedade de saída não tautológica (\texttt{test\_gps\_prop\_limpa.cpp}). \textbf{Nenhuma das duas produziu veredito.} A primeira foi encerrada depois de 1.225\,s por um monitor que interrompe o processo quando a memória disponível cai abaixo de 1,2~GiB; o último registro do log é o desenrolamento do laço do \texttt{memcpy} até a iteração 211, sem chegar à geração das condições de verificação. A segunda abortou depois de 1.293\,s com a mensagem \texttt{corrupted double-linked list} (código de saída 134), quando a memória disponível já estava abaixo de 1\,GiB e o monitor havia enviado sinais de encerramento ao processo; o log não permite separar essas duas causas. Uma tentativa anterior havia sido cortada pela reinicialização do Windows e não conta como resultado. Os dois resultados são, portanto, \emph{sem veredito, interrompidos por memória}, e não uma confirmação de que o GPS esteja livre de violações com $k = 211$. Com $k = 10$ e as asserções ligadas, o que se sabe é o descrito acima: a violação é válida no modelo, e o laço excede o limite.}
+
+\lc{Relatar a falta de veredito foi correto. Tente agora a capacidade real do PX4, 79 bytes em vez de 200: $k=90$ já cobre a cópia, e a fórmula encolhe. O \textit{harness} também fica mais fiel ao driver.}
+
 
 %% LC: ``nove dos onze logs'' --- são doze módulos. Onze logs de quê? Se o BMI088 e o GPS geram um log cada e os dez restantes também, seriam doze. Se algum módulo compartilha log, dizer qual. Como está, o leitor tropeça num número que não fecha com nenhum outro do capítulo.
 
@@ -191,6 +203,9 @@ O valor 300 é o menor múltiplo redondo acima do
 tamanho do buffer.}
 \end{itemize}
 
+\lc{O GPS usa $k=10$, mas seu \texttt{memcpy} copia até 210 bytes. Portanto, ``todos com menos de dez iterações'' não vale para os dez módulos, como mostra a Tabela~\ref{tab:unwinding}. Trate o GPS como exceção neste item.}
+
+
 \revisao{Segue-se disso que a disparidade entre 10 e 300 não reflete inconsistência de
 critério, mas heterogeneidade dos módulos: o MAVLink é o único cujo laço dominante percorre um
 buffer de centenas de bytes. Duas consequências devem ser registradas. Primeiro, os totais de
@@ -215,8 +230,8 @@ respondida.}
     mediana de três execuções, com mínimo e máximo.
     \textit{Critério:} todo módulo conclui dentro do \textit{timeout} de
     $120$\,s.}
-    \item \textbf{QE2:} O BMC expõe violações alcançáveis no modelo em código
-    que os testes unitários existentes do PX4 não referenciam?
+    \item \textbf{QE2:} Em código que os testes unitários existentes do PX4 não
+    referenciam, o BMC expõe candidatos que sobrevivem à triagem como defeito reproduzido?
     \corr{\textit{Métrica:} número de contraexemplos, desfecho de cada um após
     a triagem e existência de teste unitário que referencie a função afetada.
     \textit{Critério:} ao menos um contraexemplo que sobreviva à triagem como
@@ -322,6 +337,9 @@ contados com \texttt{wc -l}). Os alvos do Magnetômetro e do Barômetro estão e
 publicadas pelos drivers, e não drivers de barramento serial, razão pela qual
 aparecem como ``agregação de sensores''.}
 
+\lc{Esta medida é uma das partes mais úteis do capítulo. Repita-a nos \textit{harnesses} da segunda campanha: ela mostrará, com número, quanto a fidelidade aumentou entre as duas. Hoje o texto afirma esse ganho sem medi-lo.}
+
+
 \section{Resultados Gerais}
 \label{sec:resultados-gerais}
 
@@ -389,6 +407,9 @@ procedimento de decisão (\textit{Runtime decision procedure}); nos demais,
 
 O tempo máximo foi de $64,9$\,s (GPS) e o mínimo de $0,1$\,s
 \artigo{(Navigator/Mission e IMU BMI088)}.
+
+\lc{Na linha Total, $\approx$94\,s exclui o GPS e 156,359\,s o inclui. Use o mesmo escopo nas duas colunas ou informe os dois valores em ambas.}
+
 
 \corr{A coluna \textit{Tempo} reproduz a Tabela~II do artigo e mistura duas
 medidas, conforme a nota~$^{\#}$: os logs dos dois módulos com violação não
@@ -544,7 +565,7 @@ porque a pré-condição exclui os estados violadores. O harness do ESBMC usa a
 janela $\texttt{GPS\_DUMP\_DATA\_SIZE} - 5$. As duas ferramentas reportam a
 mesma propriedade --- acesso fora dos limites dentro do \texttt{memcpy}
 (\textit{dereference failure} no ESBMC); a cadeia CWE-191 $\rightarrow$
-CWE-195 $\rightarrow$ CWE-119 é uma classificação deste trabalho, e não saída das ferramentas.}
+CWE-195 $\rightarrow$ CWE-787 é uma classificação deste trabalho, e não saída das ferramentas.}
 
 \corr{No IMU, o CBMC~5.95.1 reporta 2 de 6 propriedades violadas: as duas
 asserções do \textit{harness} (faixa de temperatura e
@@ -652,7 +673,13 @@ VTOL & 1 & 0 & 0 \\
 
 \corr{Dos 39 avisos, 17 são de tipo de argumento em \texttt{printf} e \texttt{scanf} (\texttt{invalidPrintfArgType\_sint} 11, \texttt{invalidScanfArgType\_int} 4 e \texttt{invalidPrintfArgType\_uint} 2), 10 de membro de classe não inicializado (\texttt{uninitMemberVar} 9 e \texttt{uninitMemberVarPrivate} 1), 8 de expressão sem efeito (\texttt{constStatement}) e 4 de naturezas distintas: \texttt{thisUseAfterFree}, \texttt{invalidFunctionArg}, \texttt{duplInheritedMember} e \texttt{shiftTooManyBitsSigned}, um de cada. Os três primeiros desses quatro merecem registro porque tocam memória ou aritmética. \texttt{invalidFunctionArg} aponta \texttt{sqrtf} com argumento $-12$ em \texttt{lib/mathlib/math/Functions.hpp}, linha~231, no mesmo arquivo da função \texttt{expo()} verificada, mas em outra função. \texttt{thisUseAfterFree} aponta a chamada de \texttt{unlock()} quando \texttt{this} pode ser inválido em \texttt{modules/mavlink/mavlink\_ulog.cpp}, linha~242. \texttt{shiftTooManyBitsSigned} aponta um deslocamento de um valor de 32 bits com sinal por 31 posições, comportamento definido pela implementação, em \texttt{lib/rc/spektrum\_rssi.h}, linha~75. Nenhum desses três foi triado: não se verificou se os caminhos são alcançáveis, e eles não são classificados aqui como defeitos.}
 
+\lc{Faça a triagem destes três alertas. Um \textit{harness} curto para cada um diz se o caminho é alcançável, e o resultado mostra as duas ferramentas trabalhando juntas. Deixá-los abertos convida a pergunta da banca.}
+
+
 \corr{A comparação com o ESBMC exige cuidado, porque as duas técnicas não medem a mesma coisa. O cppcheck percorre todo o código dos diretórios, sem \textit{harness} nem pré-condições, e aponta padrões suspeitos; o ESBMC verifica propriedades escolhidas sobre um modelo. Sobre o código real, o cppcheck não apontou nenhum dos três pontos que o ESBMC levantou: \texttt{gps.cpp} não tem nenhum aviso, e o diretório do BMI088 tem zero (nem o contador do FIFO nem a temperatura). Os avisos do cppcheck, por sua vez, são de classes que a invocação do ESBMC desta pesquisa não habilitou (formato de \texttt{printf}, membros não inicializados, deslocamento de bits), de modo que as duas análises se complementam, e a ausência de achado de um lado não diz nada sobre o outro. Sobre os \textit{harnesses}, o cppcheck não apontou nada, o que é esperado em programas curtos. Nenhuma das duas técnicas produziu, nos doze módulos, um defeito confirmado pelos mantenedores. Como a execução foi feita sem as dependências do \textit{build}, no Navigator, quatro cabeçalhos não foram analisados (os quatro achados são erros de macro) e não houve nenhum aviso, e o resultado do cppcheck deve ser lido como limite inferior do que a ferramenta encontraria numa execução integrada ao \textit{build}.}
+
+\lc{Rode o cppcheck e o clang-tidy do PX4 também nos módulos da segunda campanha. Lá há sete defeitos conhecidos, e a comparação mostra quais cada técnica encontra. Nos doze módulos atuais não há defeito conhecido que sirva de referência.}
+
 
 \section{Estudo de Caso: Driver IMU BMI088}
 \label{sec:caso-imu}
@@ -676,8 +703,7 @@ $506 \times 0{,}125 + 23 = 86{,}25\,^\circ$C; o traço literal consta do
 Apêndice~\ref{apend:contraexemplos}.}
 
 \corr{Se a observação fosse aceita como defeito, a classe em que se enquadraria
-é a CWE-1284 (\textit{Improper Validation of Specified Quantity in Input}),
-subclasse de CWE-20 (\textit{Improper Input Validation}): o driver consome uma
+é a CWE-1284 (\textit{Improper Validation of Specified Quantity in Input}): o driver consome uma
 leitura fora da faixa do \textit{datasheet} sem verificação. Como a observação
 foi recusada, o rótulo indica apenas a classe do cenário investigado, e não uma
 vulnerabilidade confirmada.}
@@ -690,6 +716,9 @@ camadas de estimação a jusante, como a fusão de sensores do EKF2, do que por
 paradas em nível de driver. Trata-se de um compromisso entre rigor no driver e
 tolerância a falhas em nível de sistema.}
 
+\lc{Este argumento, da IMU única e do EKF, veio do mantenedor do ArduPilot na \textit{Issue}~\#33272. No PX4, o PR~\#27575 foi fechado por não seguir o padrão estabelecido do projeto. Separe as fontes e cite cada comentário com data.}
+
+
 \revisao{Um \textit{patch} upstream que limitava a temperatura fora de
 faixa (PX4~PR~\#27575) foi \textbf{rejeitado}: os mantenedores objetaram à
 abordagem de limitar e avisar, e fecharam tanto o PR quanto a
@@ -698,6 +727,9 @@ A observação é mantida nesta dissertação apenas como nota de projeto, \text
 consequência de segurança confirmada e sem remediação aceita}, ilustrando a
 etapa de triagem da metodologia em vez de um defeito.} \corr{A
 Figura~\ref{fig:ce-imu-temp} reproduz a saída do verificador.}
+
+\lc{A \textit{Issue}~\#26865 não foi fechada pelos mantenedores: o \textit{bot} a encerrou em 1/10/2026, por inatividade, como fez com a \#26866. Só o PR teve decisão humana. Corrija, porque a classificação ``especificação disputada'' se apoia nesse ponto.}
+
 
 \begin{figure}[H]
     \centering
@@ -828,6 +860,9 @@ cujas constantes foram conferidas contra o código-fonte. Os programas e os regi
 completos das 32 execuções (16 do ESBMC e 16 do CBMC) estão em
 \texttt{fifo\_guardas\_2026-11/} no repositório de artefatos.}
 
+\lc{A matriz de guardas é um ótimo resultado: mostra qual guarda sustenta qual propriedade e que a terceira é redundante. Falta o caminho de dado pronto, com \texttt{\_fifo\_samples}. Modele-o para cobrir toda a leitura do FIFO.}
+
+
 \section{Estudo de Caso: Driver GPS uBlox}
 \label{sec:caso-gps}
 
@@ -867,7 +902,7 @@ idêntico nas três execuções)}; o
 %% "Integer Underflow (Wrap or Wraparound)"; trocar o termo desalinharia a
 %% dissertacao da classificacao adotada e do artigo submetido.
 %% (Caixa \pergunta removida: questao respondida.)
-\corr{no \textit{harness}, a subtração, feita com sinal, fica abaixo do valor esperado,} \textbf{CWE-191} \corr{(\textit{Integer Underflow (Wrap or Wraparound)}); o resultado negativo é então convertido para um tipo sem sinal na comparação,} \textbf{CWE-195} \corr{(\textit{Signed to Unsigned Conversion Error}); e a guarda, assim anulada, deixa o \texttt{memcpy} escrever fora do buffer,} \textbf{CWE-119} (\artigo{\textit{Improper Restriction of Operations within the Bounds of a Memory Buffer}}). \corr{Na expressão do driver de produção, em que os dois operandos já são sem sinal, a etapa de conversão não existe e a subtração dá a volta diretamente (CWE-191).}\footnote{\revisao{Registra-se
+\corr{no \textit{harness}, a subtração, feita com sinal, fica abaixo do valor esperado,} \textbf{CWE-191} \corr{(\textit{Integer Underflow (Wrap or Wraparound)}); o resultado negativo é então convertido para um tipo sem sinal na comparação,} \textbf{CWE-195} \corr{(\textit{Signed to Unsigned Conversion Error}); e a guarda, assim anulada, deixa o \texttt{memcpy} escrever fora do buffer,} \textbf{CWE-787} (\artigo{\textit{Out-of-bounds Write}}). \corr{Na expressão do driver de produção, em que os dois operandos já são sem sinal, a etapa de conversão não existe e a subtração dá a volta diretamente (CWE-191).}\footnote{\revisao{Registra-se
 uma ambiguidade terminológica. No vocabulário de análise numérica,
 \textit{underflow} designa o resultado pequeno demais para ser representado, ao
 passo que o fenômeno aqui descrito --- uma subtração sem sinal que dá a volta
@@ -974,6 +1009,9 @@ prova indutiva da Seção~\ref{subsec:gps-inducao}. Os dois resultados são
 consistentes: o modelo só viola a propriedade quando parte de um estado que o
 código de produção nunca alcança, o que sustenta a classificação do achado como
 falso positivo de modelagem, e não como defeito. O mecanismo é o da pré-condição ampla demais, apontada na etapa~(ii) como fonte de falso positivo: a violação só aparece porque o \textit{harness} admite um estado inicial acima da capacidade.}
+
+\lc{O log traz \texttt{--unwind 10 --no-unwinding-assertions}, e o \texttt{memcpy} é cortado na décima iteração. Cópias maiores foram descartadas; ``qualquer estado válido'' é mais do que o teste mostra. Informe as opções e apoie a conclusão na prova indutiva.}
+
 
 %% LC: GPS reclassificado como falso positivo de modelagem por pre-condicao ampla (mesmo mecanismo da etapa ii).
 %% LC 16: violacao e admitida pela pre-condicao.
@@ -1130,6 +1168,9 @@ defeito em outra parte do \textit{firmware}; e (iii)~compilador e
 qualquer violação dessas hipóteses o invariante pode deixar de valer, e a guarda
 proposta no PR~\#27576 passaria a ter efeito.}
 
+\lc{Esta prova é o resultado mais forte da primeira campanha: tem base, passo, controle negativo e hipóteses declaradas. Tente também \texttt{--k-induction} do ESBMC sobre o mesmo laço e compare com a indução manual. Rende uma boa seção de artigo.}
+
+
 \section{Discussão}
 \label{sec:discussao-resultados}
 
@@ -1145,6 +1186,9 @@ abstrata). Todas estão documentadas no repositório de artefatos. O custo de
 configuração é, portanto, baixo: a maioria dos módulos não requer
 sintonia alguma.}
 \end{tcolorbox}
+
+\lc{O GPS entra nos nove, mas $k=10$ não cobre seu laço e $k=211$ esgotou a memória. Diga que nove \emph{executam} com a invocação padrão e que o GPS é inconclusivo quanto ao laço. ``Custo baixo'' vale para a configuração, não para o método.}
+
 
 %% LC: o esforço humano não foi registrado; a afirmação
 %% de baixo custo foi restrita ao tempo de máquina e à configuração.
@@ -1168,6 +1212,9 @@ escrever cada \textit{harness}, triar os contraexemplos e conferir o código de
 produção não foi registrado durante a pesquisa, e por isso não é reportado em
 horas por módulo; é esse esforço, e não o tempo de máquina, que domina o custo
 de adoção (Seção~\ref{sec:conclusao-limitacoes}).}
+
+\lc{Este parágrafo completa a QE3, mas ficou depois da caixa da QE4. Mova-o para logo após a caixa da QE3.}
+
 
 %% [BANCA - Prof. Barreto] "Ha uma tendencia do pessoal de metodos formais em achar que
 %% o teste e pior que a verificacao formal. Cada um tem o seu lugar."
@@ -1218,8 +1265,7 @@ disseminado nos módulos inspecionados.}
 \label{subsec:ardupilot-ci}
 
 \revisao{A mesma observação de ausência de validação de faixa \artigo{(CWE-1284,
-\textit{Improper Validation of Specified Quantity in Input}, subclasse de
-CWE-20)} aparece no driver equivalente do ArduPilot~\cite{ArduPilot}: a execução do
+\textit{Improper Validation of Specified Quantity in Input})} aparece no driver equivalente do ArduPilot~\cite{ArduPilot}: a execução do
 CBMC~5.95.1 sobre \texttt{AP\_InertialSensor\_BMI088.cpp} (linhas $383$--$385$)
 a reproduz, registrada na Issue~\#33272\footnote{\url{https://github.com/ArduPilot/ardupilot/issues/33272}}.
 Como os mantenedores do PX4 recusaram essa mesma observação, ela é reportada
@@ -1236,6 +1282,9 @@ PX4\footnote{\url{https://github.com/marcela2881/PX4-Autopilot}} executa os
 harnesses do IMU e do GPS a cada \textit{push} e \textit{pull request},
 integrando verificação baseada em harness a um \textit{pipeline} de CI padrão.
 Os tempos de relógio da CI não foram medidos sob configuração controlada.}
+
+\lc{Outro cuidado no \textit{workflow}: em \texttt{cbmc ... | tee}, o passo devolve o código de saída do \texttt{tee}. Sem \texttt{set -o pipefail}, uma violação não reprova o \textit{job}. Acrescente também um caso com defeito conhecido, que precisa falhar.}
+
 
 %% [BANCA - Prof. Yuri] "A metodologia promete avaliar impacto e consequencias da falha
 %% no contexto de voo, mas eu nao senti que isso esta sendo feito nos exemplos."
@@ -1338,6 +1387,9 @@ missão --- exigiria modelo da dinâmica do veículo e da propagação de erro e
 elemento que está fora do escopo desta dissertação e que se registra como direção de trabalho
 futuro (Seção~\ref{sec:trabalhos-futuros-hw}).}
 
+\lc{A severidade foi analisada só nos dois casos que não são defeitos. Faça o mesmo, em uma tabela curta, para os sete reproduzidos: gatilho, pré-condição de voo e consequência. Comece pela terminação de voo do RoboClaw.}
+
+
 \section{\corr{Resultados da Segunda Campanha}}
 \label{sec:resultados-segunda-campanha}
 
@@ -1383,6 +1435,9 @@ de fechamento deste texto. A campanha rendeu também uma correção fora do PX4:
 defeito no modelo de \texttt{snprintf} do ESBMC, reportado e corrigido pelos
 mantenedores da ferramenta.}
 
+\lc{Crie a categoria ``confirmado por correção de terceiros'' para \texttt{externalChecks}, \texttt{ft7} e \texttt{IridiumSBD}: os mantenedores aceitaram esses defeitos. Registre que as correções antecedem a sua execução. Assim, ``nenhum defeito confirmado'' deixa de esconder um resultado positivo.}
+
+
 \subsection{\corr{Validação em bancada}}
 \label{subsec:validacao-bancada}
 
@@ -1390,6 +1445,9 @@ mantenedores da ferramenta.}
 compilado do \textit{commit} analisado. Eles respondem a perguntas opostas: um
 mostra que um estado apontado pelo verificador \emph{não} ocorre na placa, e o
 outro, que um defeito apontado \emph{ocorre}.}
+
+\lc{São três ensaios, não dois: falta o do FT7, que está na Seção~\ref{subsec:2c-candidatos}. Reúna os três aqui, em uma tabela com montagem, estímulo, resultado e limite, e corrija a contagem no fim da seção.}
+
 
 \corr{\textbf{GPS (primeira campanha).} Com o registro da comunicação do GPS
 habilitado (\texttt{GPS\_DUMP\_COMM}~$= 1$), foram coletadas 175 mensagens
@@ -1501,6 +1559,9 @@ quinze minutos nesse limite, a contagem de propriedades foi tomada do CBMC.}
 
 \corr{Este ensaio tem limites que precisam ser declarados. (i)~O estado da Pixhawk \emph{durante} o silêncio da condição \emph{antes} não foi capturado; os consoles coletados são posteriores aos reinícios, de modo que o mecanismo (travamento do driver, saída do processo ou outro) \textbf{não foi medido}, e só se afirma que as consultas cessaram no emulador e voltaram depois do reinício. (ii)~Antes de o primeiro teste com linha longa houve uma parada espontânea das consultas (23:47:52, com o contador de linhas longas em zero), seguida de reinício, o que mostra que a condição \emph{antes} tem ao menos um fator de confusão não explicado. (iii)~O número de provocações é pequeno (3 e 5), com um único emulador e uma única linha. (iv)~Houve um intervalo transitório de 2~s com consultas reduzidas (16 e 6, em vez de 20) na condição \emph{depois}, sem causa investigada, e uma única amostra do \texttt{work\_queue} com 10\,912,7~Hz (92~$\mu$s), isolada, também sem explicação. (v)~Não foi usado o sensor FT7 real. Mesmo assim, a diferença observada (3 de 3 contra 0 de 5) é coerente com o defeito reproduzido formalmente e com a correção \textit{upstream}.}
 
+\lc{O ensaio é convincente, mas a parada espontânea antes do estímulo enfraquece a causa. Acrescente um controle: linhas de até 30 bytes no \textit{firmware} original, que não devem interromper. Grave também o console durante o silêncio.}
+
+
 \subsection{\corr{Frente B --- Driver de saída RoboClaw}}
 \label{subsec:2c-roboclaw}
 
@@ -1531,6 +1592,9 @@ Dois defeitos foram verificados no commit \texttt{8be2590c15}, com ESBMC~8.2.0
 \texttt{testes\_hardware/roboclaw/evidencia\_maquina/}.}
 \end{flushleft}
 \end{table}
+
+\lc{O \textit{harness} deste registro verifica só a expressão de conversão e já assume \texttt{data} até 130/127; a violação vem da premissa. A versão que inclui \texttt{Roboclaw.cpp} parte da faixa do \texttt{module.yaml}. Publique os logs dela e use-os nesta tabela.}
+
 
 \corr{O \textbf{Bug~1} decorre do caminho de terminação de voo: o
 \texttt{module.yaml} admite valores de \textit{failsafe} até 257 e o
@@ -1608,6 +1672,9 @@ sendo a formal e o \textit{replay} com UART emulada. As capturas, os
 \texttt{testes\_hardware/roboclaw/hardware\_pixhawk6xrt/}.}
 
 Para testar a hipótese sem depender da placa, reconstruí o padrão em um programa isolado (\texttt{roboclaw\_uninit\_2026-11/reproducao\_roboclaw\_uninit.cpp}): dois membros \texttt{fd\_set} e \texttt{timeval} sem inicialização, a atualização das saídas chamada antes da inicialização da UART e, em seguida, \texttt{select()}. O Valgrind~3.22.0 apontou três avisos, todos com origem em \texttt{readAcknowledgement()}, chamada a partir de \texttt{Run()}: dois de ``salto condicional depende de valor não inicializado'' dentro de \texttt{select()} e um de ``o parâmetro \texttt{timeout} de \texttt{pselect6} aponta para bytes não inicializados''. A variante corrigida, com a inicialização feita antes da primeira chamada, não produziu aviso algum. O \textit{MemorySanitizer} não detectou o problema nessa configuração e, por isso, não é usado como evidência. Dois limites precisam ficar claros: trata-se de uma reconstrução do padrão, e não do binário do PX4, e o tempo de bloqueio observado no programa (até o limite de 15~s) depende do conteúdo que a memória suja assume (o valor \texttt{0x7f} foi uma escolha da demonstração); a evidência de que o efeito ocorre na placa são os consoles de 11/11 descritos acima. O defeito vale para a \textit{release/1.18}; na \textit{main}, o \textit{driver} foi refatorado e o teste equivalente ainda precisa ser feito.
+
+\lc{Use ``reconstruiu-se'', como no restante do texto. Esclareça também o estatuto deste caso: antes ele ``não é terceiro defeito confirmado'' e aqui ``o defeito vale para a \textit{release/1.18}''. Pela evidência, é um candidato reproduzido em modelo.}
+
 %% LC: reprodução com Valgrind feita; MSan não detectou; registrado como padrão reproduzido, sem acrescentar defeito confirmado.
 
 
@@ -1670,6 +1737,9 @@ o que produzia alarme falso num programa correto. O caso foi reduzido a um
 programa mínimo e reportado ao projeto ESBMC (\textit{Issue}~\#8524, de
 12/10/2026); os mantenedores confirmaram o problema também no ramo principal e o
 corrigiram (PR~\#8563).}
+
+\lc{O PR~\#8563 é meu. Declare que a correção no ESBMC foi feita pelo orientador, para que ninguém a leia como confirmação independente. O relato e o programa mínimo são seus, e esse é o mérito a destacar.}
+
 
 
 \section{Ameaças à Validade}
@@ -1776,6 +1846,9 @@ quando o harness omite guardas de produção --- como mostrou o candidato do FIF
 achado repousa, portanto, sobre a etapa obrigatória de \artigo{conferência} contra o
 driver não instrumentado.}
 
+\lc{``Nenhuma violação é perdida'' só vale se as entradas forem livres. A Tabela~\ref{tab:hipoteses-harness} restringe quase todas, e restrição pode esconder defeito, como você mesma mostra no RoboClaw. Reescreva com essa ressalva.}
+
+
 \revisao{Inversamente, os \textit{stubs} \textbf{sub}aproximam o
 comportamento interno do hardware (máquinas de estado I2C e SPI, escalonamento
 do NuttX); defeitos disparados por esse estado interno não seriam detectados, o
@@ -1795,6 +1868,9 @@ que um defeito que suprimisse uma violação neles passaria despercebido. Na
 segunda campanha, a validação cruzada com o CBMC cobre todos os
 \textit{harnesses}, e os candidatos alcançáveis foram ainda reproduzidos fora
 dos verificadores, por \textit{replay} sob sanitizadores.}
+
+\lc{Trecho desatualizado: a Tabela~\ref{tab:cbmc-dez} traz o CBMC nos dez \textit{harnesses}, com oito concordâncias e dois sem veredito. Atualize aqui, na validade de conclusão (``CBMC em dois casos'') e no Capítulo~\ref{cap:relacionados}.}
+
 
 %% LC: ameacas da segunda campanha acrescentadas (selecao dos candidatos, versoes mistas, commit do batmon, replay em x86 -O0).
 \subsection{\corr{Ameaças específicas da segunda campanha}}
@@ -1827,6 +1903,9 @@ trabalho, o contador de FIFO do BMI088 e o \texttt{bst}, têm a mesma origem: o
 trechos é rápido, mas o veredito vale para a cópia. A segunda campanha passou a
 verificar o código original e a exigir \textit{replay} da função real, e foi
 essa exigência que barrou o \texttt{bst}.}
+
+\lc{São quatro falsos positivos de modelagem, não dois: FIFO e \texttt{bst}, por guarda omitida; GPS e \texttt{Common}, por pré-condição ampla. Uma lição para cada causa deixa o argumento mais completo.}
+
 
 \corr{\textbf{Reporte prematuro.} Na primeira campanha, as \textit{issues} do
 GPS e do FIFO foram abertas antes da conferência contra o código de produção, e
