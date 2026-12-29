@@ -1264,7 +1264,8 @@ harnesses do IMU e do GPS a cada \textit{push} e \textit{pull request},
 integrando verificação baseada em harness a um \textit{pipeline} de CI padrão.
 Os tempos de relógio da CI não foram medidos sob configuração controlada.}
 
-\lc{Outro cuidado no \textit{workflow}: em \texttt{cbmc ... | tee}, o passo devolve o código de saída do \texttt{tee}. Sem \texttt{set -o pipefail}, uma violação não reprova o \textit{job}. Acrescente também um caso com defeito conhecido, que precisa falhar.}
+%% LC: workflow corrigido escrito em ci_workflow_2026-12/esbmc-verify.yml; AINDA NÃO executado no fork. Trocar este texto pelo resultado quando rodar.
+\corr{Uma versão corrigida do \textit{workflow} foi escrita, mas ainda não foi executada. Ela usa \texttt{set -o pipefail}, para que uma violação reprove o \textit{job} mesmo com a saída passando por \texttt{tee}, e inclui dois casos com defeito conhecido (a leitura do FIFO sem a guarda G1 e sem a guarda G2), que precisam resultar em \textsc{failed}; se resultarem em \textsc{successful}, o \textit{job} reprova, o que verifica que a ferramenta continua achando o defeito. Enquanto não for executado, o \textit{workflow} permanece uma prova de conceito.}
 
 
 %% [BANCA - Prof. Yuri] "A metodologia promete avaliar impacto e consequencias da falha
