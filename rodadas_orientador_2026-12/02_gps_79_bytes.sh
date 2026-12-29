@@ -8,7 +8,7 @@ D="$OUT/gps79"; mkdir -p "$D"; ambiente "$D/ambiente.txt"
 SRC=resultados/GPS/test_gps_driver.cpp
 sed -E 's/#define GPS_DUMP_DATA_SIZE 200/#define GPS_DUMP_DATA_SIZE 79/' "$SRC" > "$D/test_gps_79.cpp"
 cmp -s "$SRC" "$D/test_gps_79.cpp" && { echo "ERRO: o #define nao foi encontrado"; exit 1; }
-for k in 0 1 2 3 4; do
+for k in ${TESTES:-0 1 2 3 4}; do
   f="$D/test_gps_79_t$k.cpp"
   sed -E "s/int +test_choice *= *nondet_int\(\);/int test_choice = $k;/" "$D/test_gps_79.cpp" > "$f"
   cmp -s "$f" "$D/test_gps_79.cpp" && echo "AVISO: nao consegui fixar test_choice no teste $k (veja o nome da variavel em $SRC)"
