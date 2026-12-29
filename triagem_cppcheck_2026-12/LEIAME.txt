@@ -1,0 +1,5 @@
+Triagem dos tres alertas do cppcheck que nao eram unknownMacro (commit PX4 8be2590c15).
+Rodar: g++ -o t enumera_c_abs.cpp && ./t   (esperado: max c_abs=128)
+1) lib/mathlib/math/Functions.hpp:231 sqrtf(-12): sqrtf(value) so e chamada no ramo 0 <= value < 1; valores negativos retornam 0 antes. Nao alcancavel.
+2) modules/mavlink/mavlink_ulog.cpp:242 unlock() com 'this' invalido: lock() e unlock() sao static (usam o semaforo estatico _lock); nao usam 'this'. Nao e uso apos liberacao.
+3) lib/rc/spektrum_rssi.h:75 deslocamento de 31 bits: MASK(n) = n >> 31 com int; comportamento definido pela implementacao (deslocamento aritmetico no GCC/Clang), nao indefinido. c_abs(int8_t) fica em 0..128; a tabela lu_dbm_percent tem 129 entradas.
