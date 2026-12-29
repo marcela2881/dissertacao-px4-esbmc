@@ -4,7 +4,7 @@ RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 OUT="$RAIZ/rodadas_orientador_2026-12/logs"; mkdir -p "$OUT"
 SOLVER=${SOLVER:-}
 if [ -z "$SOLVER" ]; then   # Boolector se existir; senao Z3 (o ESBMC 8.2.0 da WSL usa Z3)
-  T=$(mktemp -d); printf '#include <assert.h>\nint main(){assert(1);return 0;}\n' > "$T/p.c"
+  T=$(mktemp -d); printf '#include <assert.h>\nint nondet_int(void);\nint main(){int x=nondet_int();assert(x!=5);return 0;}\n' > "$T/p.c"
   if esbmc "$T/p.c" --default-solver boolector 2>&1 | grep -q 'has not been built'; then SOLVER=z3; else SOLVER=boolector; fi
 fi
 ambiente() {  # ambiente <arquivo>
