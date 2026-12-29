@@ -159,13 +159,8 @@ pelo BMC, que permite a conferência contra o código de produção descrita na
 Seção~\ref{subsec:etapa-replay}. O Astrée, de Cousot et
 al.~\cite{Cousot2005Astree}, é o representante mais conhecido dessa família, com
 histórico em código aeronáutico de produção, como o da Airbus~\cite{Bertrane2010};
-a ferramenta comercial Polyspace segue a mesma linha. Já a linguagem SPARK, um
-subconjunto de Ada, permite provar estaticamente a ausência de erros de execução
-na compilação~\cite{McCormick2015}. As três compartilham o custo estrutural que
-motiva a escolha do BMC: exigem disciplina de anotação ou de linguagem que uma
-base pré-existente e não anotada, como a do PX4, não satisfaz.
-
-\lc{Isso vale para o SPARK, mas não para o Astrée, que analisa C existente por interpretação abstrata, sem trocar de linguagem. Os custos dele são licença, configuração e alarmes falsos. Confira o Polyspace do mesmo modo e separe os casos.}
+a ferramenta comercial Polyspace Code Prover, que também verifica código C e C++ por métodos formais, segue a mesma linha. Nenhuma das duas exige trocar de linguagem: analisam o código C e C++ existente. Segundo o fabricante, o Astrée é \textit{sound} e pode chegar a nenhum alarme falso quando a precisão é ajustada por laço ou estrutura de dados\footnote{\url{https://www.absint.com/astree/}, acesso em 29/12/2026.}, e o Polyspace tem produtos comerciais por licença\footnote{\url{https://www.mathworks.com/products/polyspace.html}, acesso em 29/12/2026.}. O custo dessa família está, portanto, na licença, no ajuste de precisão e na triagem de alarmes; o fabricante do Astrée também adverte que o uso intenso de \textit{templates} do C++ pode levar a tempos e resultados insatisfatórios, o que importa para o PX4, escrito em C++17. Já a linguagem SPARK, um subconjunto de Ada, permite provar estaticamente a ausência de erros de execução na compilação~\cite{McCormick2015}, mas exige disciplina de linguagem e de anotação que uma base pré-existente, como a do PX4, não satisfaz.
+%% LC: SPARK separado de Astree/Polyspace; custos de Astree/Polyspace = licenca, ajuste de precisao e triagem de alarmes (paginas dos fabricantes conferidas em 29/12/2026). Polyspace Code Prover: a pagina diz 'metodos formais'; nao afirmo interpretacao abstrata para ele.
 
 
 %% LC: esforco comparado sobre o mesmo recorte de doze modulos (10.400 linhas de codigo-alvo), nao sobre as 710 mil; esforco de anotar declarado como nao medido.
