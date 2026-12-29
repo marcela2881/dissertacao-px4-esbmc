@@ -32,8 +32,7 @@ incorpora teorias como vetores de bits, \textit{arrays} e ponto flutuante.
 Aplicações recentes mostram o uso dessas ferramentas na identificação de
 defeitos em projetos de código aberto de grande escala~\cite{Sousa2026}. Nesta
 pesquisa, o ESBMC verifica os \textit{harnesses} das duas campanhas, enquanto
-o CBMC realiza a validação cruzada de parte deles na primeira e de todos na
-segunda.
+o CBMC realiza a validação cruzada de todos eles nas duas campanhas: na primeira, dos dois módulos com contraexemplo e dos dez sem violação (oito concordâncias e dois sem veredito); na segunda, dos \textit{harnesses} dos dez módulos.
 
 %% LC: corrigida a frase sobre qual ferramenta faz a validacao cruzada (CBMC); deMoura2008 trocado por Cordeiro2012.
 O CBMC também aparece em fluxos contínuos de desenvolvimento. Chong et
@@ -47,13 +46,9 @@ não foi escrito para ser verificado.
 \lc{O artigo fala em um estilo de verificação desenvolvido ao longo de quatro anos na AWS, não em quatro anos de uso. Ajuste a frase e confirme no texto completo a página das cinco mil execuções diárias.}
 
 
-\textit{Surveys} recentes~\cite{Beyer2022, Beyer2024} indicam que boa parte dos
-trabalhos de verificação ainda se concentra em programas sintéticos ou
-\textit{benchmarks} padronizados, e não em sistemas reais de produção --- lacuna
-que motiva diretamente este trabalho. Cabe a ressalva de que essa observação
-decorre de um levantamento exploratório, não de uma medição sistemática.
+A Tabela~\ref{tab:trabalhos-relacionados} indica que boa parte dos trabalhos de verificação ainda se concentra em programas sintéticos ou \textit{benchmarks} padronizados, e não em sistemas reais de produção --- lacuna que motiva diretamente este trabalho. A SV-COMP~\cite{Beyer2024} é um exemplo dessa avaliação por \textit{benchmarks}, e Beyer et al.~\cite{Beyer2022} apresentam a história e as ferramentas da área. Cabe a ressalva de que a observação é desta pesquisa e decorre de um levantamento exploratório, não de uma medição sistemática.
 
-\lc{Beyer2024 é o relatório da SV-COMP, não um \textit{survey}, e o resumo de Beyer2022 não diz isso. Assuma a observação como sua, a partir da Tabela~\ref{tab:trabalhos-relacionados}, e cite a SV-COMP como exemplo de avaliação por \textit{benchmarks}.}
+%% LC: observação assumida pela autora, a partir da tabela comparativa; SV-COMP (Beyer2024) citada como exemplo de avaliação por benchmarks e Beyer2022 como história e ferramentas da área.
 
 %% LC: afirmacao de lacuna atenuada -- nao atribuida aos relatorios
 %% de competicao, que nao a sustentam.
@@ -77,8 +72,7 @@ hardware e temporização, sem comprometer a análise das propriedades de
 Outros estudos ampliam essas aplicações. Monteiro et al.~\cite{Monteiro2022}
 estenderam o ESBMC para C++, com suporte a \textit{templates} e herança virtual,
 recursos diretamente aplicáveis ao PX4, escrito em C++17. Wu et al.~\cite{Wu2024} verificaram
-componentes de arquiteturas Arm Confidential Computing, demonstrando a
-escalabilidade da ferramenta. Já Menezes et al.~\cite{Menezes2025GCSE}, em
+componentes de arquiteturas Arm Confidential Computing com o ESBMC, encontraram falhas de especificação em tempo razoável e propuseram melhorias de eficiência. Já Menezes et al.~\cite{Menezes2025GCSE}, em
 colaboração com a Intel, propuseram a técnica VO-GCSE (\textit{Verification
 Optimization through Global Common Subexpression Elimination}), que reduz o tempo
 de verificação ao eliminar subexpressões redundantes em modelos simbólicos ---
@@ -86,7 +80,7 @@ artigo da trilha de demonstrações do FSE 2025. A otimização não foi emprega
 nesta pesquisa, mas é relevante para módulos de firmware com estruturas
 repetitivas como as do PX4. 
 
-\lc{O resumo de Wu2024 relata falhas de especificação encontradas em tempo razoável e propõe melhorias de eficiência. Isso não demonstra escalabilidade. Escreva o que foi verificado e o que foi encontrado.}
+%% LC: Wu2024 descrito pelo que foi verificado e encontrado, sem atribuir demonstração de escalabilidade.
 
 
 %% LC: informado que a otimizacao VO-GCSE nao foi usada neste
@@ -101,10 +95,9 @@ certificação e a confiabilidade de sistemas aviônicos de UAVs, sem analisar o
 código-fonte. Siddiqi et al.~\cite{Siddiqi2022} e Mekdad et
 al.~\cite{Mekdad2023} tratam de ataques externos e de rede, sem abordar o firmware embarcado. Já Luckcuck et
 al.~\cite{Luckcuck2019}, em \textit{survey} sistemático, discutem os desafios
-da verificação de robôs autônomos e apontam que o firmware de autopiloto segue
-pouco explorado.
+da verificação formal de robôs autônomos em geral. A lacuna quanto ao \textit{firmware} de autopiloto sustenta-se no levantamento desta pesquisa (Tabela~\ref{tab:trabalhos-relacionados}), e não nesse \textit{survey}.
 
-\lc{O resumo de Luckcuck2019 trata de robótica autônoma em geral e não menciona \textit{firmware} de autopiloto. Cite a página em que isso aparece ou retire a afirmação; a lacuna se sustenta com o seu próprio levantamento.}
+%% LC: atribuição a Luckcuck2019 removida; a lacuna se apoia no levantamento da autora (confirmar se alguma página do survey a sustenta antes de recolocá-la).
 
 
 Entre os trabalhos mais próximos do objeto desta pesquisa, Taylor et
@@ -113,7 +106,7 @@ al.~\cite{Taylor2021} propõem o Avis, um \textit{model checking}
 de sensores para observar o comportamento do veículo. Ele verifica, porém, o sistema em execução, e não o código-fonte por
 análise estática, como o BMC aqui adotado. Bernardeschi et
 al.~\cite{Bernardeschi2023} combinam verificação formal e co-simulação no
-controle cooperativo de drones, com especificações em lógica temporal, mas não
+controle cooperativo de drones, com o provador interativo PVS (lógica de ordem superior) e co-simulação por FMI, mas não
 tratam de defeitos no nível dos \textit{drivers}. Pollien et
 al.~\cite{Pollien2021} verificam com Frama-C a biblioteca matemática do
 autopiloto \textit{open-source} Paparazzi, provando ausência de erros de execução
@@ -122,7 +115,7 @@ trabalho~\cite{Pollien2023} combina Frama-C e o assistente de provas Coq. Trata-
 de verificação dedutiva, que exige anotações manuais extensas, diferentemente do
 BMC automatizado adotado aqui.
 
-\lc{Bernardeschi2023 usa o PVS, um provador interativo com lógica de ordem superior, e co-simulação por FMI. Corrija ``lógica temporal'' aqui e ``NuSMV'' na Tabela~\ref{tab:trabalhos-relacionados}.}
+%% LC: Bernardeschi2023: PVS (ordem superior) e co-simulação por FMI, no texto e na tabela.
 
 
 Outros estudos caracterizam problemas de segurança nesse domínio. Di Sorbo et
@@ -248,7 +241,7 @@ original.
 Beyer (2022)        & Survey MC       & Múltiplas linguagens    & Survey     & ---                   & Vários    \\ \hline
 Beyer (2024)        & SV-COMP         & Benchmark C             & Competição & Benchmark             & Vários    \\ \hline
 Kroening (2014)     & BMC             & Programas C             & Ferramenta & Benchmark             & CBMC      \\ \hline
-Cordeiro (2012)     & BMC (SMT)       & ANSI-C embarcado        & Ferramenta & Benchmark             & ESBMC     \\ \hline
+Cordeiro (2012)     & BMC (SMT)       & ANSI-C embarcado        & Ferramenta & Benchmark e aplic. embarcadas & ESBMC     \\ \hline
 Sousa (2026)        & BMC             & Open-source C           & Empírico   & Sistema de produção   & ESBMC     \\ \hline
 Monteiro (2022)     & BMC             & Programas C++           & Ferramenta & Código sintético      & ESBMC     \\ \hline
 Wu (2024)           & BMC             & Arm CCA                 & Empírico   & Sistema de produção   & ESBMC     \\ \hline
@@ -261,7 +254,7 @@ Cousot (2005)       & Interp. abstrata& Código aeroespacial     & Ferramenta & 
 McCormick (2015)    & Dedutivo/ling.  & Ada embarcado           & Conceitual & ---                   & SPARK     \\ \hline
 Mzid (2024)         & Padrões         & Sistemas RT críticos    & Conceitual & ---                   & --        \\ \hline
 Taylor (2021)       & MC in-situ      & \textbf{UAV runtime}    & Empírico   & Sistema de produção   & Avis      \\ \hline
-Bernardeschi (2023) & FV + co-sim     & \textbf{Drones cooper.} & Empírico   & Modelo e co-simulação & NuSMV     \\ \hline
+Bernardeschi (2023) & FV + co-sim     & \textbf{Drones cooper.} & Empírico   & Modelo e co-simulação & PVS       \\ \hline
 Luckcuck (2019)     & Survey FV       & Robótica autônoma       & Survey     & ---                   & Vários    \\ \hline
 Wanner (2024)       & Survey          & \textbf{UAV aviônico}   & Survey     & ---                   & --        \\ \hline
 Siddiqi (2022)      & Survey          & \textbf{UAV segurança}  & Survey     & ---                   & --        \\ \hline
@@ -285,7 +278,7 @@ real; desfechos de cada um na Tabela~\ref{tab:desfechos-segunda}.
 \end{flushleft}
 \normalsize
 
-\lc{Na linha Cordeiro (2012), o objeto não é só \textit{benchmark}: o resumo cita aplicações embarcadas de telecomunicações, controle e dispositivos médicos. Corrija a célula, porque esse é um antecedente direto do seu trabalho.}
+%% LC: célula do objeto corrigida: benchmark e aplicações embarcadas (telecomunicações, controle, dispositivos médicos).
 
 
 

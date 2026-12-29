@@ -41,9 +41,9 @@ vereditos valem para os modelos: apenas $2{,}4\,\%$ das linhas de código dos
 conclusão sobre cada driver depende da conferência contra o código de produção. A
 reexecução com as asserções de desenrolamento ligadas mostrou que nenhum laço
 desses \textit{harnesses} excede o limite usado, de modo que o resultado não
-depende de truncamento silencioso. O Battery Monitor, cujo \textit{harness} limitava a entrada a 12 células, foi reexecutado com o limite elevado para 16 e também foi verificado sem violação (Seção~\ref{sec:modulos-verificados}). Esse resultado não se aplica ao driver \texttt{batmon}, analisado à parte na segunda campanha.
+depende de truncamento silencioso. O Battery Monitor, cujo \textit{harness} limitava a entrada a 12 células, foi reexecutado com o limite elevado para 16 e também foi verificado sem violação, mas só com o limite de tempo de 900\,s: o veredito levou 278\,s, acima do critério de 120\,s da QE1, em outra máquina (Seção~\ref{sec:resultados-gerais}). Esse resultado não se aplica ao driver \texttt{batmon}, analisado à parte na segunda campanha.
 
-\lc{A referência está errada: o Battery Monitor com 16 células aparece na Seção~\ref{sec:resultados-gerais}. Diga também que o veredito levou 190 e 278\,s, acima do critério de 120\,s da QE1, ainda que em outra máquina.}
+%% LC: referência corrigida para a seção de resultados gerais; tempo do veredito (278 s, acima do critério de 120 s) declarado. O tempo de 190 s citado pelo orientador não foi localizado no texto nem nos logs do repositório: conferir.
 
 
 \textbf{Temperatura do BMI088.} O verificador produziu uma leitura de
@@ -131,7 +131,7 @@ barramentos CAN/UAVCAN, a ponte RTPS/uXRCE-DDS e os drivers de fluxo óptico e
 telêmetro, as mesmas exclusões da Seção~\ref{sec:ameacas-validade}.
 
 \textbf{Limite de desenrolamento.} As garantias valem até o limite $k$
-adotado: 10 como padrão, 15 no Navigator/Mission e 300 no MAVLink Parser
+adotado: 10 como padrão, 15 no Navigator/Mission e 300 no MAVLink (buffer)
 (Seção~\ref{subsec:escolha-k}). A campanha original usou
 \texttt{--no-unwinding-assertions}; a reexecução com as asserções ligadas
 afastou o risco de truncamento nos dez módulos sem violação, mas, no GPS, o
@@ -189,7 +189,7 @@ A metodologia pode ser estendida aos subsistemas não analisados: os mecanismos
 de \textit{failsafe} do Commander, a lógica de \textit{geofence}, os barramentos
 CAN/UAVCAN e o estimador de posição local do PX4 (\textit{Local Position
 Estimator}, LPE). Nos módulos já verificados, cabe ampliar os cenários; no
-MAVLink Parser, por exemplo, sequências de mensagens malformadas do tipo
+MAVLink (buffer), por exemplo, sequências de mensagens malformadas do tipo
 descrito por Ficco et al.~\cite{Ficco2022}.
 
 \subsection{Validação em bancada e em simulação}
@@ -278,9 +278,11 @@ para \textit{firmware} de sistemas críticos, aplicada ao PX4 como estudo de
 caso. Os achados são produto da aplicação do método, e não a sua medida:
 aplicado a outro \textit{firmware}, ele poderia não revelar violação alguma e
 ainda assim produzir evidência da mesma natureza, limitada, reproduzível e
-auditável. Três situações foram mantidas distintas ao longo do texto: o verificador encontrar uma violação no modelo, o problema ser reproduzido no código de produção e os mantenedores o reconhecerem como defeito. Só a última dá a um achado a condição de defeito confirmado, e nenhum achado deste trabalho a alcançou até o fechamento do texto. A lição que atravessa as duas campanhas é que um contraexemplo é o
+auditável. Três situações foram mantidas distintas ao longo do texto: o verificador encontrar uma violação no modelo, o problema ser reproduzido no código de produção e os mantenedores o reconhecerem como defeito. Só a última dá a um achado a condição de defeito confirmado. Três defeitos da segunda campanha a alcançaram por correção de terceiros, anterior à execução, e são redescobertas; dos achados novos, nenhum a alcançou até o fechamento do texto. A lição que atravessa as duas campanhas é que um contraexemplo é o
 início da triagem, e que a conferência contra o código de produção é a etapa
 que separa um achado de um artefato do modelo.
 
-\lc{A conclusão é honesta e bem delimitada. Acrescente um parágrafo para quem queira repetir o método: por qual tipo de módulo começar, quais etapas nunca pular e quando parar e classificar como falso positivo.}
+Para quem quiser repetir o método, três recomendações resumem o que a experiência deste trabalho ensinou. Primeiro, comece por módulos com pouca dependência de \textit{hardware} e do escalonador, em que os \textit{stubs} são curtos e o resultado sai rápido, como os drivers de sensores e os de conversão aritmética. Segundo, nunca pule a conferência contra o código de produção nem o \textit{replay} sob sanitizadores: foram elas que separaram os defeitos reais dos falsos positivos. Terceiro, classifique um achado como falso positivo de modelagem quando o estado violador depender de uma guarda que o \textit{harness} omitiu ou de uma pré-condição mais larga que a do código original, e pare aí: reportar antes dessa conferência foi o erro mais caro da primeira campanha.
+
+%% LC: parágrafo para quem quiser repetir o método (por onde começar, o que nunca pular, quando classificar como falso positivo).
 

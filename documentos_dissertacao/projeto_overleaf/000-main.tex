@@ -35,6 +35,9 @@
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage{mathptmx}
+%% Desativa a ligadura de hifens em fonte de máquina de escrever (opções como --unwind saíam com um traço).
+\usepackage[protrusion=false,expansion=false]{microtype}
+\DisableLigatures[-]{encoding=*,family=tt*}
 \usepackage{indentfirst}
 \usepackage{fancyhdr}
 \usepackage{url}

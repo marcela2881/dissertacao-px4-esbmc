@@ -61,20 +61,20 @@ ferramentas, versões, opções e hipóteses de modelagem empregadas.}
 \hline
 \textbf{Módulo(s)} & \textbf{Ferramentas} & \textbf{\textit{Solver}} & \textbf{Ambiente e data} \\
 \hline
-\corr{Oito candidatos adicionais (Frente~A)} & \corr{ESBMC~8.1.0; CBMC~5.95.1} & \corr{Boolector~3.2.4 (padrão)} & \corr{máquina virtual em nuvem, Ubuntu 24.04; 12/10/2026} \\
+\corr{Oito candidatos adicionais (Frente~A)} & \corr{ESBMC~8.1.0 e 8.5.0; CBMC~5.95.1} & \corr{Boolector~3.2.4 (padrão)} & \corr{máquina virtual em nuvem, Ubuntu 24.04; 12/10/2026} \\
 \hline
 \corr{\texttt{batmon}, execução em nuvem} & \corr{ESBMC~8.1.0 e 8.5.0; CBMC~5.95.1} & \corr{Boolector~3.2.4} & \corr{máquina virtual em nuvem; 13/10/2026} \\
 \hline
 \corr{\texttt{batmon}, execução na máquina da autora} & \corr{ESBMC~8.2.0; CBMC~5.95.1} & \corr{Z3~v4.8.12 (padrão do ESBMC~8.2.0)} & \corr{WSL2, Ubuntu 24.04.2; 28/10/2026} \\
 \hline
-\corr{RoboClaw (Frente~B)} & \corr{ESBMC~8.2.0; CBMC~5.95.1} & \corr{não registrado no log} & \corr{máquina da autora; 28/10/2026} \\
+\corr{RoboClaw (Frente~B)} & \corr{ESBMC~8.2.0; CBMC~5.95.1} & \corr{Z3 (padrão do ESBMC~8.2.0; não impresso no log)} & \corr{máquina da autora; 28/10/2026} \\
 \hline
 \end{tabular}
 \end{table}
 
 \corr{A máquina da autora é um computador com AMD Ryzen~7 5700U (8 núcleos, 16 \textit{threads}) e 15~GB de RAM, dos quais 11~GB ficam disponíveis ao WSL2 (Ubuntu 24.04.2 LTS).}
 
-\lc{A tabela diz que o solver do RoboClaw não foi registrado, mas a Seção~\ref{subsec:2c-roboclaw} informa Z3. Na Frente~A, a tabela traz só o ESBMC~8.1.0, e a Seção~\ref{subsec:2c-candidatos} acrescenta o 8.5.0. Padronize pelos logs.}
+%% LC: tabela padronizada com a Seção do RoboClaw (Z3, padrão do ESBMC 8.2.0, que o log não imprime) e com a Seção dos candidatos (ESBMC 8.1.0 e 8.5.0).
 
 
 %% LC: CPU e RAM da maquina da autora informadas; versao e solver de cada veredito reunidos na Tabela tab:versoes-segunda.
@@ -206,14 +206,9 @@ uma consequência do custo computacional.}
 bytes que o driver leria do barramento (SPI, I2C ou UART) são declarados como
 valores não determinísticos na própria função de teste e passados diretamente ao
 trecho do driver transcrito no \textit{harness}
-(Listagens~\ref{lst:stub_i2c} e~\ref{lst:main_imu}). Na \textbf{segunda}, como o
-código verificado é o original, as funções de que ele depende precisam existir:
-foram escritos \textit{stubs} de fato --- \texttt{read}, \texttt{write} e
-\texttt{select} da UART, o barramento I2C, o \textit{middleware} uORB, o tempo, os
-parâmetros e o registro de mensagens ---, que preservam a assinatura original e
-devolvem valores não determinísticos (Seção~\ref{sec:segunda-campanha}).}
+(Listagens~\ref{lst:stub_i2c} e~\ref{lst:main_imu}). Na \textbf{segunda}, o \textit{harness} do RoboClaw inclui o arquivo \texttt{.cpp} original do PX4, e por isso as funções de que ele depende precisam existir: foram escritos \textit{stubs} de fato --- \texttt{read}, \texttt{write} e \texttt{select} da UART, o \textit{middleware} uORB, o tempo, os parâmetros e o registro de mensagens ---, que preservam a assinatura original e devolvem valores não determinísticos, e um \texttt{harness\_main()}. Os \textit{harnesses} dos oito candidatos e do \texttt{batmon} transcrevem o trecho do código analisado e usam \texttt{main()}, como na primeira campanha, com a diferença de que o trecho é copiado do PX4 e depois reproduzido por \textit{replay} (Seção~\ref{sec:segunda-campanha}).}
 
-\lc{Nos \textit{harnesses} publicados, só o do RoboClaw (no \textit{branch} \texttt{brave-euler}) inclui o \texttt{.cpp} original, com \textit{stubs} e \texttt{harness\_main()}. Os oito candidatos e o \texttt{batmon} transcrevem o trecho e usam \texttt{main()}. Corrija a descrição ou verifique o arquivo original.}
+%% LC: descrição corrigida: só o harness do RoboClaw inclui o .cpp original; os demais transcrevem o trecho e usam main().
 
 
 %% LC 07: pre-condicoes tabuladas e justificadas.
@@ -935,11 +930,9 @@ convergir para ela.}
 
 \revisao{Diferentemente das duas anteriores, esta propriedade não deriva de
 \textit{datasheet} nem de constante do código-fonte, mas da definição matemática
-do estimador. É, por isso, a categoria de propriedade mais robusta das três:
-independe de fidelidade entre documento e implementação e não envolve traduzir
-grandeza física em variável de programa.}
+do estimador. Por isso, ela não depende da fidelidade entre documento e implementação nem exige traduzir grandeza física em variável de programa. Ainda assim, a prova vale para a função \texttt{compute\_kalman\_gain} escrita no \textit{harness}, e não para o estimador do PX4: depende, portanto, da fidelidade desse modelo ao código de produção.}
 
-\lc{A propriedade foi bem escolhida, mas a prova vale para \texttt{compute\_kalman\_gain}, que você escreveu no \textit{harness}. Logo, ela depende da fidelidade do modelo, ao contrário do que esta frase diz. Reescreva.}
+%% LC: frase reescrita: a propriedade é bem definida pela matemática do estimador, mas a prova vale para a função escrita no harness e depende da fidelidade do modelo.
 
 
 \revisao{\textit{Formalização:}}
@@ -1117,7 +1110,7 @@ do modelo nem do código. Os desfechos da segunda campanha e os valores concreto
 de cada contraexemplo são apresentados no Capítulo~\ref{cap:experimentos} e no
 Apêndice~\ref{apend:contraexemplos}.}
 
-\section{\corr{Segunda Campanha: Código de Produção, \textit{Replay} e Sanitizadores}}
+\section[Segunda Campanha]{\corr{Segunda Campanha: Código de Produção, \textit{Replay} e Sanitizadores}}
 \label{sec:segunda-campanha}
 
 \corr{A primeira campanha mostrou a limitação de verificar trechos transcritos:
@@ -1130,10 +1123,9 @@ sanitizadores dinâmicos (ASan/UBSan), e a validação cruzada com o CBMC passa 
 cobrir todos os \textit{harnesses}, não apenas os candidatos. Dois achados
 desta campanha foram reportados à comunidade em 12/11/2026, depois da revisão do
 orientador: o do RoboClaw (\textit{Issue}~\#29785) e o do batmon
-(\textit{Issue}~\#29787). Ambos aguardavam triagem na data de fechamento deste
-texto.}
+(\textit{Issue}~\#29787). Na data de fechamento deste texto, ambos permaneciam sem triagem. A \textit{Issue}~\#29785 recebeu resposta em 14/11/2026: a correção não será levada (\textit{backport}) para a versão 1.18, e foi pedido um novo teste no driver refatorado. Para a \#29787, um terceiro abriu um PR de correção (\#30169, de 4/12/2026), o que reforça o achado do \texttt{batmon}.}
 
-\lc{Atualize a situação: a \#29785 recebeu resposta em 14/11, sem \textit{backport} para a 1.18 e com pedido de teste no driver refatorado; a \#29787 tem um PR de correção aberto por terceiro (\#30169, de 4/12). Isso fortalece o achado do \texttt{batmon}.}
+%% LC: situação da #29785, #29787 e do PR #30169 atualizada (estado verificado nas páginas públicas em 14/12/2026).
 
 
 %% LC: desfechos por frente movidos para o capítulo de Resultados (Seção~\ref{sec:resultados-segunda-campanha}); aqui ficam o protocolo e a organização.
@@ -1176,7 +1168,9 @@ correção, o mesmo \textit{harness} é reverificado com o \textit{patch}
 \textit{upstream}, a reverificação usa a correção do próprio PX4
 (\texttt{-DCORRECAO\_UPSTREAM}).}
 
-\lc{Informe, por módulo, o que o \textit{replay} executa. O do RoboClaw compila o arquivo do PX4 e o do \texttt{sumd} copia a função inteira; \texttt{batmon}, \texttt{IridiumSBD} e \texttt{externalChecks} usam trechos transcritos. ``Função real compilada'' só vale para o primeiro.}
+\corr{O que o \textit{replay} executa varia por módulo. No RoboClaw, ele compila o arquivo do PX4. No \texttt{sumd}, copia a função \texttt{sumd\_decode()} inteira, sem alteração. No \texttt{ft7\_technologies}, copia o laço de \texttt{collect()}. No \texttt{batmon}, no \texttt{IridiumSBD}, no \texttt{externalChecks} e no \texttt{MicroStrain}, usa trechos transcritos do código. Portanto, só no RoboClaw a função real é compilada; nos demais, o \textit{replay} reproduz o comportamento do trecho copiado, e a ligação com o código de produção depende da fidelidade da cópia.}
+
+%% LC: descrição por módulo do que o replay executa (RoboClaw compila o arquivo do PX4; sumd e ft7 copiam a função/laço; batmon, IridiumSBD, externalChecks e MicroStrain usam trechos transcritos).
 
 
 \corr{A validação cruzada com o CBMC foi estendida a todos os \textit{harnesses},

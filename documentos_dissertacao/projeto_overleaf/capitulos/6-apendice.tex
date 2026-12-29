@@ -560,7 +560,7 @@ subtração entre a capacidade do buffer e o nível de preenchimento:
 if (write_len > GPS_DUMP_DATA_SIZE - dump_data->len)
 \end{lstlisting}
 
-No estado encontrado pelo solver, \texttt{dump\_data->len = 207}, enquanto
+A violação que o ESBMC aponta é a checagem automática de limites no \texttt{memcpy}, e não a propriedade $\phi_{\text{gps}}$, cuja asserção é tautológica (Capítulo~\ref{cap:metodologia}). No estado encontrado pelo solver, \texttt{dump\_data->len = 207}, enquanto
 \texttt{GPS\_DUMP\_DATA\_SIZE = 200}. A subtração é promovida para
 \texttt{int} e resulta em $-7$; na comparação com \texttt{write\_len}, que é
 do tipo \texttt{size\_t}, o valor negativo é convertido para um inteiro sem
@@ -570,7 +570,7 @@ sinal muito grande. Com isso, a condição da guarda não limita
 observado no \textit{harness}; a análise de alcançabilidade no driver de
 produção é tratada separadamente na Seção~\ref{subsec:gps-inducao}.
 
-\lc{O Capítulo~\ref{cap:metodologia} explica que a falha é a checagem automática de limites no \texttt{memcpy}, porque a asserção é tautológica. Aqui se lê que o traço viola $\phi_{\text{gps}}$. Corrija a primeira frase desta seção.}
+%% LC: primeira frase da seção corrigida: a falha é a checagem de limites do memcpy, não a propriedade phi_gps (asserção tautológica).
 
 
 \corr{O ESBMC reporta uma única propriedade violada
