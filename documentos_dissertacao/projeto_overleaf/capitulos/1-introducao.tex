@@ -32,9 +32,10 @@ A aplicação do BMC ao PX4 considera um conjunto delimitado de módulos do ramo
 %% LC: sete -> oito classes de entrada; a Tabela tab:modulos esta no capitulo de resultados (cap:experimentos).
 A amostra principal reúne 12 módulos, distribuídos em oito classes de entrada do sistema de controle de voo, desde sensores seriais até componentes relacionados à estimação de estado. A composição da amostra é apresentada no Capítulo~\ref{cap:experimentos}, na Tabela~\ref{tab:modulos}. A seleção também considerou a possibilidade de isolar cada módulo por meio de \textit{stubs}, condição que facilita a verificação, mas pode introduzir viés na composição da amostra. Essa limitação é discutida na Seção~\ref{sec:ameacas-validade}.
 
-Diante desse contexto, a pesquisa busca responder à seguinte questão: é viável aplicar \textit{Bounded Model Checking} a um firmware de controle de voo de porte industrial, com tempo de verificação por módulo compatível com o uso prático, produzindo evidências auditáveis sobre propriedades de segurança relacionadas à memória e à aritmética, respeitados os limites do modelo e do desenrolamento?
+Diante desse contexto, a pesquisa busca responder à seguinte questão: é viável aplicar \textit{Bounded Model Checking} a um firmware de controle de voo de porte industrial, com tempo de máquina por verificação de até 120~s, limiar adotado neste trabalho (Capítulo~\ref{cap:metodologia}), produzindo evidências auditáveis sobre propriedades de segurança relacionadas à memória e à aritmética, respeitados os limites do modelo e do desenrolamento?
 
-\lc{A pergunta é boa, mas ``compatível com o uso prático'' precisa de um limiar. A conclusão admite que o esforço humano não foi medido. Restrinja a pergunta ao tempo de máquina ou apresente uma estimativa de horas por \textit{harness}.}
+%% LC: pergunta restrita ao tempo de maquina, com limiar de 120 s (criterio do trabalho); esforco humano declarado fora da pergunta.
+\corr{O esforço humano (escrever \textit{harnesses}, triar contraexemplos e conferir o código de produção) não faz parte da pergunta: não foi medido, e o Capítulo~\ref{cap:conclusao} o declara como limitação.}
 
 
 %% LC: acrescentada a QE4 (eficacia: defeitos reproduzidos versus falsos positivos), que a segunda campanha responde; resposta no Cap. de resultados.
