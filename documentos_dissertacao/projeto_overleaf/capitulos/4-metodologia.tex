@@ -256,7 +256,9 @@ trecho do driver transcrito no \textit{harness}
 %% LC 08: citacao Godefroid2005 removida.
 \corr{A restrição de 1 a 12 células vale só para o \textit{harness} do Battery Monitor da primeira campanha. Ela não se aplica ao driver \texttt{batmon} da segunda campanha, analisado à parte e cujo achado envolve configurações de 16 células; portanto, os resultados do Battery Monitor não cobrem os cenários de 15S e 16S da segunda. Para saber se o limite alterava o veredito, a autora reexecutou o \textit{harness} em 23/11/2026 com o limite elevado de 12 para 16 células (ESBMC~8.2.0, Z3, \texttt{--unwind 10 --overflow-check --no-unwinding-assertions}): o resultado foi \textsc{verification successful}, em 190~s. Numa nova execução no mesmo dia, com limite de 900~s e outro experimento rodando em paralelo na mesma máquina, o veredito foi o mesmo, em 278~s; com o limite de 120~s das execuções separadas, as três tentativas ficaram sem veredito (Seção~\ref{sec:resultados-gerais}). A diferença de tempo é compatível com a concorrência por processador e memória, e por isso só o veredito é comparável. O resultado diz respeito ao Battery Monitor, e não ao defeito do \texttt{batmon}, que é de outro módulo.}
 
-\lc{No RC Update, as faixas são mais estreitas que as do PX4: \texttt{params.yaml} aceita mínimo de 800 a 1500, \textit{trim} de 800 a 2200 e máximo de 1500 a 2200. Reexecute com as faixas reais e cite o arquivo.}
+%% LC: faixas do PX4 conferidas em src/modules/rc_update/params.yaml (commit 8be2590c15); declarado que o harness é mais estreito; reexecução com as faixas reais pendente (comentário 25).
+
+\corr{No RC Update, as faixas do \textit{harness} são mais estreitas que as declaradas no PX4. O arquivo \texttt{src/modules/rc\_update/params.yaml}, no \textit{commit} \texttt{8be2590c15}, aceita \texttt{RC<n>\_MIN} de 800 a 1500, \texttt{RC<n>\_TRIM} de 800 a 2200 e \texttt{RC<n>\_MAX} de 1500 a 2200, enquanto o \textit{harness} usa 800 a 1200, 1400 a 1600 e 1800 a 2200. O veredito sem violação vale, portanto, apenas para as faixas da Tabela, e não para toda a faixa configurável pelo usuário; a reexecução com as faixas do PX4 fica como trabalho pendente.}
 
 
 \corr{Para cada módulo, um arquivo de \textit{harness} centraliza as entradas
@@ -487,12 +489,9 @@ executada, a reprodução usou somente o CBMC.}
 verificação de fumaça (\textit{smoke check}) com o CBMC, em \textit{runner}
 \texttt{ubuntu-latest}, sobre versões reduzidas dos \textit{harnesses} do IMU
 BMI088 e do GPS uBlox (\texttt{--unwind 10}, com checagem de \textit{overflow}
-com e sem sinal e de limites). O \textit{workflow} reexecuta essa verificação a
-cada alteração do código, servindo de salvaguarda contra regressões; emprega o
-CBMC, e não o ESBMC, por ser mais simples de instalar no ambiente de integração
-contínua.}
+com e sem sinal e de limites). O \textit{workflow} é uma prova de conceito de integração contínua, e não uma salvaguarda contra regressões: ele analisa cópias dos \textit{harnesses} coladas no próprio YAML, de modo que alterar o driver do PX4 não altera o resultado, e foi executado uma única vez, em 1/6/2026, falhando antes da verificação porque usa a ação \texttt{upload-artifact@v3}, descontinuada. Emprega o CBMC, e não o ESBMC, por ser mais simples de instalar no ambiente de integração contínua. Tornar o fluxo realmente automático exigiria atualizar a ação e compilar o arquivo real do driver; isso fica como trabalho futuro.}
 
-\lc{O \textit{workflow} rodou uma vez, em 1/6/2026, e falhou antes de verificar, porque usa \texttt{upload-artifact@v3}. Ele também analisa cópias coladas no YAML: mudar o driver não muda o resultado. Conserte e compile o arquivo real, ou retire ``salvaguarda contra regressões''.}
+%% LC: workflow reclassificado como prova de conceito, com a execução única de 1/6/2026 e a falha declaradas; 'salvaguarda contra regressões' retirado.
 
 
 \section{Exemplo Ilustrativo: GPS uBlox}
@@ -1123,9 +1122,9 @@ sanitizadores dinâmicos (ASan/UBSan), e a validação cruzada com o CBMC passa 
 cobrir todos os \textit{harnesses}, não apenas os candidatos. Dois achados
 desta campanha foram reportados à comunidade em 12/11/2026, depois da revisão do
 orientador: o do RoboClaw (\textit{Issue}~\#29785) e o do batmon
-(\textit{Issue}~\#29787). Na data de fechamento deste texto, ambos permaneciam sem triagem. A \textit{Issue}~\#29785 recebeu resposta em 14/11/2026: a correção não será levada (\textit{backport}) para a versão 1.18, e foi pedido um novo teste no driver refatorado. Para a \#29787, um terceiro abriu um PR de correção (\#30169, de 4/12/2026), o que reforça o achado do \texttt{batmon}.}
+(\textit{Issue}~\#29787). Na data de fechamento deste texto, ambos permaneciam sem triagem. A \textit{Issue}~\#29785 recebeu resposta de um contribuidor em 14/11/2026, que não espera levar a refatoração (\textit{backport}) para a versão 1.18 e pediu um novo teste no driver refatorado (PR~\#29473). Para a \#29787, um terceiro abriu um PR de correção (\#30169, de 4/12/2026), ainda aberto e sem revisão formal, o que reforça o achado do \texttt{batmon}.}
 
-%% LC: situação da #29785, #29787 e do PR #30169 atualizada (estado verificado nas páginas públicas em 14/12/2026).
+%% LC: situação da #29785, #29787 e do PR #30169 atualizada (estado conferido nas páginas públicas em 29/12/2026).
 
 
 %% LC: desfechos por frente movidos para o capítulo de Resultados (Seção~\ref{sec:resultados-segunda-campanha}); aqui ficam o protocolo e a organização.

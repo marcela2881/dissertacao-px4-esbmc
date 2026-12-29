@@ -1364,7 +1364,35 @@ missão --- exigiria modelo da dinâmica do veículo e da propagação de erro e
 elemento que está fora do escopo desta dissertação e que se registra como direção de trabalho
 futuro (Seção~\ref{sec:trabalhos-futuros-hw}).}
 
-\lc{A severidade foi analisada só nos dois casos que não são defeitos. Faça o mesmo, em uma tabela curta, para os sete reproduzidos: gatilho, pré-condição de voo e consequência. Comece pela terminação de voo do RoboClaw.}
+\corr{A Tabela~\ref{tab:severidade-sete} faz o mesmo para os sete defeitos reproduzidos, começando pelo RoboClaw, cuja rotina de terminação de voo é a de maior consequência potencial. As colunas registram apenas o que as evidências desta pesquisa mostram; o efeito sobre a missão não foi avaliado, pelas razões expostas nesta subseção.}
+
+\begin{table}[H]
+\centering
+\caption{\corr{Gatilho, pré-condição e consequência observada dos sete defeitos reproduzidos.}}
+\label{tab:severidade-sete}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{2.2cm}|>{\raggedright\arraybackslash}p{4.0cm}|>{\raggedright\arraybackslash}p{3.7cm}|>{\raggedright\arraybackslash}p{4.0cm}|}
+\hline
+\textbf{Módulo} & \textbf{Gatilho} & \textbf{Pré-condição} & \textbf{Consequência observada} \\
+\hline
+\corr{RoboClaw} & \corr{terminação de voo com valor de \textit{failsafe} em 257} & \corr{driver habilitado e terminação acionada (\texttt{commander termination})} & \corr{byte de dados 130, fora da faixa de 0 a 127, observado em bancada; resposta do controlador real não avaliada} \\
+\hline
+\corr{\texttt{batmon}} & \corr{bateria inteligente com mais de 14 células (15S ou 16S)} & \corr{driver \texttt{batmon} em uso com essa configuração} & \corr{escrita além de \texttt{voltage\_cell\_v}, sobre o campo vizinho, vista no \textit{replay}} \\
+\hline
+\corr{\texttt{sumd}} & \corr{quadro legítimo de 32 canais} & \corr{receptor SUMD ligado} & \corr{escrita do 64.º byte sobre \texttt{crc16\_high}, vista no \textit{replay}} \\
+\hline
+\corr{\texttt{MicroStrain}} & \corr{caminho de dispositivo com 128 caracteres ou mais} & \corr{\textit{driver} iniciado com \texttt{-d} nesse caminho} & \corr{escrita de um byte fora do vetor \texttt{\_port[128]}, vista com ASan; impacto desprezível} \\
+\hline
+\corr{\texttt{externalChecks}} & \corr{resposta de verificação externa com \texttt{num\_events} maior que 5} & \corr{verificação externa ativa} & \corr{escrita além de \texttt{events[5]}, vista com ASan; corrigido \textit{upstream}} \\
+\hline
+\corr{\texttt{ft7\_technologies}} & \corr{linha com mais de 30 bytes sem delimitador} & \corr{sensor FT7 conectado e driver ativo} & \corr{em bancada, consultas interrompidas até reiniciar a placa; mecanismo não medido; corrigido \textit{upstream}} \\
+\hline
+\corr{\texttt{IridiumSBD}} & \corr{pacote cujo \texttt{memcpy} copia \texttt{buflen} acima do espaço guardado} & \corr{modem Iridium em uso} & \corr{\textit{global-buffer-overflow} visto com ASan; corrigido \textit{upstream}} \\
+\hline
+\end{tabular}
+\end{table}
+%% LC: tabela de severidade dos sete defeitos reproduzidos, com colunas limitadas ao que as evidências mostram; pré-condições de voo (coluna 3) são descrições do uso do módulo, a confirmar pela autora.
 
 
 \section{\corr{Resultados da Segunda Campanha}}
