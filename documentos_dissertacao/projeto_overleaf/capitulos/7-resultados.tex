@@ -844,7 +844,8 @@ cujas constantes foram conferidas contra o código-fonte. Os programas e os regi
 completos das 32 execuções (16 do ESBMC e 16 do CBMC) estão em
 \texttt{fifo\_guardas\_2026-11/} no repositório de artefatos.}
 
-\lc{A matriz de guardas é um ótimo resultado: mostra qual guarda sustenta qual propriedade e que a terceira é redundante. Falta o caminho de dado pronto, com \texttt{\_fifo\_samples}. Modele-o para cobrir toda a leitura do FIFO.}
+%% LC: caminho de dado pronto do FIFO modelado com _fifo_samples (rodada de 29/12/2026).
+\corr{A matriz de guardas cobre o caminho em que o contador do FIFO é lido. A pedido do orientador, modelou-se também o caminho de dado pronto, em que \texttt{samples = \_fifo\_samples} e as guardas G1 e G2 não se aplicam, pois o valor não vem do contador. Nesse caminho, a proteção do \textit{buffer} depende de \texttt{ConfigureSampleRate()} limitar \texttt{\_fifo\_samples} a 32. Com essa hipótese, o tamanho da transferência não excede o \textit{buffer} de 228 bytes (\textsc{successful}); sem ela, com \texttt{\_fifo\_samples} livre entre 0 e 255, a propriedade falha, tanto para o tamanho da transferência quanto para o número de amostras no laço de \texttt{FIFORead()}. Uma terceira verificação, do vetor de 32 amostras sob a hipótese de $\leq 32$, não deu veredito em 900~s com o ESBMC~8.2.0 (Z3) e fica declarada como inconclusiva. O resultado completa a matriz: neste caminho, o que sustenta a segurança é um invariante de configuração, e não as guardas da leitura por contador.}
 
 
 \section{Estudo de Caso: Driver GPS uBlox}
@@ -1151,7 +1152,8 @@ defeito em outra parte do \textit{firmware}; e (iii)~compilador e
 qualquer violação dessas hipóteses o invariante pode deixar de valer, e a guarda
 proposta no PR~\#27576 passaria a ter efeito.}
 
-\lc{Esta prova é o resultado mais forte da primeira campanha: tem base, passo, controle negativo e hipóteses declaradas. Tente também \texttt{--k-induction} do ESBMC sobre o mesmo laço e compare com a indução manual. Rende uma boa seção de artigo.}
+%% LC: --k-induction do ESBMC sobre o mesmo laço, comparado com a indução manual (rodada de 29/12/2026).
+\corr{A pedido do orientador, o mesmo laço foi submetido ao \texttt{--k-induction} do ESBMC, para comparar a prova automática com a indução manual. Com o ESBMC~8.5.0 e o solver Boolector (\texttt{--k-induction --max-k-step 10}), o resultado foi \textsc{verification successful} em 1~s: o caso base não encontrou violação em $k=1$ e $k=2$, a condição \textit{forward} não bastou para provar a propriedade e o passo indutivo a provou em $k=2$. A prova automática, portanto, chega ao mesmo invariante $\texttt{len} < 79$ que a indução manual, sem que o invariante seja informado. Com o ESBMC~8.2.0 e o solver Z3, a mesma tentativa não deu veredito em 900~s, o que mostra que, nesse caso, a escolha do solver e da versão pesa mais que o tamanho do laço. As três hipóteses acima valem também para a prova automática, pois o modelo é o mesmo.}
 
 
 \section{Discussão}
@@ -1619,7 +1621,8 @@ Dois defeitos foram verificados no commit \texttt{8be2590c15}, com ESBMC~8.2.0
 \end{flushleft}
 \end{table}
 
-\lc{O \textit{harness} deste registro verifica só a expressão de conversão e já assume \texttt{data} até 130/127; a violação vem da premissa. A versão que inclui \texttt{Roboclaw.cpp} parte da faixa do \texttt{module.yaml}. Publique os logs dela e use-os nesta tabela.}
+%% LC: harness com Roboclaw.cpp incluído verificado com ESBMC 8.5.0 + Boolector em 29/12/2026; logs em reporte_roboclaw.
+\corr{A Tabela~\ref{tab:roboclaw-resultados} registra o \textit{harness} que verifica apenas a expressão de conversão, e a violação ali decorre da premissa sobre \texttt{data}. Para separar o que vem da premissa do que vem do código, o \textit{harness} que inclui o \texttt{Roboclaw.cpp} original (com \texttt{harness\_main}) foi verificado em 29/12/2026, com o ESBMC~8.5.0 e o solver Boolector (\texttt{--function harness\_main --unwind 20 --overflow-check --ub-shift-check}), a partir da faixa de \textit{failsafe} do \texttt{module.yaml}. Com saídas em $[0;257]$, a asserção \texttt{g\_drive\_byte[i] <= 127} falhou em 5{,}962~s; com saídas em $[0;254]$, a verificação teve sucesso em 7{,}914~s; e a propriedade do Bug~2 (\texttt{select()} não é chamado depois de \texttt{write()} devolver $-1$) falhou em 54{,}625~s. Com a correção (\texttt{correcao\_roboclaw.patch}), a verificação mostrada teve sucesso em 6{,}560~s. O \textit{replay} sobre o mesmo arquivo reproduziu os dois defeitos: com a saída 257, o byte enviado é 130, e com \texttt{write()} sempre devolvendo $-1$, \texttt{select()} é chamado sete vezes. A faixa $[0;254]$ funciona como controle: a violação aparece só quando a faixa admite 255 a 257, que o \texttt{module.yaml} declara, e não por causa de uma premissa sobre o byte. Cada verificação foi executada uma vez nesta rodada; os registros estão em \texttt{reporte\_roboclaw/}.}
 
 
 \corr{O \textbf{Bug~1} decorre do caminho de terminação de voo: o
