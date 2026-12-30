@@ -13,9 +13,18 @@ para o sistema completo. Vinte e dois módulos do PX4 Autopilot foram
 analisados em duas campanhas. Na primeira, cada verificação concluiu em menos
 de noventa segundos; na segunda, os tempos não foram registrados de forma
 sistemática, e a afirmação de tempo não se estende a ela. Todo veredito pode ser
-refeito a partir dos artefatos publicados.
+refeito a partir dos artefatos publicados. Em um teste de reprodução, uma colega
+do programa, que não participou da pesquisa, refez um veredito de cada campanha
+com o ESBMC~9.0.2, a partir dos arquivos de teste e dos comandos fornecidos pela
+autora, e não apenas do arquivo \texttt{README}: o módulo Expo~RC resultou em
+\texttt{VERIFICATION SUCCESSFUL} (45 propriedades verificadas, nenhuma violada),
+e o \texttt{sumd}, em \texttt{VERIFICATION FAILED}, com violação do limite
+superior do arranjo na escrita de \texttt{sumd\_data}. Os dois vereditos
+coincidem com os registrados neste trabalho; o teste foi feito com uma versão do
+verificador diferente da usada na pesquisa (8.1.0), e com solvers diferentes dos
+usados na campanha original no caso do \texttt{sumd}.
 
-\lc{Para sustentar esta frase, publique os artefatos de novembro no \texttt{main} e peça a um colega que refaça um veredito de cada campanha seguindo só o README. Relate o resultado desse teste em uma linha.}
+%% LC: teste de reproducao feito por colega em 30/12/2026 (Expo RC SUCCESSFUL 45/45; sumd FAILED, array upper bound em sumd_decode, linha 166 do harness). Nao foi feito so com o README: usou os arquivos de teste e comandos do roteiro; declarado no texto.
 
 
 %% LC: 'verificados' trocado por 'analisados'; afirmacao de tempo restrita a primeira campanha.
