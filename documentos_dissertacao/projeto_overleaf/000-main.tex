@@ -85,7 +85,8 @@
   \renewcommand{\headrulewidth}{0pt}%
   \fancyfoot[C]{\small\thepage}%
 }
-\renewcommand{\chaptermark}[1]{\markboth{Capítulo \thechapter\ -- #1}{}}
+%% Cabeçalho: à esquerda só o número do capítulo, à direita a seção; títulos longos dos dois lados se sobrepunham.
+\renewcommand{\chaptermark}[1]{\markboth{Capítulo \thechapter}{}}
 \renewcommand{\sectionmark}[1]{\markright{\thesection\ \ #1}}
 
 \newif\ifbanca
@@ -209,7 +210,7 @@
 \bibliography{referencias}
 
 \appendix
-\renewcommand{\chaptermark}[1]{\markboth{Apêndice \thechapter\ -- #1}{}}%% cabeçalho dos apêndices
+\renewcommand{\chaptermark}[1]{\markboth{Apêndice \thechapter}{}}
 \input{capitulos/6-apendice}
 
 \end{document}
