@@ -507,7 +507,7 @@ VTOL & 5 & 3 & 0 & 2 & testes 0 e 1: sem violação \\
 \end{tabular}
 \end{table}
 
-\begin{tcolorbox}[colback=blue!5!white, colframe=blue!60!black,
+\begin{tcolorbox}[colback=caixaFundo, colframe=caixaBorda,
 title=\textbf{Resposta à QE1 --- Latência de verificação}]
 Na primeira campanha, todo módulo cronometrado verificou-se em menos de noventa
 segundos, portanto dentro do critério de $120$\,s, em hardware de prateleira.
@@ -719,20 +719,18 @@ vulnerabilidade confirmada.}
 
 \begin{figure}[H]
     \centering
-    \definecolor{ceFundo}{HTML}{F7F8FA}\definecolor{ceCinza}{HTML}{5A6070}%
-    \definecolor{ceAmarelo}{HTML}{0B5CAD}\definecolor{ceVermelho}{HTML}{B3261E}%
     \begin{tcolorbox}[colback=ceFundo, colframe=black!45, boxrule=0.6pt, arc=2pt,
       left=8pt, right=8pt, top=6pt, bottom=6pt, width=0.95\linewidth,
       fontupper=\ttfamily\scriptsize\linespread{1.45}\selectfont]
     \textcolor{ceVermelho}{\textbf{[Counterexample]}}\\
     \textcolor{ceCinza}{State 2 -{}- test\_bmi088\_imu.cpp:120 -{}- test\_temperature\_calculation}\\
-    \hspace*{1em}\fcolorbox{ceAmarelo}{blue!6}{\textcolor{ceAmarelo}{\textbf{temp\_msb = 63 (00111111)}}}\\
+    \hspace*{1em}\fcolorbox{ceAmarelo}{destaqueFundo}{\textcolor{ceAmarelo}{\textbf{temp\_msb = 63 (00111111)}}}\\
     \textcolor{ceCinza}{State 3 -{}- test\_bmi088\_imu.cpp:121 -{}- test\_temperature\_calculation}\\
-    \hspace*{1em}\fcolorbox{ceAmarelo}{blue!6}{\textcolor{ceAmarelo}{\textbf{temp\_lsb = 95 (01011111)}}}\\
+    \hspace*{1em}\fcolorbox{ceAmarelo}{destaqueFundo}{\textcolor{ceAmarelo}{\textbf{temp\_lsb = 95 (01011111)}}}\\
     \textcolor{ceCinza}{State 7 -{}- test\_bmi088\_imu.cpp:42 -{}- updateTemperature}\\
-    \hspace*{1em}\fcolorbox{ceAmarelo}{blue!6}{\textcolor{ceAmarelo}{\textbf{Temp\_uint11 = 506 (00000001 11111010)}}}\\
+    \hspace*{1em}\fcolorbox{ceAmarelo}{destaqueFundo}{\textcolor{ceAmarelo}{\textbf{Temp\_uint11 = 506 (00000001 11111010)}}}\\
     \textcolor{ceCinza}{State 11 -{}- test\_bmi088\_imu.cpp:51 -{}- updateTemperature}\\
-    \hspace*{1em}\fcolorbox{ceAmarelo}{blue!6}{\textcolor{ceAmarelo}{\textbf{temperature = 8.625000e+1f (...00000000000)}}}\\
+    \hspace*{1em}\fcolorbox{ceAmarelo}{destaqueFundo}{\textcolor{ceAmarelo}{\textbf{temperature = 8.625000e+1f (...00000000000)}}}\\
     \textcolor{ceVermelho}{\textbf{Violated property:}}\\
     \textcolor{ceVermelho}{\hspace*{1em}file test\_bmi088\_imu.cpp line 126 function test\_temperature\_calculation}\\
     \textcolor{ceVermelho}{\hspace*{1em}assertion temperature >= -40.0f \&\& temperature <= 85.0f}\\
@@ -906,18 +904,16 @@ consta do Apêndice~\ref{apend:contraexemplos}.}
 %% LC: cadeia CWE uniformizada em CWE-191 -> CWE-195 -> CWE-119 (Fundamentacao, Introducao, Resultados e Apendice).
 \begin{figure}[H]
     \centering
-    \definecolor{ceFundo}{HTML}{F7F8FA}\definecolor{ceCinza}{HTML}{5A6070}%
-    \definecolor{ceAmarelo}{HTML}{0B5CAD}\definecolor{ceVermelho}{HTML}{B3261E}%
     \begin{tcolorbox}[colback=ceFundo, colframe=black!45, boxrule=0.6pt, arc=2pt,
       left=8pt, right=8pt, top=6pt, bottom=6pt, width=0.95\linewidth,
       fontupper=\ttfamily\scriptsize\linespread{1.45}\selectfont]
     \textcolor{ceVermelho}{\textbf{[Counterexample]}}\\
     \textcolor{ceCinza}{State 1 -{}- test\_gps\_driver.cpp:224 -{}- main}\\
-    \hspace*{1em}\fcolorbox{ceAmarelo}{blue!6}{\textcolor{ceAmarelo}{\textbf{test\_choice = 3 (...00000000011)}}}\\
+    \hspace*{1em}\fcolorbox{ceAmarelo}{destaqueFundo}{\textcolor{ceAmarelo}{\textbf{test\_choice = 3 (...00000000011)}}}\\
     \textcolor{ceCinza}{State 3 -{}- test\_gps\_driver.cpp:179 -{}- test\_gps\_real\_bit\_operation}\\
-    \hspace*{1em}\fcolorbox{ceAmarelo}{blue!6}{\textcolor{ceAmarelo}{\textbf{input\_len = 10 (...00000001010)}}}\\
+    \hspace*{1em}\fcolorbox{ceAmarelo}{destaqueFundo}{\textcolor{ceAmarelo}{\textbf{input\_len = 10 (...00000001010)}}}\\
     \textcolor{ceCinza}{State 8 -{}- test\_gps\_driver.cpp:185 -{}- test\_gps\_real\_bit\_operation}\\
-    \hspace*{1em}\fcolorbox{ceAmarelo}{blue!6}{\textcolor{ceAmarelo}{\textbf{dump\_buffer.len = \{ .data=\{...\}, .len=207, ... \}}}}\\
+    \hspace*{1em}\fcolorbox{ceAmarelo}{destaqueFundo}{\textcolor{ceAmarelo}{\textbf{dump\_buffer.len = \{ .data=\{...\}, .len=207, ... \}}}}\\
     \textcolor{ceVermelho}{\textbf{Violated property:}}\\
     \textcolor{ceVermelho}{\hspace*{1em}file string.c line 280 function \_\_memcpy\_impl}\\
     \textcolor{ceVermelho}{\hspace*{1em}dereference failure: Access to object out of bounds}\\
@@ -947,7 +943,7 @@ válido exige triagem contra o código de produção antes de poder ser chamado 
 defeito.} \artigo{Essa conclusão, obtida pelo mantenedor e por leitura do
 código, foi depois verificada formalmente (Seção~\ref{subsec:gps-inducao}).}
 
-\begin{tcolorbox}[colback=blue!5!white, colframe=blue!60!black,
+\begin{tcolorbox}[colback=caixaFundo, colframe=caixaBorda,
 title=\textbf{Resposta à QE2 --- Violações em código sem teste unitário direto}]
 \corr{\textbf{Sim, na segunda campanha; na primeira, apenas em parte.} Na primeira, o BMC expôs, no \textit{harness} do GPS, uma violação em uma função (\texttt{dumpGpsData}) que nenhum teste unitário do PX4 referencia, mas o estado violador é inalcançável no driver de produção (Seção~\ref{subsec:gps-inducao}), e nenhum defeito do driver foi exposto. Na segunda, a busca de testes unitários feita em 23/11/2026 na árvore do PX4 (\texttt{src/}, \textit{commit} \texttt{8be2590c15}) não encontrou nenhum arquivo de teste que referencie o \texttt{batmon} nem o RoboClaw (nenhuma ocorrência das classes fora dos diretórios dos \textit{drivers}); os dois tiveram o defeito reproduzido no código real. O critério da QE2 é, portanto, atendido por esses dois módulos. O \texttt{sumd} tem um teste, \texttt{RCTest::sumdTest}, que chama \texttt{sumd\_decode} com dados gravados, mas só verifica a abertura do arquivo e o fim da leitura (três chamadas \texttt{ut\_test}), sem asserção sobre os valores decodificados; o defeito do \texttt{sumd} persiste no \texttt{main}, e o teste não o detecta. A busca mostra ausência de referência direta, e não de exercício indireto por simulação ou por testes de integração; também não se verificou quantos canais tem o arquivo de dados desse teste.}
 \end{tcolorbox}
@@ -1163,7 +1159,7 @@ proposta no PR~\#27576 passaria a ter efeito.}
 
 \subsection{Configuração, \textit{soundness} e tempo}
 
-\begin{tcolorbox}[colback=blue!5!white, colframe=blue!60!black,
+\begin{tcolorbox}[colback=caixaFundo, colframe=caixaBorda,
 title=\textbf{Resposta à QE3 --- Configurações por módulo}]
 \corr{Nove dos doze módulos \emph{executam} sob a invocação padrão, sem ajuste: Expo RC, Battery Monitor, PWM Output, RC Update, EKF2 Covariance, Magnetômetro, Barômetro, IMU BMI088 e o GPS uBlox. O GPS, porém, é inconclusivo quanto ao laço: com $k=10$ o laço do \texttt{memcpy} não é coberto, e com $k=211$ a execução esgotou a memória (Seção~\ref{sec:config-experimental}). Três módulos exigiram configuração específica: MAVLink (\textit{buffer} de transmissão) com \texttt{--unwind~300}, Navigator com \texttt{--unwind~15} e VTOL com \texttt{--no-library} (desabilita a biblioteca C abstrata). Todas estão documentadas no repositório de artefatos. O custo \emph{de configuração} é, portanto, baixo, mas isso vale para a configuração do verificador e não para o método como um todo.}
 \end{tcolorbox}
@@ -1179,7 +1175,7 @@ de adoção (Seção~\ref{sec:conclusao-limitacoes}).}
 
 %% LC: o esforço humano não foi registrado; a afirmação
 %% de baixo custo foi restrita ao tempo de máquina e à configuração.
-\begin{tcolorbox}[colback=blue!5!white, colframe=blue!60!black,
+\begin{tcolorbox}[colback=caixaFundo, colframe=caixaBorda,
 title=\textbf{Resposta à QE4 --- Defeitos reproduzidos versus falsos positivos}]
 \corr{Na primeira campanha, dos três contraexemplos nenhum foi reproduzido como
 defeito: dois eram falsos positivos de modelagem (FIFO do BMI088, por guarda

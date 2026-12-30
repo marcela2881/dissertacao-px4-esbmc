@@ -7,11 +7,37 @@
 \usepackage[dvipsnames]{xcolor}
 %% Paleta neutra (nude/taupe) do documento. Usar estas cores nas figuras de
 %% todos os capitulos para manter consistencia visual.
-\definecolor{palPaper}{HTML}{F4EFE8}
-\definecolor{palFill}{HTML}{EAE1D2}
-\definecolor{palStrong}{HTML}{D9C4A0}
-\definecolor{palEdge}{HTML}{A4927A}
-\definecolor{palEdgeDark}{HTML}{6F6051}
+%% Paleta das figuras. \paletaartigotrue = mesma do artigo SBESC (cinzas + um verde de destaque);
+%% \paletaartigofalse = visual anterior (bege, azul e vermelho). Troque aqui para comparar.
+\newif\ifpaletaartigo
+\paletaartigotrue
+\ifpaletaartigo
+  \definecolor{palPaper}{HTML}{F8F8F8}
+  \definecolor{palFill}{HTML}{F2F2F2}
+  \definecolor{palStrong}{HTML}{D6ECD8}
+  \definecolor{palEdge}{HTML}{8C8C8C}
+  \definecolor{palEdgeDark}{HTML}{707070}
+  \definecolor{ceFundo}{HTML}{F2F2F2}
+  \definecolor{ceCinza}{HTML}{707070}
+  \definecolor{ceAmarelo}{HTML}{266E34}
+  \definecolor{ceVermelho}{HTML}{000000}
+  \definecolor{destaqueFundo}{HTML}{D6ECD8}
+  \definecolor{caixaFundo}{HTML}{F2F2F2}
+  \definecolor{caixaBorda}{HTML}{266E34}
+\else
+  \definecolor{palPaper}{HTML}{F4EFE8}
+  \definecolor{palFill}{HTML}{EAE1D2}
+  \definecolor{palStrong}{HTML}{D9C4A0}
+  \definecolor{palEdge}{HTML}{A4927A}
+  \definecolor{palEdgeDark}{HTML}{6F6051}
+  \definecolor{ceFundo}{HTML}{F7F8FA}
+  \definecolor{ceCinza}{HTML}{5A6070}
+  \definecolor{ceAmarelo}{HTML}{0B5CAD}
+  \definecolor{ceVermelho}{HTML}{B3261E}
+  \colorlet{destaqueFundo}{blue!6}
+  \colorlet{caixaFundo}{blue!5!white}
+  \colorlet{caixaBorda}{blue!60!black}
+\fi
 \usepackage{tikz}
 \usetikzlibrary{positioning,shapes.geometric,arrows.meta,calc,fit,backgrounds}
 \usepackage{listings}
