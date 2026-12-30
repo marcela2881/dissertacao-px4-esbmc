@@ -33,27 +33,31 @@ Metodologia de verificação formal de módulos do firmware PX4 com *Bounded Mod
 
 ## Reprodução rápida (cerca de 10 minutos)
 
-Requisitos: Ubuntu 24.04, ESBMC com Boolector (`esbmc --default-solver boolector`; a versão 8.5.0
-foi usada para a *k*-indução) e CBMC 5.95.1. Veja [`REPRODUCAO.md`](REPRODUCAO.md) para instalar.
+Requisitos: Ubuntu 24.04, ESBMC 8.1.0 com Boolector e, para o segundo veredito, CBMC e `g++`.
+O [`REPRODUCAO.md`](REPRODUCAO.md) traz a instalação. Os vereditos abaixo devem coincidir; os
+tempos dependem da máquina.
 
-Um veredito para conferir, o do laço do GPS por *k*-indução (esperado: `VERIFICATION SUCCESSFUL`
-em poucos segundos):
+**1. Primeira campanha — Expo RC** (esperado: `VERIFICATION SUCCESSFUL`, cerca de 5 s):
 
 ```bash
 git clone https://github.com/marcela2881/dissertacao-px4-esbmc && cd dissertacao-px4-esbmc
+esbmc resultados/Expo_RC/test_expo_mathlib.cpp --unwind 10 --no-unwinding-assertions \
+      --overflow-check --default-solver boolector --timeout 120s | grep VERIFICATION
+```
+
+**2. Segunda campanha — oito candidatos, um comando** (cria `RESUMO.md` com o esperado e o obtido;
+código de saída 0 = tudo como esperado):
+
+```bash
+cd candidatos_extras_v5 && SEM_PX4=1 ./rodar_tudo.sh && cat resultados_*/RESUMO.md
+```
+
+**3. Opcional — laço do GPS por *k*-indução** (ESBMC 8.5.0; esperado: `VERIFICATION SUCCESSFUL`):
+
+```bash
 SOLVER=boolector bash rodadas_orientador_2026-12/04_k_induction_gps.sh
 cat rodadas_orientador_2026-12/logs/kind_gps/RESUMO.txt
 ```
-
-Outro, o das guardas do FIFO do BMI088 (16 combinações, ESBMC e CBMC; esperado: a matriz de
-`fifo_guardas_2026-11/logs/MATRIZ.txt`):
-
-```bash
-bash fifo_guardas_2026-11/rodar_fifo_guardas.sh
-cat fifo_guardas_2026-11/logs/MATRIZ.txt
-```
-
-Os tempos dependem da máquina; o veredito (`SUCCESSFUL` ou `FAILED`) é o que deve coincidir.
 
 ## Estrutura
 
