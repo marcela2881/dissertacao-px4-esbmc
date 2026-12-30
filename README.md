@@ -33,16 +33,16 @@ Metodologia de verificação formal de módulos do firmware PX4 com *Bounded Mod
 
 ## Reprodução rápida (cerca de 10 minutos)
 
-Requisitos: Ubuntu 24.04, ESBMC 8.1.0 com Boolector e, para o segundo veredito, CBMC e `g++`.
+Requisitos: Ubuntu 24.04, ESBMC (a pesquisa usou a 8.1.0 com Boolector; sem a opção de solver, o ESBMC usa o que tiver, e o veredito é o mesmo) e, para o segundo veredito, CBMC e `g++`.
 O [`REPRODUCAO.md`](REPRODUCAO.md) traz a instalação. Os vereditos abaixo devem coincidir; os
 tempos dependem da máquina.
 
-**1. Primeira campanha — Expo RC** (esperado: `VERIFICATION SUCCESSFUL`, cerca de 5 s):
+**1. Primeira campanha — Expo RC** (esperado: `VERIFICATION SUCCESSFUL`, de 5 a 10 s):
 
 ```bash
 git clone https://github.com/marcela2881/dissertacao-px4-esbmc && cd dissertacao-px4-esbmc
 esbmc resultados/Expo_RC/test_expo_mathlib.cpp --unwind 10 --no-unwinding-assertions \
-      --overflow-check --default-solver boolector --timeout 120s | grep VERIFICATION
+      --overflow-check --timeout 120s | grep VERIFICATION
 ```
 
 **2. Segunda campanha — oito candidatos, um comando** (cria `RESUMO.md` com o esperado e o obtido;

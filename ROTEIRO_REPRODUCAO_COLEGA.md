@@ -32,7 +32,7 @@ Abra e leia o `README.md` (é ele que está sendo testado).
 **3. Veredito 1 — primeira campanha (Expo RC).** Esperado: `VERIFICATION SUCCESSFUL`, cerca de 5 s.
 ```bash
 esbmc resultados/Expo_RC/test_expo_mathlib.cpp --unwind 10 --no-unwinding-assertions \
-      --overflow-check --default-solver boolector --timeout 120s | grep VERIFICATION
+      --overflow-check --timeout 120s | grep VERIFICATION
 ```
 
 **4. Veredito 2 — segunda campanha (oito candidatos).**
