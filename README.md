@@ -9,7 +9,8 @@ monitoramento ambiental na Amazônia.
 **Coorientador:** Prof. Dr. José Reginaldo Hughes de Carvalho (UFAM)
 
 **DOI de todas as versões (Zenodo):** [10.5281/zenodo.21401958](https://doi.org/10.5281/zenodo.21401958)
-(a versão desta dissertação será indicada aqui quando arquivada).
+
+**Versão desta dissertação (v2.0-dissertacao):** [10.5281/zenodo.25781664](https://doi.org/10.5281/zenodo.25781664)
 
 ## O que é
 
