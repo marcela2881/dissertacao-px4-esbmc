@@ -417,7 +417,7 @@ isso constitua divergência de resultado.} \artigo{Os valores reproduzidos
 abaixo são os das execuções com o ESBMC~v8.1.0, idênticos nas três execuções
 de cada módulo.}
 
-\section{Contraexemplo 1 --- Temperatura fora da faixa operacional (BMI088)}
+\section[Contraexemplo 1 --- Temperatura (BMI088)]{Contraexemplo 1 --- Temperatura fora da faixa operacional (BMI088)}
 \label{sec:contraexemplo-bmi088-temp}
 
 O traço da Listagem~\ref{lst:contraex_bmi088_temp} viola a propriedade
@@ -488,7 +488,7 @@ PX4, mas a abordagem de saturação proposta no PR~\#27575 não foi aceita pelos
 mantenedores. Assim, o caso permanece como especificação disputada, sem defeito
 de segurança confirmado nem remediação aceita.}
 
-\section{Contraexemplo 2 --- Contador FIFO excede capacidade do buffer (BMI088)}
+\section[Contraexemplo 2 --- Contador FIFO (BMI088)]{Contraexemplo 2 --- Contador FIFO excede capacidade do buffer (BMI088)}
 \label{sec:contraexemplo-bmi088-fifo}
 
 \corr{O traço da Listagem~\ref{lst:contraex_bmi088_fifo} apresenta
@@ -548,7 +548,7 @@ Violated property:
 VERIFICATION FAILED
 \end{lstlisting}
 
-\section[Contraexemplo 3 --- Underflow e acesso fora dos limites (GPS uBlox)]{\corr{Contraexemplo 3 --- Underflow e acesso fora dos limites (GPS uBlox)}}
+\section[Contraexemplo 3 --- Underflow (GPS uBlox)]{\corr{Contraexemplo 3 --- Underflow e acesso fora dos limites (GPS uBlox)}}
 \label{sec:contraexemplo-gps}
 
 O traço viola a propriedade $\phi_{\text{gps}}$
