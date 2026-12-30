@@ -36,14 +36,14 @@ o CBMC realiza a validação cruzada de todos eles nas duas campanhas: na primei
 
 %% LC: corrigida a frase sobre qual ferramenta faz a validacao cruzada (CBMC); deMoura2008 trocado por Cordeiro2012.
 O CBMC também aparece em fluxos contínuos de desenvolvimento. Chong et
-al.~\cite{Chong2020} relatam quatro anos de uso na Amazon Web Services, em
-bibliotecas públicas e no FreeRTOS, com mais de cinco mil execuções diárias para
-verificar propriedades de baixo nível, como estouro de inteiros, ponteiros nulos
+al.~\cite{Chong2020} relatam um estilo de verificação desenvolvido ao longo de quatro anos na
+Amazon Web Services, aplicado a bibliotecas públicas e ao FreeRTOS, com mais de
+cinco mil execuções diárias para verificar propriedades de baixo nível, como estouro de inteiros, ponteiros nulos
 e segurança de memória. Nesse caso, a ferramenta integra o processo de quem
 mantém o código; nesta pesquisa, é aplicada externamente a um projeto aberto que
 não foi escrito para ser verificado.
 
-\lc{O artigo fala em um estilo de verificação desenvolvido ao longo de quatro anos na AWS, não em quatro anos de uso. Ajuste a frase e confirme no texto completo a página das cinco mil execuções diárias.}
+%% LC: frase ajustada (estilo desenvolvido ao longo de quatro anos, nao quatro anos de uso). A pagina das cinco mil execucoes diarias nao foi conferida no texto completo: a autora deve confirmar no artigo antes do deposito.
 
 
 A Tabela~\ref{tab:trabalhos-relacionados} indica que boa parte dos trabalhos de verificação ainda se concentra em programas sintéticos ou \textit{benchmarks} padronizados, e não em sistemas reais de produção --- lacuna que motiva diretamente este trabalho. A SV-COMP~\cite{Beyer2024} é um exemplo dessa avaliação por \textit{benchmarks}, e Beyer et al.~\cite{Beyer2022} apresentam a história e as ferramentas da área. Cabe a ressalva de que a observação é desta pesquisa e decorre de um levantamento exploratório, não de uma medição sistemática.

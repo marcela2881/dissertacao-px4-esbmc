@@ -144,10 +144,10 @@ O ESBMC entrega ao solver SMT a restrição $n \leq 5$ junto com a negação das
 
 Aplicar BMC a programas exige desenrolar (\textit{unwinding}) os laços até $k$. Uma \textit{assertion} ao fim de cada laço verifica se ele poderia executar além desse limite. Se a asserção falhar, a análise daquele laço não é conclusiva: é necessário elevar $k$ ou utilizar outra técnica, como a $k$-indução. %% LC: Biere1999 nao sustenta o comportamento da flag do ESBMC;
 %% citacao trocada para Gadelha2017.
-Com a opção \texttt{--no-unwinding-assertions}, laços que ultrapassam $k$ podem ser truncados sem que essa insuficiência seja sinalizada~\cite{Gadelha2017}.
+Com a opção \texttt{--no-unwinding-assertions}, laços que ultrapassam $k$ podem ser truncados sem que essa insuficiência seja sinalizada, conforme a descrição da opção na documentação do ESBMC~\cite{ESBMC_GitHub}.
 %% citacao trocada para Gadelha2017.
 
-\lc{Não encontrei essa opção na versão estendida de Gadelha2017 no arXiv, que trata da $k$-indução. Para o comportamento da \textit{flag}, cite a documentação do ESBMC. Mantenha Gadelha2017 no parágrafo seguinte.}
+%% LC: flag --no-unwinding-assertions agora citada pela documentacao do ESBMC (ESBMC_GitHub); Gadelha2017 mantido no paragrafo da k-inducao.
 
 
 Sob uma codificação fiel do modelo e com o limite de desenrolamento adequadamente
