@@ -46,8 +46,7 @@ junho de 2026, 2.935 \textit{commits} após a v1.16.0 e posterior ao lançamento
 da v1.17.0)}. Os tempos
 reportados são a \textbf{mediana de três execuções}.
 
-O artefato completo --- harnesses, logs de execução e instruções de reprodução
---- está arquivado no Zenodo sob o DOI~\artigo{\texttt{10.5281/zenodo.23282236}
+O artefato completo (harnesses, logs de execução e instruções de reprodução) está arquivado no Zenodo sob o DOI~\artigo{\texttt{10.5281/zenodo.23282236}
 (versão \texttt{v1.2-sbesc}; DOI de conceito \texttt{10.5281/zenodo.21401958})} e
 disponível em \url{https://github.com/marcela2881/dissertacao-px4-esbmc}.
 
@@ -77,7 +76,7 @@ seus laços de \textit{parsing} são profundos. O Navigator/Mission utilizou
 \texttt{--unwind~15}. O VTOL utilizou \texttt{--no-library}, que desabilita a
 biblioteca C abstrata do ESBMC: \texttt{sinf} e \texttt{sqrtf} passam a
 retornar valores não determinísticos, uma sobreaproximação sob a qual nenhuma
-violação das demais verificações é perdida; em contrapartida, as
+violação das demais verificações é perdida. Em contrapartida, as
 \artigo{verificações internas da biblioteca deixam de ser feitas}, de modo que o
 veredito cobre \artigo{correspondentemente} menos propriedades. A aritmética de ponto
 flutuante usa a codificação SMT padrão do ESBMC
@@ -156,7 +155,7 @@ repositório de artefatos.}
 registram explicitamente \texttt{ESBMC version 8.1.0}, conforme a nota de
 rodapé do artigo (``read from all twelve run logs'').} \revisao{Os contraexemplos do BMI088 e do GPS foram
 originalmente reportados upstream (Issues~\#26865 e~\#26866) sob o ESBMC
-v7.10.0; os tempos aqui reportados foram remedidos sob a configuração da
+v7.10.0. Os tempos aqui reportados foram remedidos sob a configuração da
 campanha em v8.1.0.}
 
 %% [BANCA - Prof. Barreto] "Tres valores diferentes de --unwind. Nao deveria justificar
@@ -559,7 +558,7 @@ uBlox, sob a pré-condição \texttt{len}~$\geq$~$190$
 (\texttt{GPS\_DUMP\_DATA\_SIZE}~$-$~$10$, semeando o campo de comprimento
 próximo à fronteira do buffer), ambas sinalizam a violação}
 \artigo{, mas o CBMC apenas com limites reduzidos (\texttt{--unwind} 2, 3 e 5:
-\textit{memcpy destination region writeable}); com \texttt{--unwind 10} ele não
+\textit{memcpy destination region writeable}). Com \texttt{--unwind 10} ele não
 terminou dentro de um limite de 30 minutos. O harness original do CBMC, com a
 pré-condição \texttt{len}~$<$~$200$, retornou \textsc{verification successful},
 porque a pré-condição exclui os estados violadores. O harness do ESBMC usa a
@@ -769,7 +768,7 @@ acesso fora dos limites é alcançável.}
 capturado pela etapa obrigatória de \artigo{conferência contra o código de produção}. Este caso é o exemplo mais
 didático da tese central deste trabalho:} \artigo{o candidato chegou a ser
 proposto \textit{upstream}, como uma limitação incluída no PR~\#27575, antes da
-conferência; foi a leitura do driver de produção que mostrou tratar-se de um
+conferência. Foi a leitura do driver de produção que mostrou tratar-se de um
 contraexemplo formalmente válido para um defeito inexistente.}
 
 \artigo{A primeira refutação foi feita por leitura do código-fonte do driver, e não por
@@ -828,7 +827,7 @@ variantes. A Tabela~\ref{tab:fifo-guardas} resume os vereditos.}
 formalmente que o contador de $9088$ do contraexemplo antigo não chega à leitura.
 O resultado mostra também que as guardas não têm o mesmo papel. A G1 é necessária
 e suficiente para P1, e a razão não é óbvia: sem ela, o ESBMC e o CBMC encontram
-o contador $14.343$ ($\texttt{0x3807}$), cujo quociente por $7$ é $2.049$; guardado
+o contador $14.343$ ($\texttt{0x3807}$), cujo quociente por $7$ é $2.049$. Guardado
 em \texttt{uint8\_t}, como no código, esse valor dá a volta e vira $1$, de modo que
 a leitura prossegue com o contador acima do FIFO e a G2 não a barra. A G2 é
 necessária e suficiente para P2: sem ela, a transferência chega a $1.024$ bytes, mais
@@ -872,7 +871,7 @@ if (write_len > GPS_DUMP_DATA_SIZE - dump_data->len)
 enorme, tornando a guarda sempre falsa. No driver de produção a expressão
 correspondente é \texttt{sizeof(dump\_data->data) - dump\_data->len}
 (\texttt{gps.cpp}, linha 741), com buffer de 79 bytes
-(\texttt{msg/GpsDump.msg}); ali a subtração já é feita em \texttt{size\_t}, sem
+(\texttt{msg/GpsDump.msg}). Ali a subtração já é feita em \texttt{size\_t}, sem
 sinal, e daria a volta módulo $2^{32}$ no alvo de voo STM32 de 32 bits ---
 \textit{se} \texttt{len} pudesse exceder 79, o que a
 Seção~\ref{subsec:gps-inducao} mostra não ocorrer.}
@@ -890,8 +889,8 @@ idêntico nas três execuções)}; o
 \corr{no \textit{harness}, a subtração, feita com sinal, fica abaixo do valor esperado,} \textbf{CWE-191} \corr{(\textit{Integer Underflow (Wrap or Wraparound)}); o resultado negativo é então convertido para um tipo sem sinal na comparação,} \textbf{CWE-195} \corr{(\textit{Signed to Unsigned Conversion Error}); e a guarda, assim anulada, deixa o \texttt{memcpy} escrever fora do buffer,} \textbf{CWE-787} (\artigo{\textit{Out-of-bounds Write}}). \corr{Na expressão do driver de produção, em que os dois operandos já são sem sinal, a etapa de conversão não existe e a subtração dá a volta diretamente (CWE-191).}\footnote{\revisao{Registra-se
 uma ambiguidade terminológica. No vocabulário de análise numérica,
 \textit{underflow} designa o resultado pequeno demais para ser representado, ao
-passo que o fenômeno aqui descrito --- uma subtração sem sinal que dá a volta
-para um valor muito grande --- corresponderia a \textit{overflow} por
+passo que o fenômeno aqui descrito, uma subtração sem sinal que dá a volta
+para um valor muito grande, corresponderia a \textit{overflow} por
 \textit{wraparound}. Adota-se, ainda assim, a denominação da \textit{Common
 Weakness Enumeration}, cuja entrada CWE-191 intitula-se \textit{Integer Underflow
 (Wrap or Wraparound)} e cobre exatamente esse caso, de modo a preservar a
@@ -1167,7 +1166,7 @@ title=\textbf{Resposta à QE3 --- Configurações por módulo}]
 \corr{Essa resposta refere-se apenas à configuração do verificador. O esforço de
 escrever cada \textit{harness}, triar os contraexemplos e conferir o código de
 produção não foi registrado durante a pesquisa, e por isso não é reportado em
-horas por módulo; é esse esforço, e não o tempo de máquina, que domina o custo
+horas por módulo. É esse esforço, e não o tempo de máquina, que domina o custo
 de adoção (Seção~\ref{sec:conclusao-limitacoes}).}
 
 %% LC: nove módulos 'executam' com a invocação padrão; GPS inconclusivo quanto ao laço; custo baixo restrito à configuração.
@@ -1337,16 +1336,15 @@ o driver a esse estado.}
 chamadas a montante, mas por análise direta do laço de escrita do próprio driver: ele
 limita \texttt{write\_len} ao espaço livre restante antes de cada incremento de
 \texttt{dump\_data->len}, de modo que o campo nunca excede a capacidade do buffer
-antes de o registro ser publicado e zerado. A pré-condição que o \textit{harness} assume
---- \texttt{dump\_data->len} já acima de 200 ao entrar na verificação --- não tem
+antes de o registro ser publicado e zerado. A pré-condição que o \textit{harness} assume, \texttt{dump\_data->len} já acima de 200 ao entrar na verificação, não tem
 como surgir no driver de produção, porque é o próprio laço de escrita que mantém
 esse invariante.}
 
 \revisao{A severidade, caso o estado fosse atingido, seria alta: em hardware sem
 MMU uma escrita fora dos limites pode corromper estado adjacente de voo.}
 \artigo{A plausibilidade, no entanto, está resolvida: o estado que dispara a
-violação é inalcançável no driver de produção. É essa combinação --- consequência
-potencialmente severa, mas restrita ao modelo do \textit{harness} --- que melhor
+violação é inalcançável no driver de produção. É essa combinação (consequência
+potencialmente severa, mas restrita ao modelo do \textit{harness}) que melhor
 descreve o achado, e que motivou a mudança de enquadramento junto ao mantenedor,
 de vulnerabilidade para endurecimento defensivo (PR~\#27576).}
 
@@ -1362,8 +1360,8 @@ direções de trabalho futuro.}
 \revisao{Dos doze módulos, dez não produziram violação, de modo que não há severidade a
 avaliar. Entre os três contraexemplos, o candidato do FIFO foi refutado \artigo{na conferência contra o código de produção} e
 sua severidade é, por construção, nula. Restam os dois casos analisados acima. A análise de
-criticidade em sentido pleno --- estabelecer a relação causal entre a violação e o desfecho da
-missão --- exigiria modelo da dinâmica do veículo e da propagação de erro entre módulos,
+criticidade em sentido pleno, estabelecer a relação causal entre a violação e o desfecho da
+missão, exigiria modelo da dinâmica do veículo e da propagação de erro entre módulos,
 elemento que está fora do escopo desta dissertação e que se registra como direção de trabalho
 futuro (Seção~\ref{sec:trabalhos-futuros-hw}).}
 
@@ -1637,7 +1635,7 @@ $0$--$127$. Um valor de \textit{failsafe} igual a 257 produz o byte 130. O
 byte 130 de forma determinística. O \textbf{Bug~2} vem de armazenar o retorno de
 \texttt{write()} num \texttt{size\_t}: quando \texttt{write()} devolve $-1$, o valor
 vira um inteiro sem sinal grande, a checagem \texttt{bytes\_written < 2} não
-detecta o erro e a função retorna \texttt{OK}; o driver então espera uma resposta
+detecta o erro e a função retorna \texttt{OK}. O driver então espera uma resposta
 que não virá, e a falha só aparece como \textit{timeout} em \texttt{select()}.
 A correção dos dois está em \texttt{correcao\_roboclaw.patch}.}
 
@@ -1692,7 +1690,7 @@ fila \texttt{wq:hp\_default} ficou quase parada (\texttt{battery\_status} a
 $0{,}1$~Hz, contra $99{,}9$~Hz depois da alteração; \texttt{roboclaw} a
 $0{,}0$~Hz, contra $3{,}4$~Hz). Pelo código, \texttt{Run()} chama a atualização
 do \textit{mixer} antes de inicializar a UART, de modo que o primeiro envio
-alcança \texttt{select()} com esses membros ainda não inicializados; a causa não
+alcança \texttt{select()} com esses membros ainda não inicializados. A causa não
 foi confirmada com depurador, e os parâmetros do driver estavam sendo ajustados
 entre essas partidas. Registra-se, por isso, como observação de bancada, e não
 como terceiro defeito confirmado. Essa alteração não toca o caminho de saída. Terceiro, a placa registrou \textit{timeout} de ACK
@@ -1841,10 +1839,10 @@ que cada uma reporta sobre o defeito do GPS reflete diferença de
 máximo do tempo do procedimento de decisão na Tabela~\ref{tab:resultados}; a
 dispersão observada é inferior a $0{,}2$\,s em todos os módulos. Três execuções,
 porém, não permitem inferência estatística. Isso sustenta afirmações de ordem de
-grandeza --- ``menos de noventa segundos'' --- e comparações entre módulos cujos
+grandeza, ``menos de noventa segundos'', e comparações entre módulos cujos
 tempos diferem por mais que a dispersão observada. A única comparação disponível é com o cppcheck, uma análise estática
-executada sobre os mesmos doze módulos (Seção~\ref{sec:baseline-cppcheck}), além do CBMC, aplicado aos doze \textit{harnesses} (Tabela~\ref{tab:cbmc-dez});
-as duas técnicas medem classes diferentes de problema e não permitem comparar
+executada sobre os mesmos doze módulos (Seção~\ref{sec:baseline-cppcheck}), além do CBMC, aplicado aos doze \textit{harnesses} (Tabela~\ref{tab:cbmc-dez}).
+As duas técnicas medem classes diferentes de problema e não permitem comparar
 custo ou eficácia em termos equivalentes. Segue-se que a afirmação de viabilidade é
 absoluta, e não relativa: demonstra-se que a verificação é barata em termos
 próprios, não que seja mais ou menos barata que alternativas.}
@@ -1872,8 +1870,7 @@ dispõe de mecanismo de refutação embutido, e não apenas de detecção.}
 
 \revisao{Os \textit{stubs} que retornam \texttt{nondet\_T()}
 sobreaproximam as \textbf{entradas} de hardware, não a lógica do driver
-ao redor. Quando a entrada é livre, a abstração não esconde violações; mas as entradas da maioria dos \textit{harnesses} são restringidas por pré-condições (Tabela~\ref{tab:hipoteses-harness}), e uma restrição pode ocultar defeito, como mostra o RoboClaw. Além disso, quando o harness omite guardas de produção --- como mostrou o candidato do FIFO
---- o modelo admite estados que o driver real rejeita. A legitimidade de um
+ao redor. Quando a entrada é livre, a abstração não esconde violações; mas as entradas da maioria dos \textit{harnesses} são restringidas por pré-condições (Tabela~\ref{tab:hipoteses-harness}), e uma restrição pode ocultar defeito, como mostra o RoboClaw. Além disso, quando o harness omite guardas de produção, como mostrou o candidato do FIFO, o modelo admite estados que o driver real rejeita. A legitimidade de um
 achado repousa, portanto, sobre a etapa obrigatória de \artigo{conferência} contra o
 driver não instrumentado.}
 
@@ -1917,7 +1914,7 @@ terceira é o \emph{\textit{commit}}: o \texttt{batmon} foi conferido contra o
 \textit{commit} \texttt{c9b9e4e25e} do ramo \textit{main}, e não contra
 \texttt{8be2590c15}, como os demais. A quarta é o \emph{alvo do \textit{replay}}: ele
 foi executado em x86 com \texttt{-O0} e sanitizadores, e não no alvo ARM do
-\textit{firmware}; um comportamento indefinido, como a escrita fora de um arranjo, pode
+\textit{firmware}. Um comportamento indefinido, como a escrita fora de um arranjo, pode
 se manifestar de outro modo no alvo, e o \textit{replay} mostra que o efeito ocorre no
 código compilado para x86, não que seja idêntico na placa. A validação em bancada do
 RoboClaw reduz essa ameaça apenas para o ponto observado.}

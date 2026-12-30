@@ -65,7 +65,7 @@ Entre as aplicações práticas, Sousa et al.~\cite{Sousa2026} aplicaram o ESBMC
 a projetos \textit{open-source} em C de grande escala, com uma metodologia sistemática de pré-processamento
 automatizado e priorização por função para guiar o verificador nas partes mais
 críticas, identificando defeitos previamente desconhecidos. É a abordagem mais
-próxima desta pesquisa; a diferença é que os projetos de Sousa et al. são
+próxima desta pesquisa. A diferença é que os projetos de Sousa et al. são
 aplicações genéricas, enquanto este estudo foca em firmware de controle de voo
 com restrições de tempo real --- tratadas aqui pela seleção de módulos
 verificáveis isoladamente, com \textit{stubs} que abstraem dependências de
@@ -148,7 +148,7 @@ abordagem de Pollien et al.~\cite{Pollien2021} sobre o Paparazzi. Quando as
 especificações e as hipóteses do modelo são adequadas, essa verificação pode
 estabelecer propriedades para além de um limite finito de execução, diferentemente
 do BMC convencional, cuja análise está condicionada à profundidade de
-desenrolamento; em contrapartida, exige anotar o código com pré-condições,
+desenrolamento. Em contrapartida, exige anotar o código com pré-condições,
 pós-condições e invariantes. Na base inteira do PX4 (cerca de 710 mil linhas,
 escritas por centenas de colaboradores e sem anotações), esse custo é
 proibitivo. A comparação, porém, deve considerar o recorte analisado: doze
@@ -163,8 +163,8 @@ alarmes que o analista descarta um a um, sem o contraexemplo concreto fornecido
 pelo BMC, que permite a conferência contra o código de produção descrita na
 Seção~\ref{subsec:etapa-replay}. O Astrée, de Cousot et
 al.~\cite{Cousot2005Astree}, é o representante mais conhecido dessa família, com
-histórico em código aeronáutico de produção, como o da Airbus~\cite{Bertrane2010};
-a ferramenta comercial Polyspace Code Prover, que também verifica código C e C++ por métodos formais, segue a mesma linha. Nenhuma das duas exige trocar de linguagem: analisam o código C e C++ existente. Segundo o fabricante, o Astrée é \textit{sound} e pode chegar a nenhum alarme falso quando a precisão é ajustada por laço ou estrutura de dados\footnote{\url{https://www.absint.com/astree/}, acesso em 29/12/2026.}, e o Polyspace tem produtos comerciais por licença\footnote{\url{https://www.mathworks.com/products/polyspace.html}, acesso em 29/12/2026.}. O custo dessa família está, portanto, na licença, no ajuste de precisão e na triagem de alarmes; o fabricante do Astrée também adverte que o uso intenso de \textit{templates} do C++ pode levar a tempos e resultados insatisfatórios, o que importa para o PX4, escrito em C++17. Já a linguagem SPARK, um subconjunto de Ada, permite provar estaticamente a ausência de erros de execução na compilação~\cite{McCormick2015}, mas exige disciplina de linguagem e de anotação que uma base pré-existente, como a do PX4, não satisfaz.
+histórico em código aeronáutico de produção, como o da Airbus~\cite{Bertrane2010}.
+A ferramenta comercial Polyspace Code Prover, que também verifica código C e C++ por métodos formais, segue a mesma linha. Nenhuma das duas exige trocar de linguagem: analisam o código C e C++ existente. Segundo o fabricante, o Astrée é \textit{sound} e pode chegar a nenhum alarme falso quando a precisão é ajustada por laço ou estrutura de dados\footnote{\url{https://www.absint.com/astree/}, acesso em 29/12/2026.}, e o Polyspace tem produtos comerciais por licença\footnote{\url{https://www.mathworks.com/products/polyspace.html}, acesso em 29/12/2026.}. O custo dessa família está, portanto, na licença, no ajuste de precisão e na triagem de alarmes. O fabricante do Astrée também adverte que o uso intenso de \textit{templates} do C++ pode levar a tempos e resultados insatisfatórios, o que importa para o PX4, escrito em C++17. Já a linguagem SPARK, um subconjunto de Ada, permite provar estaticamente a ausência de erros de execução na compilação~\cite{McCormick2015}, mas exige disciplina de linguagem e de anotação que uma base pré-existente, como a do PX4, não satisfaz.
 %% LC: SPARK separado de Astree/Polyspace; custos de Astree/Polyspace = licenca, ajuste de precisao e triagem de alarmes (paginas dos fabricantes conferidas em 29/12/2026). Polyspace Code Prover: a pagina diz 'metodos formais'; nao afirmo interpretacao abstrata para ele.
 
 
@@ -179,7 +179,7 @@ modelagem de \textit{harness}, o que a torna barata de manter; em contrapartida,
 entrega o contraexemplo concreto com valores de entrada. Quais dos módulos
 verificados são de fato percorridos por esse fluxo depende dos alvos de compilação em
 que ele roda, e uma comparação direta entre os dois, sobre os mesmos módulos, não foi
-feita com o clang-tidy; a comparação feita nesta pesquisa foi com o cppcheck (Seção~\ref{sec:baseline-cppcheck}).
+feita com o clang-tidy. A comparação feita nesta pesquisa foi com o cppcheck (Seção~\ref{sec:baseline-cppcheck}).
 
 \textbf{Síntese de código verificado.} Em vez de verificar código existente, o
 programa HACMS da DARPA construiu o firmware de VANTs a partir de componentes
@@ -194,7 +194,7 @@ pré-existente e não anotado, sobre o qual o BMC é aplicável sem reescrita.
 Kim et al.~\cite{Kim2021PGFuzz} propõem o PGFUZZ, \textit{fuzzing} guiado por
 política aplicado a ArduPilot, PX4 e Paparazzi. O RVFuzzer, de T.~Kim et
 al.~\cite{Kim2019RVFuzzer}, usa realimentação do controlador para gerar valores
-de parâmetros --- enviados pela estação de solo --- que levam o veículo a estados
+de parâmetros, enviados pela estação de solo, que levam o veículo a estados
 inseguros, encontrando defeitos de validação de entrada em autopilotos de
 produção, incluindo o PX4. Han et al.~\cite{Han2024RangeFuzz} detectam defeitos de
 especificação de faixa em módulos de controle de voo. Os três atuam por execução do sistema, e não por análise do código-fonte. Na fronteira
@@ -202,7 +202,7 @@ entre as duas famílias, o FuSeBMC~\cite{Alshmrany2022} combina BMC e \textit{fu
 ampliar a cobertura na geração automática de casos de teste, mas foi avaliado em
 programas C genéricos, e não em firmware de VANT. A relação com este trabalho é de
 complementaridade: técnicas dinâmicas exercitam o sistema integrado, com
-escalonador e hardware presentes, mas cobrem apenas as execuções que ocorrem; o
+escalonador e hardware presentes, mas cobrem apenas as execuções que ocorrem. O
 BMC explora exaustivamente os caminhos representados no modelo até o limite de
 desenrolamento, sobre um recorte abstraído por \textit{stubs}. O argumento é desenvolvido na
 Seção~\ref{sec:discussao-resultados}.

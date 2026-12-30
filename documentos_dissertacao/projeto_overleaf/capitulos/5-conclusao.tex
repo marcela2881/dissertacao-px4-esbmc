@@ -70,7 +70,7 @@ do driver mostrou que o estado violador é inalcançável na produção, o que f
 em bancada foi consistente com essa conclusão. A guarda proposta foi enquadrada
 pelo mantenedor como endurecimento defensivo.
 
-\textbf{Linha de base.} O cppcheck, executado sobre os mesmos doze módulos, deu 39 avisos no código real (formato de \texttt{printf}, membros não inicializados, expressões sem efeito e poucos outros), nenhum sobre os pontos que o ESBMC levantou, e nenhum sobre os \textit{harnesses}; as duas técnicas são complementares, e o resultado do cppcheck foi obtido sem as dependências do \textit{build} (Seção~\ref{sec:baseline-cppcheck}).
+\textbf{Linha de base.} O cppcheck, executado sobre os mesmos doze módulos, deu 39 avisos no código real (formato de \texttt{printf}, membros não inicializados, expressões sem efeito e poucos outros), nenhum sobre os pontos que o ESBMC levantou, e nenhum sobre os \textit{harnesses}. As duas técnicas são complementares, e o resultado do cppcheck foi obtido sem as dependências do \textit{build} (Seção~\ref{sec:baseline-cppcheck}).
 
 \textbf{Segunda campanha.} Em sete de dez módulos complementares, o efeito
 previsto foi reproduzido executando o código real do PX4 sob sanitizadores.
@@ -210,7 +210,7 @@ descrito por Ficco et al.~\cite{Ficco2022}.
 %% LC: seção numerada, para que as referências apontem
 %% para ela.
 A validação em bancada pode ser estendida aos demais achados da segunda
-campanha. O batmon é o candidato imediato, pois exigiria emular uma bateria SMBus; o
+campanha. O batmon é o candidato imediato, pois exigiria emular uma bateria SMBus. O
 sensor de vento FT7, que usa a mesma interface serial do ensaio do RoboClaw, já foi validado
 dessa forma (Seção~\ref{subsec:validacao-bancada}), e resta repeti-lo com o sensor real e capturar o
 estado da placa durante a interrupção. Para o RoboClaw, falta observar a reação de
@@ -280,7 +280,7 @@ O valor da abordagem aparece com mais clareza na segunda campanha, e por uma
 razão metodológica. Quando a verificação foi feita sobre o código original, e
 cada candidato só foi aceito depois de reproduzido fora do verificador, sete de
 dez módulos exibiram defeitos que o código real de fato tem, três deles
-corrigidos pelo próprio projeto sem conhecimento deste trabalho. Esse reforço tem um limite que precisa ser dito: os oito candidatos adicionais foram indicados pelo projeto SAGRES, e a autora não aplicou critério próprio de seleção; não há registro de que o histórico de correções do PX4 tenha orientado a indicação, mas também não há como excluí-lo. A primeira
+corrigidos pelo próprio projeto sem conhecimento deste trabalho. Esse reforço tem um limite que precisa ser dito: os oito candidatos adicionais foram indicados pelo projeto SAGRES, e a autora não aplicou critério próprio de seleção. Não há registro de que o histórico de correções do PX4 tenha orientado a indicação, mas também não há como excluí-lo. A primeira
 campanha mostrou o que acontece sem essa disciplina: contraexemplos formalmente
 válidos para defeitos que não existem.
 

@@ -40,7 +40,7 @@ Entre as técnicas de verificação formal estão o \textit{Model Checking}~\cit
 
 O Model Checking, introduzido por Clarke e Emerson~\cite{Clarke1981} e, de forma
 independente, por Queille e Sifakis~\cite{Queille1982}, constrói um modelo
-matemático do sistema --- tipicamente uma máquina de estados finita --- e
+matemático do sistema, tipicamente uma máquina de estados finita, e
 verifica algoritmicamente se ele satisfaz uma especificação em lógica
 temporal~\cite{Clarke1986}. Como esse modelo é uma abstração do sistema real, a
 validade da conclusão depende da fidelidade da representação construída.
@@ -67,8 +67,7 @@ O Algoritmo~\ref{alg:mc} apresenta, de forma simplificada, a busca de invariante
 no espaço de estados; é uma ilustração do princípio, e não o procedimento
 completo das demais verificações temporais. Propriedades temporais gerais não se
 decidem olhando um estado isolado: exigem a rotulação de CTL ou a busca de um
-ciclo aceitante em um autômato de Büchi~\cite{Clarke1986}. O caso aqui ilustrado
---- \textit{safety}/invariantes --- é o empregado nesta pesquisa.
+ciclo aceitante em um autômato de Büchi~\cite{Clarke1986}. O caso aqui ilustrado, \textit{safety}/invariantes, é o empregado nesta pesquisa.
 
 \begin{algorithm}
 \caption{Algoritmo de verificação de invariantes por busca no espaço de estados}
@@ -153,7 +152,7 @@ Com a opção \texttt{--no-unwinding-assertions}, laços que ultrapassam $k$ pod
 Sob uma codificação fiel do modelo e com o limite de desenrolamento adequadamente
 tratado, o BMC é \textit{sound} e completo até $k$: todo contraexemplo encontrado
 representa uma violação da propriedade \emph{no modelo}, e toda violação alcançável
-em até $k$ passos é identificada; a ausência de contraexemplos, porém, indica
+em até $k$ passos é identificada. A ausência de contraexemplos, porém, indica
 apenas que nenhuma violação
 foi encontrada dentro do limite de exploração, e não demonstra, isoladamente, que
 a propriedade se mantém em execuções que ultrapassem esse limite~\cite{Biere1999}. A correspondência entre esse contraexemplo e o código de
@@ -284,13 +283,13 @@ Entre as propriedades que o ESBMC pode verificar estão acessos fora dos limites
 \subsection{Classificação de Vulnerabilidades: a CWE}
 
 A \textit{Common Weakness Enumeration} (CWE) é uma taxonomia mantida pelo MITRE
-que cataloga tipos de fraquezas de software --- padrões recorrentes de erro que
-podem originar vulnerabilidades --- independentemente de qualquer ocorrência
+que cataloga tipos de fraquezas de software, padrões recorrentes de erro que
+podem originar vulnerabilidades, independentemente de qualquer ocorrência
 específica~\cite{MITRE_CWE}. Ela se distingue da \textit{Common Vulnerabilities
 and Exposures} (CVE), que identifica instâncias públicas e concretas em produtos
 específicos e costuma referenciar uma ou mais entradas CWE para indicar a causa
 raiz da falha. A CWE organiza suas entradas em uma hierarquia de generalidade, na
-qual uma fraqueza mais específica é filha de uma mais abstrata; por exemplo,
+qual uma fraqueza mais específica é filha de uma mais abstrata. Por exemplo,
 CWE-787 (\textit{Out-of-bounds Write}) é filha de CWE-119 (\textit{Improper
 Restriction of Operations within the Bounds of a Memory Buffer})~\cite{MITRE_CWE}.
 
@@ -303,8 +302,8 @@ Esta pesquisa emprega cinco entradas da CWE para classificar os achados do Capí
 
 O PX4 Autopilot é uma plataforma de software \textit{open-source} para controle de
 veículos aéreos não tripulados, sob licença BSD~\cite{PX4_GitHub,
-PX4_Documentation}. Suporta diversas configurações de aeronave --- multirotores,
-asas fixas, VTOL e plataformas híbridas --- e é amplamente utilizado em aplicações
+PX4_Documentation}. Suporta diversas configurações de aeronave (multirotores,
+asas fixas, VTOL e plataformas híbridas) e é amplamente utilizado em aplicações
 comerciais, científicas e recreativas.
 
 \subsection{Arquitetura de Software}
@@ -392,7 +391,7 @@ A verificação do PX4 é desafiadora pelo uso de ponto flutuante em navegação
 Defeitos em sistemas de controle de voo podem resultar na perda do equipamento
 ou, em cenários graves, em danos a terceiros~\cite{Siddiqi2022, Mekdad2023}. A
 certificação de software aeronáutico apoia-se tradicionalmente em atividades de
-teste (DO-178C); o suplemento de métodos formais DO-333 reconhece a verificação
+teste (DO-178C). O suplemento de métodos formais DO-333 reconhece a verificação
 formal como meio de conformidade: conforme os objetivos e critérios aplicáveis, a
 análise formal pode cumprir parte dos objetivos de verificação e, em determinados
 casos, substituir revisões, análises ou testes específicos~\cite{RTCA_DO178C,

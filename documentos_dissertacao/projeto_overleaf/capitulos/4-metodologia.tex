@@ -187,9 +187,9 @@ nas páginas iniciais desta dissertação, ao passo que a campanha completa exec
 em cerca de $159$~s (Tabela~\ref{tab:resultados}).}
 
 \revisao{É esse desequilíbrio que organiza o ciclo. Verificar em rodadas permite que o
-aprendizado obtido em um conjunto de módulos --- quais abstrações são adequadas, quais
+aprendizado obtido em um conjunto de módulos (quais abstrações são adequadas, quais
 configurações do verificador cada perfil de módulo exige, quais padrões de contraexemplo são
-recorrentes --- seja incorporado antes de investir esforço no conjunto seguinte. A necessidade
+recorrentes) seja incorporado antes de investir esforço no conjunto seguinte. A necessidade
 de \texttt{--unwind 300} no MAVLink e de \texttt{--no-library} no VTOL, por exemplo, só se
 tornou conhecida durante a primeira rodada e informou a configuração das seguintes. A divisão
 é, portanto, um mecanismo de organização do trabalho e de priorização por criticidade, e não
@@ -329,7 +329,7 @@ A configuração é iterativa: parte-se de parâmetros padrão e ajusta-se confo
 os resultados. Uma violação de asserção de desenrolamento (\textit{unwinding
 assertion}) indica que o limite atual é insuficiente para cobrir os laços do
 módulo, exigindo aumento do parâmetro \texttt{--unwind}, como mostra o teste de 12/10/2026 com o MAVLink: com as asserções
-ligadas e $k = 10$, falha a asserção de desenrolamento do laço do \texttt{memcpy}; com
+ligadas e $k = 10$, falha a asserção de desenrolamento do laço do \texttt{memcpy}. Com
 $k = 300$, o mesmo \textit{harness} é verificado com sucesso. A fase exploratória em que
 o valor 300 foi adotado não foi registrada, e esse teste é a evidência documentada. Quando as funções da biblioteca matemática
 tornam o modelo intratável, a opção \texttt{--no-library} desativa a biblioteca C
@@ -358,14 +358,14 @@ seguem para as etapas seguintes e com qual prioridade.}
 \paragraph{Conferência contra o código de produção.}
 \label{subsec:etapa-replay}
 
-\revisao{Esta conferência permite avaliar se o candidato é um defeito reproduzido no código de produção ou se decorre de limitações do modelo de verificação. A análise também considera os casos em que a propriedade especificada é contestada pelos mantenedores e aqueles em que a violação resulta de uma limitação da própria ferramenta. Essa classificação sustenta a distinção que organiza os resultados deste trabalho: um contraexemplo é sempre válido \emph{para o modelo codificado}, e sua relevância para o código de produção depende de a violação persistir quando o \textit{harness} sai de cena e o código de produção entra em seu lugar, e de a propriedade ser adequada.}
+\revisao{Esta conferência permite avaliar se o candidato é um defeito reproduzido no código de produção ou se decorre de limitações do modelo de verificação. A análise também considera os casos em que a propriedade especificada é contestada pelos mantenedores e aqueles em que a violação resulta de uma limitação da própria ferramenta. Essa classificação sustenta a distinção que organiza os resultados deste trabalho: um contraexemplo é sempre válido \emph{para o modelo codificado}, e sua relevância para o código de produção depende de a violação persistir quando o \textit{harness} sai de cena e o código real entra em seu lugar, e de a propriedade ser adequada.}
 Ela pode ser feita de duas formas: por \textit{replay} ou por leitura do
-código de produção.
+código real.
 
 %% LC 11: protocolo reescrito pelo que foi executado na
 %% segunda campanha (candidatos extras, RoboClaw e batmon).
 \corr{No \textit{replay}, o arquivo-fonte \emph{original} do driver é compilado
-com um compilador comum --- g++~13.3.0, com \texttt{-std=c++17 -O0} --- junto com
+com um compilador comum (g++~13.3.0, com \texttt{-std=c++17 -O0}) junto com
 \textit{stubs} determinísticos que substituem o \textit{hardware} e injetam os
 valores exatos do contraexemplo: a UART simulada registra cada pacote enviado e
 devolve as respostas escolhidas pelo programa de \textit{replay}. O programa é
@@ -558,7 +558,7 @@ subtração sem sinal pode dar a volta. Trata-se de decisão de modelagem que
 restringe a busca: violações que exigissem estados iniciais distantes da
 fronteira não seriam alcançadas por este \textit{harness}.}
 
-\corr{Os limites desse \textit{harness} --- a \textit{assertion} final, que é uma tautologia, as diferenças em relação ao driver de produção e o reexame com propriedade não tautológica --- são discutidos na Seção~\ref{subsec:gps-limites-harness}, junto ao estudo de caso.}
+\corr{Os limites desse \textit{harness} (a \textit{assertion} final, que é uma tautologia, as diferenças em relação ao driver de produção e o reexame com propriedade não tautológica) são discutidos na Seção~\ref{subsec:gps-limites-harness}, junto ao estudo de caso.}
 
 Para concretizar a aplicação da metodologia, esta seção percorre \revisao{as oito etapas} tendo o driver GPS uBlox como objeto. O driver tem \revisao{$1.712$ linhas de código} (o \textit{harness} correspondente tem 294) e interpreta as mensagens do protocolo UBX recebidas pela UART, atualizando as estruturas de posição e velocidade que o estimador EKF2 consome.
 
@@ -628,7 +628,7 @@ temperatura do BMI088.
 \end{algorithm}
 
 O tamanho do conjunto candidato indicado pela equipe e os eventuais
-descartes em cada critério não foram registrados durante a pesquisa; por isso,
+descartes em cada critério não foram registrados durante a pesquisa. Por isso,
 não se pode afirmar quantos candidatos o filtro eliminou, e a etapa de
 levantamento do conjunto candidato não é inteiramente reproduzível. Registra-se
 essa limitação junto com outra, apontada também no artigo derivado: selecionar
@@ -859,7 +859,7 @@ Cada propriedade customizada é apresentada em três níveis de abstração: (i)
 
 \textbf{Propriedade 1 --- Faixa operacional de temperatura do BMI088.}
 
-\textit{Especificação em linguagem natural:} conforme o datasheet do fabricante Bosch Sensortec~\cite{Bosch2021}, a temperatura lida do sensor de temperatura integrado ao BMI088 deve estar contida na faixa operacional do componente, definida entre $-40\,^{\circ}$C e $+85\,^{\circ}$C. Adotou-se, como propriedade exploratória, a hipótese de que valores fora dessa faixa indicariam leitura inválida e não deveriam ser usados como entrada para os cálculos de compensação térmica do EKF2; essa hipótese não é um requisito de software comprovado, como se discute a seguir.
+\textit{Especificação em linguagem natural:} conforme o datasheet do fabricante Bosch Sensortec~\cite{Bosch2021}, a temperatura lida do sensor de temperatura integrado ao BMI088 deve estar contida na faixa operacional do componente, definida entre $-40\,^{\circ}$C e $+85\,^{\circ}$C. Adotou-se, como propriedade exploratória, a hipótese de que valores fora dessa faixa indicariam leitura inválida e não deveriam ser usados como entrada para os cálculos de compensação térmica do EKF2. Essa hipótese não é um requisito de software comprovado, como se discute a seguir.
 
 \textit{Formalização:}
 
@@ -878,7 +878,7 @@ aqui como exemplo justamente por isso: ela ilustra a categoria de propriedade
 cuja tradução exige mais cuidado, discutida na
 Seção~\ref{subsec:proveniencia}.} Como a conversão afim do driver não
 limita o valor, qualquer leitura bruta fora da faixa viola $\phi_{\text{temp}}$
-por construção; por isso, como no artigo derivado, $\phi_{\text{temp}}$ é tratada
+por construção. Por isso, como no artigo derivado, $\phi_{\text{temp}}$ é tratada
 não como garantia do \textit{hardware}, mas como uma sonda de cobertura que
 sinaliza a ausência de validação da faixa de entrada no driver.
 
@@ -1218,4 +1218,4 @@ propriedades, e não de desacordo sobre a existência das violações.}
 \section{Resumo}
 \label{sec:resumo-metodologia}
 
-Este capítulo descreveu a metodologia aplicada ao PX4 Autopilot com o ESBMC: oito etapas, duas campanhas e 22 módulos distintos. Partiu-se dos critérios de seleção dos módulos e da abstração das dependências de \textit{hardware} e do NuttX; seguiram-se a definição das propriedades de segurança, a configuração do verificador e a análise dos contraexemplos, com conferência contra o código de produção, validação cruzada com o CBMC e verificação de correções. O GPS uBlox ilustrou o fluxo da primeira campanha. A segunda ampliou a análise para dez módulos complementares e passou a executar o código original sob sanitizadores. Os resultados quantitativos, a classificação e a discussão dos achados ficam no Capítulo~\ref{cap:experimentos}.
+Este capítulo descreveu a metodologia aplicada ao PX4 Autopilot com o ESBMC: oito etapas, duas campanhas e 22 módulos distintos. Partiu-se dos critérios de seleção dos módulos e da abstração das dependências de \textit{hardware} e do NuttX. Seguiram-se a definição das propriedades de segurança, a configuração do verificador e a análise dos contraexemplos, com conferência contra o código de produção, validação cruzada com o CBMC e verificação de correções. O GPS uBlox ilustrou o fluxo da primeira campanha. A segunda ampliou a análise para dez módulos complementares e passou a executar o código original sob sanitizadores. Os resultados quantitativos, a classificação e a discussão dos achados ficam no Capítulo~\ref{cap:experimentos}.
