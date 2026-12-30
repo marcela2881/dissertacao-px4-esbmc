@@ -1,0 +1,231 @@
+23:37:24.100 -> [ft7 v1] t=130s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:37:26.099 -> [ft7 v1] t=132s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:37:28.099 -> [ft7 v1] t=134s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:37:30.102 -> [ft7 v1] t=136s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:37:32.108 -> [ft7 v1] t=138s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:37:34.112 -> [ft7 v1] t=140s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:37:36.111 -> [ft7 v1] t=142s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:37:38.112 -> [ft7 v1] t=144s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:37:40.110 -> [ft7 v1] t=146s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:37:42.102 -> [ft7 v1] t=148s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:37:44.108 -> [ft7 v1] t=150s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:37:46.108 -> [ft7 v1] t=152s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:37:48.112 -> [ft7 v1] t=154s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:37:50.105 -> [ft7 v1] t=156s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:37:52.099 -> [ft7 v1] t=158s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:37:54.098 -> [ft7 v1] t=160s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:37:56.108 -> [ft7 v1] t=162s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:37:58.111 -> [ft7 v1] t=164s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:38:00.118 -> [ft7 v1] t=166s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:38:02.123 -> [ft7 v1] t=168s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:38:04.129 -> [ft7 v1] t=170s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:38:06.130 -> [ft7 v1] t=172s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:38:08.135 -> [ft7 v1] t=174s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:38:10.138 -> [ft7 v1] t=176s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:38:12.140 -> [ft7 v1] t=178s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:38:14.142 -> [ft7 v1] t=180s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:38:16.105 -> [ft7 v1] t=182s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:38:18.110 -> [ft7 v1] t=184s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:38:20.113 -> [ft7 v1] t=186s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:38:22.117 -> [ft7 v1] t=188s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:38:24.125 -> [ft7 v1] t=190s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:38:26.119 -> [ft7 v1] t=192s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:38:28.130 -> [ft7 v1] t=194s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:38:30.141 -> [ft7 v1] t=196s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:38:32.147 -> [ft7 v1] t=198s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:38:34.151 -> [ft7 v1] t=200s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:38:36.146 -> [ft7 v1] t=202s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:38:38.153 -> [ft7 v1] t=204s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:38:40.155 -> [ft7 v1] t=206s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:38:42.154 -> [ft7 v1] t=208s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:38:44.159 -> [ft7 v1] t=210s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:38:46.123 -> [ft7 v1] t=212s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:38:48.135 -> [ft7 v1] t=214s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:38:50.135 -> [ft7 v1] t=216s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:38:52.165 -> [ft7 v1] t=218s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:38:54.142 -> [ft7 v1] t=220s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:38:56.161 -> [ft7 v1] t=222s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:38:58.164 -> [ft7 v1] t=224s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:39:00.147 -> [ft7 v1] t=226s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:39:02.157 -> [ft7 v1] t=228s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:39:04.160 -> [ft7 v1] t=230s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:39:06.167 -> [ft7 v1] t=232s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:39:08.163 -> [ft7 v1] t=234s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:39:10.132 -> [ft7 v1] t=236s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:39:12.153 -> [ft7 v1] t=238s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:39:14.163 -> [ft7 v1] t=240s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:39:16.166 -> [ft7 v1] t=242s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:39:18.166 -> [ft7 v1] t=244s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:39:20.155 -> [ft7 v1] t=246s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:39:22.150 -> [ft7 v1] t=248s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:39:24.182 -> [ft7 v1] t=250s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:39:26.161 -> [ft7 v1] t=252s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:39:28.153 -> [ft7 v1] t=254s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:39:30.157 -> [ft7 v1] t=256s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:39:32.168 -> [ft7 v1] t=258s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:39:34.147 -> [ft7 v1] t=260s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:39:36.151 -> [ft7 v1] t=262s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:39:38.149 -> [ft7 v1] t=264s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:39:40.155 -> [ft7 v1] t=266s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:39:42.145 -> [ft7 v1] t=268s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:39:44.149 -> [ft7 v1] t=270s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:39:46.184 -> [ft7 v1] t=272s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:39:48.183 -> [ft7 v1] t=274s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:39:50.181 -> [ft7 v1] t=276s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:39:52.186 -> [ft7 v1] t=278s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:39:54.180 -> [ft7 v1] t=280s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:39:56.167 -> [ft7 v1] t=282s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:39:58.164 -> [ft7 v1] t=284s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:40:00.164 -> [ft7 v1] t=286s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:40:02.169 -> [ft7 v1] t=288s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:40:04.165 -> [ft7 v1] t=290s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:40:06.172 -> [ft7 v1] t=292s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:40:08.170 -> [ft7 v1] t=294s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:40:10.167 -> [ft7 v1] t=296s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:40:12.168 -> [ft7 v1] t=298s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:40:14.171 -> [ft7 v1] t=300s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:40:16.168 -> [ft7 v1] t=302s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:40:18.164 -> [ft7 v1] t=304s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:40:20.163 -> [ft7 v1] t=306s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:40:22.204 -> [ft7 v1] t=308s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:40:24.196 -> [ft7 v1] t=310s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:40:26.199 -> [ft7 v1] t=312s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:40:28.202 -> [ft7 v1] t=314s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:40:30.203 -> [ft7 v1] t=316s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:40:32.203 -> [ft7 v1] t=318s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:40:34.200 -> [ft7 v1] t=320s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:40:36.207 -> [ft7 v1] t=322s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:40:38.202 -> [ft7 v1] t=324s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:40:40.195 -> [ft7 v1] t=326s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:40:42.187 -> [ft7 v1] t=328s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:40:44.185 -> [ft7 v1] t=330s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:40:46.194 -> [ft7 v1] t=332s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:40:48.196 -> [ft7 v1] t=334s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:40:50.199 -> [ft7 v1] t=336s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:40:52.199 -> [ft7 v1] t=338s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:40:54.205 -> [ft7 v1] t=340s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:40:56.210 -> [ft7 v1] t=342s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:40:58.210 -> [ft7 v1] t=344s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:41:00.208 -> [ft7 v1] t=346s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:41:02.205 -> [ft7 v1] t=348s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:41:04.200 -> [ft7 v1] t=350s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:41:06.191 -> [ft7 v1] t=352s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:41:08.192 -> [ft7 v1] t=354s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:41:10.196 -> [ft7 v1] t=356s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:41:12.199 -> [ft7 v1] t=358s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:41:14.202 -> [ft7 v1] t=360s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:41:16.202 -> [ft7 v1] t=362s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:41:18.211 -> [ft7 v1] t=364s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:41:20.216 -> [ft7 v1] t=366s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:41:22.216 -> [ft7 v1] t=368s | consultas da placa=0 | respostas enviadas=0 | linhas longas=0 | bytes recebidos=0 | ultima consulta ha -- (nenhuma ainda)
+23:41:24.214 -> [ft7 v1] t=370s | consultas da placa=2 | respostas enviadas=2 | linhas longas=0 | bytes recebidos=24 | ultima consulta ha 0.0 s
+23:41:26.205 -> [ft7 v1] t=372s | consultas da placa=16 | respostas enviadas=16 | linhas longas=0 | bytes recebidos=192 | ultima consulta ha 0.0 s
+23:41:28.210 -> [ft7 v1] t=374s | consultas da placa=36 | respostas enviadas=36 | linhas longas=0 | bytes recebidos=432 | ultima consulta ha 0.0 s
+23:41:30.213 -> [ft7 v1] t=376s | consultas da placa=56 | respostas enviadas=56 | linhas longas=0 | bytes recebidos=672 | ultima consulta ha 0.0 s
+23:41:32.213 -> [ft7 v1] t=378s | consultas da placa=76 | respostas enviadas=76 | linhas longas=0 | bytes recebidos=912 | ultima consulta ha 0.0 s
+23:41:34.220 -> [ft7 v1] t=380s | consultas da placa=96 | respostas enviadas=96 | linhas longas=0 | bytes recebidos=1152 | ultima consulta ha 0.0 s
+23:41:36.222 -> [ft7 v1] t=382s | consultas da placa=116 | respostas enviadas=116 | linhas longas=0 | bytes recebidos=1392 | ultima consulta ha 0.0 s
+23:41:38.220 -> [ft7 v1] t=384s | consultas da placa=136 | respostas enviadas=136 | linhas longas=0 | bytes recebidos=1632 | ultima consulta ha 0.0 s
+23:41:40.228 -> [ft7 v1] t=386s | consultas da placa=156 | respostas enviadas=156 | linhas longas=0 | bytes recebidos=1872 | ultima consulta ha 0.0 s
+23:41:42.231 -> [ft7 v1] t=388s | consultas da placa=176 | respostas enviadas=176 | linhas longas=0 | bytes recebidos=2112 | ultima consulta ha 0.0 s
+23:41:44.232 -> [ft7 v1] t=390s | consultas da placa=196 | respostas enviadas=196 | linhas longas=0 | bytes recebidos=2352 | ultima consulta ha 0.0 s
+23:41:46.239 -> [ft7 v1] t=392s | consultas da placa=216 | respostas enviadas=216 | linhas longas=0 | bytes recebidos=2592 | ultima consulta ha 0.0 s
+23:41:48.239 -> [ft7 v1] t=394s | consultas da placa=236 | respostas enviadas=236 | linhas longas=0 | bytes recebidos=2832 | ultima consulta ha 0.0 s
+23:41:50.244 -> [ft7 v1] t=396s | consultas da placa=256 | respostas enviadas=256 | linhas longas=0 | bytes recebidos=3072 | ultima consulta ha 0.0 s
+23:41:52.241 -> [ft7 v1] t=398s | consultas da placa=276 | respostas enviadas=276 | linhas longas=0 | bytes recebidos=3312 | ultima consulta ha 0.0 s
+23:41:54.228 -> [ft7 v1] t=400s | consultas da placa=293 | respostas enviadas=293 | linhas longas=0 | bytes recebidos=3525 | ultima consulta ha 0.3 s
+23:41:56.233 -> [ft7 v1] t=402s | consultas da placa=293 | respostas enviadas=293 | linhas longas=0 | bytes recebidos=3528 | ultima consulta ha 2.3 s
+23:41:58.243 -> [ft7 v1] t=404s | consultas da placa=293 | respostas enviadas=293 | linhas longas=0 | bytes recebidos=3528 | ultima consulta ha 4.3 s
+23:42:00.225 -> [ft7 v1] t=406s | consultas da placa=293 | respostas enviadas=293 | linhas longas=0 | bytes recebidos=3528 | ultima consulta ha 6.3 s
+23:42:02.246 -> [ft7 v1] t=408s | consultas da placa=295 | respostas enviadas=295 | linhas longas=0 | bytes recebidos=3552 | ultima consulta ha 0.1 s
+23:42:04.226 -> [ft7 v1] t=410s | consultas da placa=315 | respostas enviadas=315 | linhas longas=0 | bytes recebidos=3792 | ultima consulta ha 0.1 s
+23:42:06.218 -> [ft7 v1] t=412s | consultas da placa=335 | respostas enviadas=335 | linhas longas=0 | bytes recebidos=4032 | ultima consulta ha 0.1 s
+23:42:08.255 -> [ft7 v1] t=414s | consultas da placa=355 | respostas enviadas=355 | linhas longas=0 | bytes recebidos=4272 | ultima consulta ha 0.1 s
+23:42:10.241 -> [ft7 v1] t=416s | consultas da placa=375 | respostas enviadas=375 | linhas longas=0 | bytes recebidos=4512 | ultima consulta ha 0.1 s
+23:42:12.232 -> [ft7 v1] t=418s | consultas da placa=395 | respostas enviadas=395 | linhas longas=0 | bytes recebidos=4752 | ultima consulta ha 0.1 s
+23:42:14.222 -> [ft7 v1] t=420s | consultas da placa=415 | respostas enviadas=415 | linhas longas=0 | bytes recebidos=4992 | ultima consulta ha 0.1 s
+23:42:16.254 -> [ft7 v1] t=422s | consultas da placa=435 | respostas enviadas=435 | linhas longas=0 | bytes recebidos=5232 | ultima consulta ha 0.1 s
+23:42:18.246 -> [ft7 v1] t=424s | consultas da placa=455 | respostas enviadas=455 | linhas longas=0 | bytes recebidos=5472 | ultima consulta ha 0.1 s
+23:42:20.225 -> [ft7 v1] t=426s | consultas da placa=475 | respostas enviadas=475 | linhas longas=0 | bytes recebidos=5712 | ultima consulta ha 0.1 s
+23:42:22.243 -> [ft7 v1] t=428s | consultas da placa=495 | respostas enviadas=495 | linhas longas=0 | bytes recebidos=5952 | ultima consulta ha 0.1 s
+23:42:24.224 -> [ft7 v1] t=430s | consultas da placa=515 | respostas enviadas=515 | linhas longas=0 | bytes recebidos=6192 | ultima consulta ha 0.1 s
+23:42:26.256 -> [ft7 v1] t=432s | consultas da placa=535 | respostas enviadas=535 | linhas longas=0 | bytes recebidos=6432 | ultima consulta ha 0.1 s
+23:42:28.236 -> [ft7 v1] t=434s | consultas da placa=555 | respostas enviadas=555 | linhas longas=0 | bytes recebidos=6672 | ultima consulta ha 0.1 s
+23:42:30.254 -> [ft7 v1] t=436s | consultas da placa=575 | respostas enviadas=575 | linhas longas=0 | bytes recebidos=6912 | ultima consulta ha 0.1 s
+23:42:32.230 -> [ft7 v1] t=438s | consultas da placa=595 | respostas enviadas=595 | linhas longas=0 | bytes recebidos=7152 | ultima consulta ha 0.1 s
+23:42:34.265 -> [ft7 v1] t=440s | consultas da placa=615 | respostas enviadas=615 | linhas longas=0 | bytes recebidos=7392 | ultima consulta ha 0.0 s
+23:42:36.264 -> [ft7 v1] t=442s | consultas da placa=628 | respostas enviadas=628 | linhas longas=0 | bytes recebidos=7557 | ultima consulta ha 0.7 s
+23:45:54.331 -> [ft7 v1] t=640s | consultas da placa=1910 | respostas enviadas=1910 | linhas longas=0 | bytes recebidos=22994 | ultima consulta ha 0.0 s
+23:45:56.339 -> [ft7 v1] t=642s | consultas da placa=1930 | respostas enviadas=1930 | linhas longas=0 | bytes recebidos=23234 | ultima consulta ha 0.0 s
+23:45:58.343 -> [ft7 v1] t=644s | consultas da placa=1950 | respostas enviadas=1950 | linhas longas=0 | bytes recebidos=23474 | ultima consulta ha 0.0 s
+23:46:00.344 -> [ft7 v1] t=646s | consultas da placa=1970 | respostas enviadas=1970 | linhas longas=0 | bytes recebidos=23714 | ultima consulta ha 0.0 s
+23:46:02.369 -> [ft7 v1] t=648s | consultas da placa=1990 | respostas enviadas=1990 | linhas longas=0 | bytes recebidos=23954 | ultima consulta ha 0.0 s
+23:46:04.369 -> [ft7 v1] t=650s | consultas da placa=2010 | respostas enviadas=2010 | linhas longas=0 | bytes recebidos=24194 | ultima consulta ha 0.0 s
+23:46:06.368 -> [ft7 v1] t=652s | consultas da placa=2030 | respostas enviadas=2030 | linhas longas=0 | bytes recebidos=24434 | ultima consulta ha 0.0 s
+23:46:08.328 -> [ft7 v1] t=654s | consultas da placa=2050 | respostas enviadas=2050 | linhas longas=0 | bytes recebidos=24674 | ultima consulta ha 0.0 s
+23:46:10.368 -> [ft7 v1] t=656s | consultas da placa=2069 | respostas enviadas=2069 | linhas longas=0 | bytes recebidos=24912 | ultima consulta ha 0.1 s
+23:46:12.362 -> [ft7 v1] t=658s | consultas da placa=2089 | respostas enviadas=2089 | linhas longas=0 | bytes recebidos=25152 | ultima consulta ha 0.1 s
+23:46:14.363 -> [ft7 v1] t=660s | consultas da placa=2109 | respostas enviadas=2109 | linhas longas=0 | bytes recebidos=25390 | ultima consulta ha 0.1 s
+23:46:16.364 -> [ft7 v1] t=662s | consultas da placa=2129 | respostas enviadas=2129 | linhas longas=0 | bytes recebidos=25628 | ultima consulta ha 0.1 s
+23:46:18.371 -> [ft7 v1] t=664s | consultas da placa=2149 | respostas enviadas=2149 | linhas longas=0 | bytes recebidos=25865 | ultima consulta ha 0.1 s
+23:46:20.373 -> [ft7 v1] t=666s | consultas da placa=2169 | respostas enviadas=2169 | linhas longas=0 | bytes recebidos=26103 | ultima consulta ha 0.1 s
+23:46:22.379 -> [ft7 v1] t=668s | consultas da placa=2189 | respostas enviadas=2189 | linhas longas=0 | bytes recebidos=26342 | ultima consulta ha 0.1 s
+23:46:24.375 -> [ft7 v1] t=670s | consultas da placa=2209 | respostas enviadas=2209 | linhas longas=0 | bytes recebidos=26582 | ultima consulta ha 0.1 s
+23:46:26.371 -> [ft7 v1] t=672s | consultas da placa=2229 | respostas enviadas=2229 | linhas longas=0 | bytes recebidos=26822 | ultima consulta ha 0.1 s
+23:46:28.358 -> [ft7 v1] t=674s | consultas da placa=2249 | respostas enviadas=2249 | linhas longas=0 | bytes recebidos=27062 | ultima consulta ha 0.1 s
+23:46:30.358 -> [ft7 v1] t=676s | consultas da placa=2269 | respostas enviadas=2269 | linhas longas=0 | bytes recebidos=27302 | ultima consulta ha 0.1 s
+23:46:32.350 -> [ft7 v1] t=678s | consultas da placa=2289 | respostas enviadas=2289 | linhas longas=0 | bytes recebidos=27542 | ultima consulta ha 0.1 s
+23:46:34.356 -> [ft7 v1] t=680s | consultas da placa=2309 | respostas enviadas=2309 | linhas longas=0 | bytes recebidos=27782 | ultima consulta ha 0.1 s
+23:46:36.347 -> [ft7 v1] t=682s | consultas da placa=2329 | respostas enviadas=2329 | linhas longas=0 | bytes recebidos=28022 | ultima consulta ha 0.1 s
+23:46:38.349 -> [ft7 v1] t=684s | consultas da placa=2349 | respostas enviadas=2349 | linhas longas=0 | bytes recebidos=28262 | ultima consulta ha 0.1 s
+23:46:40.359 -> [ft7 v1] t=686s | consultas da placa=2369 | respostas enviadas=2369 | linhas longas=0 | bytes recebidos=28502 | ultima consulta ha 0.1 s
+23:46:42.360 -> [ft7 v1] t=688s | consultas da placa=2389 | respostas enviadas=2389 | linhas longas=0 | bytes recebidos=28742 | ultima consulta ha 0.1 s
+23:46:44.367 -> [ft7 v1] t=690s | consultas da placa=2409 | respostas enviadas=2409 | linhas longas=0 | bytes recebidos=28982 | ultima consulta ha 0.1 s
+23:46:46.365 -> [ft7 v1] t=692s | consultas da placa=2429 | respostas enviadas=2429 | linhas longas=0 | bytes recebidos=29222 | ultima consulta ha 0.1 s
+23:46:48.366 -> [ft7 v1] t=694s | consultas da placa=2449 | respostas enviadas=2449 | linhas longas=0 | bytes recebidos=29462 | ultima consulta ha 0.1 s
+23:46:50.378 -> [ft7 v1] t=696s | consultas da placa=2469 | respostas enviadas=2469 | linhas longas=0 | bytes recebidos=29702 | ultima consulta ha 0.1 s
+23:46:52.375 -> [ft7 v1] t=698s | consultas da placa=2489 | respostas enviadas=2489 | linhas longas=0 | bytes recebidos=29942 | ultima consulta ha 0.1 s
+23:46:54.380 -> [ft7 v1] t=700s | consultas da placa=2509 | respostas enviadas=2509 | linhas longas=0 | bytes recebidos=30182 | ultima consulta ha 0.1 s
+23:46:56.388 -> [ft7 v1] t=702s | consultas da placa=2529 | respostas enviadas=2529 | linhas longas=0 | bytes recebidos=30422 | ultima consulta ha 0.0 s
+23:46:58.390 -> [ft7 v1] t=704s | consultas da placa=2549 | respostas enviadas=2549 | linhas longas=0 | bytes recebidos=30662 | ultima consulta ha 0.0 s
+23:47:00.396 -> [ft7 v1] t=706s | consultas da placa=2569 | respostas enviadas=2569 | linhas longas=0 | bytes recebidos=30902 | ultima consulta ha 0.0 s
+23:47:02.357 -> [ft7 v1] t=708s | consultas da placa=2589 | respostas enviadas=2589 | linhas longas=0 | bytes recebidos=31142 | ultima consulta ha 0.0 s
+23:47:04.356 -> [ft7 v1] t=710s | consultas da placa=2609 | respostas enviadas=2609 | linhas longas=0 | bytes recebidos=31382 | ultima consulta ha 0.0 s
+23:47:06.400 -> [ft7 v1] t=712s | consultas da placa=2629 | respostas enviadas=2629 | linhas longas=0 | bytes recebidos=31622 | ultima consulta ha 0.0 s
+23:47:08.395 -> [ft7 v1] t=714s | consultas da placa=2649 | respostas enviadas=2649 | linhas longas=0 | bytes recebidos=31862 | ultima consulta ha 0.0 s
+23:47:10.363 -> [ft7 v1] t=716s | consultas da placa=2669 | respostas enviadas=2669 | linhas longas=0 | bytes recebidos=32102 | ultima consulta ha 0.0 s
+23:47:12.362 -> [ft7 v1] t=718s | consultas da placa=2689 | respostas enviadas=2689 | linhas longas=0 | bytes recebidos=32342 | ultima consulta ha 0.0 s
+23:47:14.403 -> [ft7 v1] t=720s | consultas da placa=2709 | respostas enviadas=2709 | linhas longas=0 | bytes recebidos=32582 | ultima consulta ha 0.0 s
+23:47:16.404 -> [ft7 v1] t=722s | consultas da placa=2729 | respostas enviadas=2729 | linhas longas=0 | bytes recebidos=32822 | ultima consulta ha 0.0 s
+23:47:18.402 -> [ft7 v1] t=724s | consultas da placa=2749 | respostas enviadas=2749 | linhas longas=0 | bytes recebidos=33062 | ultima consulta ha 0.0 s
+23:47:20.407 -> [ft7 v1] t=726s | consultas da placa=2769 | respostas enviadas=2769 | linhas longas=0 | bytes recebidos=33302 | ultima consulta ha 0.0 s
+23:47:22.404 -> [ft7 v1] t=728s | consultas da placa=2789 | respostas enviadas=2789 | linhas longas=0 | bytes recebidos=33542 | ultima consulta ha 0.0 s
+23:47:24.401 -> [ft7 v1] t=730s | consultas da placa=2809 | respostas enviadas=2809 | linhas longas=0 | bytes recebidos=33782 | ultima consulta ha 0.0 s
+23:47:26.403 -> [ft7 v1] t=732s | consultas da placa=2829 | respostas enviadas=2829 | linhas longas=0 | bytes recebidos=34022 | ultima consulta ha 0.0 s
+23:47:28.401 -> [ft7 v1] t=734s | consultas da placa=2849 | respostas enviadas=2849 | linhas longas=0 | bytes recebidos=34262 | ultima consulta ha 0.0 s
+23:47:30.408 -> [ft7 v1] t=736s | consultas da placa=2869 | respostas enviadas=2869 | linhas longas=0 | bytes recebidos=34502 | ultima consulta ha 0.0 s
+23:47:32.394 -> [ft7 v1] t=738s | consultas da placa=2889 | respostas enviadas=2889 | linhas longas=0 | bytes recebidos=34742 | ultima consulta ha 0.0 s
+23:47:34.377 -> [ft7 v1] t=740s | consultas da placa=2909 | respostas enviadas=2909 | linhas longas=0 | bytes recebidos=34982 | ultima consulta ha 0.0 s
+23:47:36.410 -> [ft7 v1] t=742s | consultas da placa=2929 | respostas enviadas=2929 | linhas longas=0 | bytes recebidos=35222 | ultima consulta ha 0.0 s
+23:47:38.396 -> [ft7 v1] t=744s | consultas da placa=2949 | respostas enviadas=2949 | linhas longas=0 | bytes recebidos=35462 | ultima consulta ha 0.0 s
+23:47:40.378 -> [ft7 v1] t=746s | consultas da placa=2969 | respostas enviadas=2969 | linhas longas=0 | bytes recebidos=35702 | ultima consulta ha 0.0 s
+23:47:42.405 -> [ft7 v1] t=748s | consultas da placa=2988 | respostas enviadas=2988 | linhas longas=0 | bytes recebidos=35941 | ultima consulta ha 0.1 s
+23:47:44.387 -> [ft7 v1] t=750s | consultas da placa=3008 | respostas enviadas=3008 | linhas longas=0 | bytes recebidos=36179 | ultima consulta ha 0.1 s
+23:47:46.379 -> [ft7 v1] t=752s | consultas da placa=3028 | respostas enviadas=3028 | linhas longas=0 | bytes recebidos=36417 | ultima consulta ha 0.1 s
+23:47:48.406 -> [ft7 v1] t=754s | consultas da placa=3048 | respostas enviadas=3048 | linhas longas=0 | bytes recebidos=36654 | ultima consulta ha 0.1 s
+23:47:50.408 -> [ft7 v1] t=756s | consultas da placa=3068 | respostas enviadas=3068 | linhas longas=0 | bytes recebidos=36891 | ultima consulta ha 0.1 s
+23:47:52.411 -> [ft7 v1] t=758s | consultas da placa=3087 | respostas enviadas=3087 | linhas longas=0 | bytes recebidos=37126 | ultima consulta ha 0.2 s
+23:47:54.402 -> [ft7 v1] t=760s | consultas da placa=3087 | respostas enviadas=3087 | linhas longas=0 | bytes recebidos=37126 | ultima consulta ha 2.2 s
+23:47:56.401 -> [ft7 v1] t=762s | consultas da placa=3087 | respostas enviadas=3087 | linhas longas=0 | bytes recebidos=37126 | ultima consulta ha 4.2 s
+23:47:58.397 -> [ft7 v1] t=764s | consultas da placa=3087 | respostas enviadas=3087 | linhas longas=0 | bytes recebidos=37126 | ultima consulta ha 6.2 s
+23:48:00.389 -> [ft7 v1] t=766s | consultas da placa=3087 | respostas enviadas=3087 | linhas longas=0 | bytes recebidos=37126 | ultima consulta ha 8.2 s
+23:48:02.418 -> [ft7 v1] t=768s | consultas da placa=3087 | respostas enviadas=3087 | linhas longas=0 | bytes recebidos=37126 | ultima consulta ha 10.2 s
+23:48:04.415 -> [ft7 v1] t=770s | consultas da placa=3087 | respostas enviadas=3087 | linhas longas=0 | bytes recebidos=37126 | ultima consulta ha 12.2 s
+23:48:06.410 -> [ft7 v1] t=772s | consultas da placa=3087 | respostas enviadas=3087 | linhas longas=0 | bytes recebidos=37126 | ultima consulta ha 14.2 s
+23:48:08.416 -> [ft7 v1] t=774s | consultas da placa=3087 | respostas enviadas=3087 | linhas longas=0 | bytes recebidos=37126 | ultima consulta ha 16.2 s
+23:48:10.415 -> [ft7 v1] t=776s | consultas da placa=3087 | respostas enviadas=3087 | linhas longas=0 | bytes recebidos=37126 | ultima consulta ha 18.2 s
+23:48:12.413 -> [ft7 v1] t=778s | consultas da placa=3087 | respostas enviadas=3087 | linhas longas=0 | bytes recebidos=37126 | ultima consulta ha 20.2 s
+23:48:14.414 -> [ft7 v1] t=780s | consultas da placa=3087 | respostas enviadas=3087 | linhas longas=0 | bytes recebidos=37126 | ultima consulta ha 22.2 s
+23:48:16.408 -> [ft7 v1] t=782s | consultas da placa=3087 | respostas enviadas=3087 | linhas longas=0 | bytes recebidos=37126 | ultima consulta ha 24.2 s
+23:48:18.390 -> [ft7 v1] t=784s | consultas da placa=3087 | respostas enviadas=3087 | linhas longas=0 | bytes recebidos=37126 | ultima consulta ha 26.2 s
+23:48:20.426 -> [ft7 v1] t=786s | consultas da placa=3087 | respostas enviadas=3087 | linhas longas=0 | bytes recebidos=37126 | ultima consulta ha 28.2 s

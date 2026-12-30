@@ -1,0 +1,21 @@
+Verificacao feita pela autora no WSL (pasta /home/bruno/PX4-Autopilot, HEAD 8be2590c15 = hash do firmware ANTES):
+
+$ git log --oneline -1
+8be2590c15 (HEAD, upstream/main, fix/bmi088-v2) docs: auto-sync metadata [skip ci]
+
+$ grep -n "sizeof(_readbuf)" src/drivers/wind_sensor/ft_technologies/ft7_technologies.cpp
+(nenhuma linha: a protecao do PR 28600 nao existe no driver)
+
+$ git log --oneline -3 -- src/drivers/wind_sensor/ft_technologies/ft7_technologies.cpp
+736a730bb1 src/drivers: new FT7 series wind/airflow sensor support (#22471)
+(unico commit do arquivo: a introducao do driver)
+
+Mesmo resultado na segunda copia (/home/bruno/Projetos/PX4-Autopilot, HEAD 034069866f).
+O hash 3acf7935a0 (commit da correcao) nao existe em nenhuma das duas copias.
+
+$ git diff boards/px4/fmu-v6xrt/default.px4board
+@@ -19,6 +19,7 @@ CONFIG_DRIVERS_DISTANCE_SENSOR_LIGHTWARE_SF45_SERIAL=y
++CONFIG_DRIVERS_WIND_SENSOR_FT_TECHNOLOGIES=y
+@@ -118,3 +119,4 @@ CONFIG_SYSTEMCMDS_WORK_QUEUE=y
++CONFIG_DRIVERS_ROBOCLAW=y
+(alteracao local de configuracao: habilita os drivers FT7 e RoboClaw no firmware; nao altera o codigo do driver)

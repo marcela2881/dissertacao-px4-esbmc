@@ -1,0 +1,58 @@
+# Workflow de verificação por harness (prova de conceito corrigida; comentários 26 e 47 do orientador).
+# Coloque em .github/workflows/ do fork. Correções em relação à versão de 1/6/2026:
+#   - upload-artifact@v4 (a v3 foi descontinuada e fez a execução falhar);
+#   - set -o pipefail: o passo falha se a ferramenta falhar, mesmo com "| tee";
+#   - harnesses do próprio repositório (fifo_guardas_2026-11), e não cópias coladas;
+#   - casos com defeito conhecido (SEM_G1/prop1 e SEM_G2/prop2), que PRECISAM dar FAILED:
+#     se derem SUCCESSFUL, o job reprova, pois a ferramenta deixou de achar o defeito.
+# Os veredictos esperados vêm de fifo_guardas_2026-11/logs/MATRIZ.txt (ESBMC e CBMC concordam).
+name: verificacao-fifo-bmi088
+on: [push, pull_request]
+jobs:
+  verifica:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {nome: "G1G2G3_prop1",  defs: "",           prop: 1, esperado: SUCCESSFUL}
+          - {nome: "G1G2G3_prop2",  defs: "",           prop: 2, esperado: SUCCESSFUL}
+          - {nome: "SEM_G1_prop1",  defs: "-DSEM_G1",   prop: 1, esperado: FAILED}   # defeito conhecido
+          - {nome: "SEM_G2_prop2",  defs: "-DSEM_G2",   prop: 2, esperado: FAILED}   # defeito conhecido
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar ESBMC e CBMC
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y cbmc
+          # ESBMC: instale a versão fixada do projeto (ver README); ajuste a URL abaixo.
+          ESBMC_URL="${ESBMC_URL:?defina ESBMC_URL como variável do repositório}"
+          curl -fsSL "$ESBMC_URL" -o esbmc.tgz
+          mkdir -p "$HOME/esbmc" && tar xzf esbmc.tgz -C "$HOME/esbmc" --strip-components=1
+          echo "$HOME/esbmc/bin" >> "$GITHUB_PATH"
+        env:
+          ESBMC_URL: ${{ vars.ESBMC_URL }}
+      - name: Verificar com ESBMC e CBMC
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p logs
+          F=fifo_guardas_2026-11/test_fifo_guardas.c
+          esbmc "$F" ${{ matrix.defs }} -DPROP=${{ matrix.prop }} --unwind 3 --overflow-check \
+            --default-solver z3 > logs/${{ matrix.nome }}.esbmc.log 2>&1 || true
+          cbmc "$F" ${{ matrix.defs }} -DPROP=${{ matrix.prop }} -DUSE_CBMC --unwind 3 \
+            --unsigned-overflow-check --signed-overflow-check --bounds-check --pointer-check \
+            > logs/${{ matrix.nome }}.cbmc.log 2>&1 || true
+          ok=1
+          for t in esbmc cbmc; do
+            v=$(grep -aoE 'VERIFICATION (SUCCESSFUL|FAILED)' logs/${{ matrix.nome }}.$t.log | tail -1 | awk '{print $2}')
+            echo "$t: ${v:-SEM_VEREDITO} (esperado ${{ matrix.esperado }})"
+            [ "${v:-}" = "${{ matrix.esperado }}" ] || ok=0
+          done
+          [ "$ok" = 1 ]
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: logs-${{ matrix.nome }}
+          path: logs/

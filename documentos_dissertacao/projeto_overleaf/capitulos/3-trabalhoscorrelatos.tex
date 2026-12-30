@@ -1,0 +1,344 @@
+\chapter{Trabalhos Relacionados}
+\label{cap:relacionados}
+
+%% LC: barra invertida de \chapter restaurada; o capitulo volta a ser o Capitulo 3 e as secoes voltam a ser numeradas 3.1 a 3.x.
+Este capítulo reúne estudos sobre verificação formal em sistemas embarcados e
+veículos autônomos, situando a contribuição desta pesquisa nesse cenário.
+
+\section{Protocolo de Levantamento}
+\label{sec:rel-protocolo}
+
+O levantamento foi exploratório, não sistemático. Foram consultadas IEEE
+Xplore, ACM Digital Library e Google Scholar, também utilizada para rastrear
+citações. As buscas combinaram termos sobre a técnica (\textit{bounded model
+checking}, \textit{formal verification}), o alvo (\textit{embedded firmware},
+\textit{UAV}, \textit{autopilot}) e as ferramentas (ESBMC, CBMC e Frama-C),
+com prioridade para publicações a partir de 2019, além de trabalhos
+seminais. Foram considerados estudos de verificação formal de código C/C++,
+sistemas embarcados críticos e veículos autônomos. Ficaram de fora trabalhos
+restritos a modelos sem correspondência com código executável e estudos de
+segurança de UAVs limitados à rede ou a ataques físicos. As buscas foram
+repetidas ao longo do desenvolvimento da dissertação, desde as etapas iniciais
+até as mais recentes, e a data de cada uma não foi registrada. O número de
+trabalhos lidos e descartados também não foi contado: este capítulo cita 32
+fontes, todas conferidas pela autora a partir do resumo original, e a ausência
+de registro é uma limitação do levantamento.
+%% LC (acknowledged): protocolo exploratorio; nao ha registro de strings/datas/
+%% contagens -- retirada a promessa de reproduzir a busca.
+
+\section{Verificação Formal de Sistemas Embarcados}
+\label{sec:rel-embarcados}
+
+Ferramentas de BMC, como o CBMC~\cite{Kroening2014} e o ESBMC~\cite{Cordeiro2012},
+analisam programas C/C++ pela exploração simbólica de caminhos de execução. O
+CBMC foi uma das primeiras ferramentas a aplicar BMC diretamente a programas C,
+com abordagem baseada em SAT; o ESBMC utiliza SMT~\cite{Cordeiro2012}, que
+incorpora teorias como vetores de bits, \textit{arrays} e ponto flutuante.
+Aplicações recentes mostram o uso dessas ferramentas na identificação de
+defeitos em projetos de código aberto de grande escala~\cite{Sousa2026}. Nesta
+pesquisa, o ESBMC verifica os \textit{harnesses} das duas campanhas, enquanto
+o CBMC realiza a validação cruzada de todos eles nas duas campanhas: na primeira, dos dois módulos com contraexemplo e dos dez sem violação (oito concordâncias e dois sem veredito); na segunda, dos \textit{harnesses} dos dez módulos.
+
+%% LC: corrigida a frase sobre qual ferramenta faz a validacao cruzada (CBMC); deMoura2008 trocado por Cordeiro2012.
+O CBMC também aparece em fluxos contínuos de desenvolvimento. Chong et
+al.~\cite{Chong2020} relatam um estilo de verificação desenvolvido ao longo de quatro anos na
+Amazon Web Services, aplicado a bibliotecas públicas e ao FreeRTOS, com mais de
+cinco mil execuções diárias para verificar propriedades de baixo nível, como estouro de inteiros, ponteiros nulos
+e segurança de memória. Nesse caso, a ferramenta integra o processo de quem
+mantém o código; nesta pesquisa, é aplicada externamente a um projeto aberto que
+não foi escrito para ser verificado.
+
+%% LC: frase ajustada (estilo desenvolvido ao longo de quatro anos, nao quatro anos de uso). A pagina das cinco mil execucoes diarias nao foi conferida no texto completo: a autora deve confirmar no artigo antes do deposito.
+
+
+A Tabela~\ref{tab:trabalhos-relacionados} indica que boa parte dos trabalhos de verificação ainda se concentra em programas sintéticos ou \textit{benchmarks} padronizados, e não em sistemas reais de produção --- lacuna que motiva diretamente este trabalho. A SV-COMP~\cite{Beyer2024} é um exemplo dessa avaliação por \textit{benchmarks}, e Beyer et al.~\cite{Beyer2022} apresentam a história e as ferramentas da área. Cabe a ressalva de que a observação é desta pesquisa e decorre de um levantamento exploratório, não de uma medição sistemática.
+
+%% LC: observação assumida pela autora, a partir da tabela comparativa; SV-COMP (Beyer2024) citada como exemplo de avaliação por benchmarks e Beyer2022 como história e ferramentas da área.
+
+%% LC: afirmacao de lacuna atenuada -- nao atribuida aos relatorios
+%% de competicao, que nao a sustentam.
+
+\section{Aplicações Práticas de Verificação Formal}
+\label{sec:rel-praticas}
+
+Entre as aplicações práticas, Sousa et al.~\cite{Sousa2026} aplicaram o ESBMC
+a projetos \textit{open-source} em C de grande escala, com uma metodologia sistemática de pré-processamento
+automatizado e priorização por função para guiar o verificador nas partes mais
+críticas, identificando defeitos previamente desconhecidos. É a abordagem mais
+próxima desta pesquisa; a diferença é que os projetos de Sousa et al. são
+aplicações genéricas, enquanto este estudo foca em firmware de controle de voo
+com restrições de tempo real --- tratadas aqui pela seleção de módulos
+verificáveis isoladamente, com \textit{stubs} que abstraem dependências de
+hardware e temporização, sem comprometer a análise das propriedades de
+\textit{safety} internas a cada módulo.
+%% LC: Sousa2023 era o preprint de Sousa2026 -- citacoes unificadas
+%% em Sousa2026.
+
+Outros estudos ampliam essas aplicações. Monteiro et al.~\cite{Monteiro2022}
+estenderam o ESBMC para C++, com suporte a \textit{templates} e herança virtual,
+recursos diretamente aplicáveis ao PX4, escrito em C++17. Wu et al.~\cite{Wu2024} verificaram
+componentes de arquiteturas Arm Confidential Computing com o ESBMC, encontraram falhas de especificação em tempo razoável e propuseram melhorias de eficiência. Já Menezes et al.~\cite{Menezes2025GCSE}, em
+colaboração com a Intel, propuseram a técnica VO-GCSE (\textit{Verification
+Optimization through Global Common Subexpression Elimination}), que reduz o tempo
+de verificação ao eliminar subexpressões redundantes em modelos simbólicos ---
+artigo da trilha de demonstrações do FSE 2025. A otimização não foi empregada
+nesta pesquisa, mas é relevante para módulos de firmware com estruturas
+repetitivas como as do PX4. 
+
+%% LC: Wu2024 descrito pelo que foi verificado e encontrado, sem atribuir demonstração de escalabilidade. Resumo e texto completo conferidos em 29/12/2026: a descrição confere.
+
+
+%% LC: informado que a otimizacao VO-GCSE nao foi usada neste
+%% trabalho. LC: FuSeBMC retirado deste paragrafo (discutido na
+%% subsecao de abordagens nao-BMC, como desenvolvimento relacionado).
+
+\section{Verificação de Sistemas Autônomos}
+\label{sec:rel-autonomos}
+
+No domínio dos veículos autônomos, Wanner et al.~\cite{Wanner2024} revisam a
+certificação e a confiabilidade de sistemas aviônicos de UAVs, sem analisar o
+código-fonte. Siddiqi et al.~\cite{Siddiqi2022} e Mekdad et
+al.~\cite{Mekdad2023} tratam de ataques externos e de rede, sem abordar o firmware embarcado. Já Luckcuck et
+al.~\cite{Luckcuck2019}, em \textit{survey} sistemático, discutem os desafios
+da verificação formal de robôs autônomos em geral. A lacuna quanto ao \textit{firmware} de autopiloto sustenta-se no levantamento desta pesquisa (Tabela~\ref{tab:trabalhos-relacionados}), e não nesse \textit{survey}.
+
+%% LC: atribuição a Luckcuck2019 removida; a lacuna se apoia no levantamento da autora (confirmar se alguma página do survey a sustenta antes de recolocá-la).
+
+
+Entre os trabalhos mais próximos do objeto desta pesquisa, Taylor et
+al.~\cite{Taylor2021} propõem o Avis, um \textit{model checking}
+\textit{in-situ} para VANTs que executa o firmware em simulação e injeta falhas
+de sensores para observar o comportamento do veículo. Ele verifica, porém, o sistema em execução, e não o código-fonte por
+análise estática, como o BMC aqui adotado. Bernardeschi et
+al.~\cite{Bernardeschi2023} combinam verificação formal e co-simulação no
+controle cooperativo de drones, com o provador interativo PVS (lógica de ordem superior) e co-simulação por FMI, mas não
+tratam de defeitos no nível dos \textit{drivers}. Pollien et
+al.~\cite{Pollien2021} verificam com Frama-C a biblioteca matemática do
+autopiloto \textit{open-source} Paparazzi, provando ausência de erros de execução
+em funções de conversão de ponto flutuante; a tese que consolida o
+trabalho~\cite{Pollien2023} combina Frama-C e o assistente de provas Coq. Trata-se
+de verificação dedutiva, que exige anotações manuais extensas, diferentemente do
+BMC automatizado adotado aqui.
+
+%% LC: Bernardeschi2023: PVS (ordem superior) e co-simulação por FMI, no texto e na tabela.
+
+
+Outros estudos caracterizam problemas de segurança nesse domínio. Di Sorbo et
+al.~\cite{deSorbo2022} identificam automaticamente problemas de \textit{safety}
+reportados em plataformas de software para UAVs, revelando
+padrões recorrentes de defeitos. Mzid~\cite{Mzid2024} propõe padrões de projeto
+para sistemas embarcados de tempo real \textit{safety-critical}, sem aplicação
+empírica a controle de voo. Wang et al.~\cite{Wang2021} analisaram 569 defeitos do PX4 e do ArduPilot e
+identificaram oito tipos de defeito específicos de VANT, entre eles defeitos de limite,
+de cálculo matemático e de inicialização, o que mostra que esse tipo de falha ocorre
+na prática. Khatiri et al.~\cite{Khatiri2024} propõem o
+Aerialist, que automatiza a geração e a execução de cenários de teste no PX4 por
+simulação. Embora focado em testes, o estudo reforça a importância de abordagens
+automatizadas de garantia de qualidade em firmware de autopiloto.
+
+\subsection{Abordagens não Baseadas em \textit{Model Checking}}
+\label{subsec:rel-nao-bmc}
+
+A escolha do BMC também envolve limites e compromissos que ficam mais claros
+quando comparada a outras abordagens.
+
+\textbf{Verificação dedutiva e análise estática \textit{sound}.} A verificação
+dedutiva estabelece a correção por prova, e não por exploração de estados --- é a
+abordagem de Pollien et al.~\cite{Pollien2021} sobre o Paparazzi. Quando as
+especificações e as hipóteses do modelo são adequadas, essa verificação pode
+estabelecer propriedades para além de um limite finito de execução, diferentemente
+do BMC convencional, cuja análise está condicionada à profundidade de
+desenrolamento; em contrapartida, exige anotar o código com pré-condições,
+pós-condições e invariantes. Na base inteira do PX4 (cerca de 710 mil linhas,
+escritas por centenas de colaboradores e sem anotações), esse custo é
+proibitivo. A comparação, porém, deve considerar o recorte analisado: doze
+módulos, com cerca de 10.400 linhas nos arquivos-alvo (1,5\% da base),
+representadas por modelos, não pelo código compilado. Nesse recorte, a anotação
+deixa de ser proibitiva em escala, mas ainda exige contratos e invariantes de laço ausentes do
+código, escritos e mantidos função a função; esse esforço não foi medido. O BMC
+exigiu cerca de 2.800 linhas de \textit{harness}, construídas e revisadas pela
+autora, incluindo modelos do ambiente e entradas não determinísticas. A
+interpretação abstrata é \textit{sound} por construção e escala bem, mas produz
+alarmes que o analista descarta um a um, sem o contraexemplo concreto fornecido
+pelo BMC, que permite a conferência contra o código de produção descrita na
+Seção~\ref{subsec:etapa-replay}. O Astrée, de Cousot et
+al.~\cite{Cousot2005Astree}, é o representante mais conhecido dessa família, com
+histórico em código aeronáutico de produção, como o da Airbus~\cite{Bertrane2010};
+a ferramenta comercial Polyspace Code Prover, que também verifica código C e C++ por métodos formais, segue a mesma linha. Nenhuma das duas exige trocar de linguagem: analisam o código C e C++ existente. Segundo o fabricante, o Astrée é \textit{sound} e pode chegar a nenhum alarme falso quando a precisão é ajustada por laço ou estrutura de dados\footnote{\url{https://www.absint.com/astree/}, acesso em 29/12/2026.}, e o Polyspace tem produtos comerciais por licença\footnote{\url{https://www.mathworks.com/products/polyspace.html}, acesso em 29/12/2026.}. O custo dessa família está, portanto, na licença, no ajuste de precisão e na triagem de alarmes; o fabricante do Astrée também adverte que o uso intenso de \textit{templates} do C++ pode levar a tempos e resultados insatisfatórios, o que importa para o PX4, escrito em C++17. Já a linguagem SPARK, um subconjunto de Ada, permite provar estaticamente a ausência de erros de execução na compilação~\cite{McCormick2015}, mas exige disciplina de linguagem e de anotação que uma base pré-existente, como a do PX4, não satisfaz.
+%% LC: SPARK separado de Astree/Polyspace; custos de Astree/Polyspace = licenca, ajuste de precisao e triagem de alarmes (paginas dos fabricantes conferidas em 29/12/2026). Polyspace Code Prover: a pagina diz 'metodos formais'; nao afirmo interpretacao abstrata para ele.
+
+
+%% LC: esforco comparado sobre o mesmo recorte de doze modulos (10.400 linhas de codigo-alvo), nao sobre as 710 mil; esforco de anotar declarado como nao medido.
+\textbf{Análise estática aplicada ao próprio PX4.} O PX4 já submete seu código a análise
+estática: o repositório traz uma configuração do clang-tidy que habilita todas as
+verificações e desativa explicitamente uma lista delas, trata qualquer aviso como erro
+e é executada a cada \textit{push} no ramo \textit{main} e a cada \textit{pull
+request}~\cite{PX4_ClangTidy}. É, portanto, o ponto de comparação mais direto para o BMC
+neste projeto. A análise estática do clang-tidy atua sobre o código real e sem
+modelagem de \textit{harness}, o que a torna barata de manter; em contrapartida, não
+entrega o contraexemplo concreto com valores de entrada. Quais dos módulos
+verificados são de fato percorridos por esse fluxo depende dos alvos de compilação em
+que ele roda, e uma comparação direta entre os dois, sobre os mesmos módulos, não foi
+feita com o clang-tidy; a comparação feita nesta pesquisa foi com o cppcheck (Seção~\ref{sec:baseline-cppcheck}).
+
+\textbf{Síntese de código verificado.} Em vez de verificar código existente, o
+programa HACMS da DARPA construiu o firmware de VANTs a partir de componentes
+concebidos para serem verificados --- entre eles o microkernel seL4 e o
+compilador CompCert ---, produzindo o autopiloto SMACCMPilot, que resistiu a um
+\textit{red team} com seis semanas e acesso total ao código~\cite{Fisher2017}. O
+contraste com esta pesquisa é nítido: o HACMS parte de uma base construída para a
+verificação, enquanto o objeto deste trabalho é um firmware de produção
+pré-existente e não anotado, sobre o qual o BMC é aplicável sem reescrita.
+
+\textbf{Teste dirigido a VANT.} No extremo oposto estão as técnicas dinâmicas.
+Kim et al.~\cite{Kim2021PGFuzz} propõem o PGFUZZ, \textit{fuzzing} guiado por
+política aplicado a ArduPilot, PX4 e Paparazzi. O RVFuzzer, de T.~Kim et
+al.~\cite{Kim2019RVFuzzer}, usa realimentação do controlador para gerar valores
+de parâmetros --- enviados pela estação de solo --- que levam o veículo a estados
+inseguros, encontrando defeitos de validação de entrada em autopilotos de
+produção, incluindo o PX4. Han et al.~\cite{Han2024RangeFuzz} detectam defeitos de
+especificação de faixa em módulos de controle de voo. Os três atuam por execução do sistema, e não por análise do código-fonte. Na fronteira
+entre as duas famílias, o FuSeBMC~\cite{Alshmrany2022} combina BMC e \textit{fuzzing} para
+ampliar a cobertura na geração automática de casos de teste, mas foi avaliado em
+programas C genéricos, e não em firmware de VANT. A relação com este trabalho é de
+complementaridade: técnicas dinâmicas exercitam o sistema integrado, com
+escalonador e hardware presentes, mas cobrem apenas as execuções que ocorrem; o
+BMC explora exaustivamente os caminhos representados no modelo até o limite de
+desenrolamento, sobre um recorte abstraído por \textit{stubs}. O argumento é desenvolvido na
+Seção~\ref{sec:discussao-resultados}.
+
+\textbf{Contexto normativo.} Essas diferenças também dependem do contexto de
+aplicação. Na aviação certificada, a DO-178C rege a garantia de software
+aeronáutico crítico~\cite{RTCA_DO178C}, e seu suplemento DO-333 estabelece as
+condições sob as quais métodos formais podem substituir, total ou parcialmente,
+atividades de teste exigidas pela norma~\cite{RTCA_DO333}. É nesse regime que
+Astrée, Polyspace e SPARK acumularam histórico de uso. O PX4, por não ser
+certificado sob a DO-178C, está fora desse arcabouço: a verificação aqui
+conduzida não substitui nem satisfaz requisito de certificação algum, e seus
+resultados são evidência técnica independente, não conformidade normativa.
+
+\section{Posicionamento deste Trabalho}
+\label{sec:rel-posicionamento}
+
+A Tabela~\ref{tab:trabalhos-relacionados} reúne os principais trabalhos
+quanto à técnica, ao sistema-alvo, ao tipo de estudo, ao objeto
+avaliado e à ferramenta. No caso desta pesquisa, os contraexemplos são obtidos
+nos modelos de verificação e, em seguida, triados por comparação com o código
+original.
+
+\begin{table}[p]
+\centering
+\caption{Síntese comparativa dos trabalhos relacionados em verificação formal}
+\label{tab:trabalhos-relacionados}
+\scriptsize
+\renewcommand{\arraystretch}{0.78}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{2.3cm}|>{\raggedright\arraybackslash}p{2.0cm}|>{\raggedright\arraybackslash}p{2.2cm}|>{\raggedright\arraybackslash}p{1.7cm}|>{\raggedright\arraybackslash}p{2.1cm}|>{\raggedright\arraybackslash}p{1.9cm}|}
+\hline
+\textbf{Trabalho} & \textbf{Técnica} & \textbf{Sistema-alvo} &
+\textbf{Tipo de estudo} & \textbf{Objeto} & \textbf{Ferramenta} \\
+\hline
+Beyer (2022)        & Survey MC       & Múltiplas linguagens    & Survey     & ---                   & Vários    \\ \hline
+Beyer (2024)        & SV-COMP         & Benchmark C             & Competição & Benchmark             & Vários    \\ \hline
+Kroening (2014)     & BMC             & Programas C             & Ferramenta & Benchmark             & CBMC      \\ \hline
+Cordeiro (2012)     & BMC (SMT)       & ANSI-C embarcado        & Ferramenta & Benchmark e aplic. embarcadas & ESBMC     \\ \hline
+Sousa (2026)        & BMC             & Open-source C           & Empírico   & Sistema de produção   & ESBMC     \\ \hline
+Monteiro (2022)     & BMC             & Programas C++           & Ferramenta & Código sintético      & ESBMC     \\ \hline
+Wu (2024)           & BMC             & Arm CCA                 & Empírico   & Sistema de produção   & ESBMC     \\ \hline
+Chong (2020)        & BMC             & C (AWS, FreeRTOS)       & Experiência industrial & Sistema de produção & CBMC \\ \hline
+Alshmrany (2022)    & BMC + Testes    & Programas C             & Ferramenta & Benchmark             & FuSeBMC   \\ \hline
+Menezes (2025)      & BMC + GCSE      & Programas C             & Demonstração & Benchmark e indústria & ESBMC   \\ \hline
+Fisher (2017)       & Síntese verif.  & \textbf{UAV SMACCMPilot}& Empírico   & Sistema de produção   & seL4/CompCert \\ \hline
+Pollien (2021)      & Dedutivo        & UAV Paparazzi           & Empírico   & Sistema de produção   & Frama-C   \\ \hline
+Cousot (2005)       & Interp. abstrata& Código aeroespacial     & Ferramenta & Sistema de produção   & Astrée    \\ \hline
+McCormick (2015)    & Dedutivo/ling.  & Ada embarcado           & Conceitual & ---                   & SPARK     \\ \hline
+Mzid (2024)         & Padrões         & Sistemas RT críticos    & Conceitual & ---                   & --        \\ \hline
+Taylor (2021)       & MC in-situ      & \textbf{UAV runtime}    & Empírico   & Sistema de produção   & Avis      \\ \hline
+Bernardeschi (2023) & FV + co-sim     & \textbf{Drones cooper.} & Empírico   & Modelo e co-simulação & PVS       \\ \hline
+Luckcuck (2019)     & Survey FV       & Robótica autônoma       & Survey     & ---                   & Vários    \\ \hline
+Wanner (2024)       & Survey          & \textbf{UAV aviônico}   & Survey     & ---                   & --        \\ \hline
+Siddiqi (2022)      & Survey          & \textbf{UAV segurança}  & Survey     & ---                   & --        \\ \hline
+Mekdad (2023)       & Survey          & \textbf{UAV redes}      & Survey     & ---                   & --        \\ \hline
+Kim (2021)          & Fuzzing         & \textbf{PX4, ArduPilot} & Empírico   & Sistema de produção   & PGFUZZ    \\ \hline
+Kim (2019)          & Fuzzing         & \textbf{PX4, ArduPilot} & Empírico   & Sistema de produção   & RVFuzzer  \\ \hline
+Han (2024)          & Fuzzing         & \textbf{Controle de voo}& Empírico   & Sistema de produção   & ---       \\ \hline
+Khatiri (2024)      & Simulação       & \textbf{PX4 VANTs}      & Ferramenta & Simulação             & Aerialist \\ \hline
+Wang (2021)         & Estudo de defeitos & \textbf{PX4, ArduPilot} & Empírico & 569 defeitos        & --        \\ \hline
+Di Sorbo (2022)     & Análise SW      & \textbf{UAV software}   & Empírico   & Relatos de defeito    & --        \\ \hline
+\textbf{Este trabalho} & \textbf{BMC + \textit{replay}} & \textbf{PX4 firmware}   & \textbf{Empírico (2 campanhas)} & \textbf{Modelos e código original$^{\dagger,\ddagger}$} & \textbf{ESBMC (+ CBMC)} \\ \hline
+\end{tabular}
+
+\end{table}
+
+\scriptsize
+\begin{flushleft}
+$^\dagger$Primeira campanha: três contraexemplos, todos triados como não-defeito (dois falsos positivos de modelagem e uma especificação disputada), na acepção fixada no Capítulo~\ref{cap:introducao}. Não se reivindica defeito confirmado: a análise do driver de produção mostrou o estado violador do GPS inalcançável (Seção~\ref{subsec:gps-inducao}). Ver Tabela~\ref{tab:resultados}.\\
+$^\ddagger$Segunda campanha: dez módulos, sete com o efeito previsto reproduzido no código
+real; desfechos de cada um na Tabela~\ref{tab:desfechos-segunda}.
+\end{flushleft}
+\normalsize
+
+%% LC: célula do objeto corrigida: benchmark e aplicações embarcadas (telecomunicações, controle, dispositivos médicos).
+
+
+
+A comparação evidencia o recorte desta pesquisa: aplicar BMC a modelos de
+verificação construídos a partir da análise do código-fonte de \textit{drivers} de um sistema de produção
+real e amplamente utilizado (PX4 Autopilot, ramo \textit{main},
+\textit{commit} \texttt{8be2590c15}). Enquanto Taylor et al.~\cite{Taylor2021}
+verificam o comportamento em execução e Bernardeschi et
+al.~\cite{Bernardeschi2023} focam a lógica de controle cooperativo, este estudo
+analisa caminhos dos \textit{drivers} representados nos \textit{harnesses},
+identificando candidatos a defeitos de memória e aritmética que não são
+necessariamente exercitados pelos testes convencionais do projeto. Em relação ao fluxo de BMC de Sousa et al.~\cite{Sousa2026}, do qual herda as
+etapas gerais, a contribuição metodológica está em dois passos voltados a
+firmware: abstrair a E/S de hardware por \textit{stubs} e especificar
+\textit{assertions} com base em \textit{datasheets} e no código-fonte.
+
+Diferentemente dos \textit{surveys} sobre segurança de
+UAVs~\cite{Wanner2024, Siddiqi2022, Mekdad2023}, este trabalho apresenta
+evidência empírica da \textbf{aplicabilidade} da verificação formal a modelos de
+\textit{drivers} de firmware de drones em produção, com triagem dos resultados
+contra o código original: um contraexemplo no GPS uBlox, reportado à comunidade
+PX4 (Issue~\#26866), proposto como endurecimento defensivo (PR~\#27576) e mostrado
+inalcançável no driver de produção (falso positivo por pré-condição ampla), e dois
+candidatos no BMI088, triados como especificação disputada (temperatura) e falso
+positivo por guarda omitida (FIFO), com o procedimento de triagem documentado. Na segunda campanha, o mesmo
+método, estendido com a execução do código original sob sanitizadores (\textit{replay}),
+reproduziu o efeito previsto em sete de dez módulos, o que não equivale a sete defeitos
+distintos: um mesmo módulo pode reunir mais de um ponto. Dois desses módulos foram
+reportados pela autora à comunidade PX4: o byte de velocidade acima de 127 no driver RoboClaw
+(\textit{Issue}~\#29785), também observado em bancada numa Pixhawk~6X~RT, e a escrita fora
+do arranjo de tensões de célula no driver \texttt{batmon} (\textit{Issue}~\#29787). Três
+haviam sido corrigidos por terceiros no ramo \textit{main}, o que corrobora, de forma
+independente, que os achados eram defeitos reais. Dos outros dois, o \texttt{sumd} já havia
+sido relatado por terceiro e continua sem correção, e o \texttt{MicroStrain}, de impacto
+desprezível, não foi reportado. Os três módulos restantes não renderam defeito: dois
+falsos positivos de modelagem (\texttt{bst} e \texttt{Common}) e um sem defeito de memória
+(\texttt{logger}). A aplicação ao SAGRES e ao
+monitoramento ambiental na Amazônia é a motivação do estudo de caso, e não um
+fator que altere o método.
+
+%% LC: linha 'Este trabalho' e paragrafo de posicionamento atualizados com a segunda campanha (7 de 10 modulos com efeito reproduzido).
+%% LC: retirada a sugestao de que o monitoramento ambiental influencia
+%% o metodo -- apresentado como motivacao, nao como fator metodologico.
+
+\section{Resumo}
+\label{sec:rel-resumo}
+
+Os estudos revisados mostram aplicações de ESBMC e CBMC à detecção de defeitos
+em código C/C++ de produção, mas ainda há espaço para investigar os
+\textit{drivers} de firmware de autopilotos. O trabalho de Pollien et
+al.~\cite{Pollien2021} sobre o Paparazzi é o precedente mais próximo, embora
+utilize verificação dedutiva e anotações manuais. Esta pesquisa emprega BMC,
+gera contraexemplos concretos e os confere no código de produção, com validação
+cruzada pelo CBMC e reporte à comunidade \textit{open-source}. Também foram
+considerados o clang-tidy já executado pelo PX4, estudos de defeitos em
+autopilotos e o uso industrial do CBMC. No levantamento, não foi identificado
+estudo que aplique BMC a modelos de \textit{drivers} de um autopiloto de
+produção e faça a triagem dos contraexemplos no código original, em análise
+conduzida de forma independente do projeto.
+As alternativas metodológicas são discutidas na Seção~\ref{subsec:rel-nao-bmc}.
+
+%% LC: protocolo completado com bases, termos e periodo (ja existiam), mais a declaracao de que datas e contagem de trabalhos lidos/descartados nao foram registradas; numero de fontes citadas (32) conferido por contagem das chaves \cite do capitulo. Nao foi inventada media.
+

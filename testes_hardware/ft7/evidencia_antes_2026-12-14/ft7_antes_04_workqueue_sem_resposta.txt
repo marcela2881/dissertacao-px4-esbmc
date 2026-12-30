@@ -1,0 +1,4 @@
+nsh> work_queue status
+(trecho relevante; demais linhas do work_queue iguais ao arquivo ft7_antes_08)
+|__ 16) wq:ttyS5
+|   \__ 1) ft7_technologies              126054.4 Hz            8 us

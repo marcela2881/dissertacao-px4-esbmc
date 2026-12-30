@@ -1,0 +1,10 @@
+(ESP32 ainda sem receber bytes: bytes recebidos=0 no Monitor)
+
+nsh> ft7_technologies status
+ft7_technologies: port: /dev/ttyS5
+ft7_technologies: read: 0 events, 0us elapsed, 0.00us avg, min 0us max 0us 0.000us rms
+ft7_technologies: com_err: 0 events
+nsh> listener sensor_airflow
+
+TOPIC: sensor_airflow
+nsh>

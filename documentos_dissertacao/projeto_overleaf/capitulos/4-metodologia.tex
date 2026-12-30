@@ -1,0 +1,1221 @@
+\chapter{Metodologia}
+\label{cap:metodologia}
+
+%% LC 01: "Incluir tabela: ferramentas, versoes, flags e
+%% hipoteses de modelagem para cada etapa." -> Tabela tab:etapas-ferramentas.
+
+Este capítulo descreve como módulos críticos do PX4 Autopilot foram verificados com o ESBMC~\cite{Cordeiro2012}. O procedimento tem oito etapas, numeradas como no artigo derivado: (i) selecionar os módulos críticos; (ii) isolar as dependências de \textit{hardware}; (iii) especificar as propriedades de segurança; (iv) configurar e executar o ESBMC; (v) analisar os contraexemplos e conferi-los com o código de produção; (vi) reportar à comunidade PX4; (vii) fazer a validação cruzada com o CBMC e verificar \textit{patches}; e (viii) reproduzir o caso em outro autopiloto (ArduPilot) e na integração contínua. Para tornar as etapas concretas, o módulo GPS uBlox serve de exemplo ao longo do capítulo.
+
+\corr{O método foi aplicado em duas campanhas, que somam 22 módulos distintos. A \textbf{primeira}, apresentada no artigo derivado, cobriu doze módulos de sensoriamento, estimação, navegação e comunicação, com \textit{harnesses} construídos a partir da transcrição de trechos do código do PX4. A \textbf{segunda}, desenvolvida nesta dissertação, acrescentou dez módulos em três frentes: oito candidatos adicionais de entrada e de sistema, o driver de saída RoboClaw e o driver de bateria batmon. Nela, a verificação e a conferência partiram do código-fonte \emph{original} do PX4, com \textit{replay} sob sanitizadores (Seção~\ref{sec:segunda-campanha}). As duas campanhas usaram o commit \texttt{8be2590c15}, exceto o batmon, conferido contra o \texttt{main} de 13/10/2026 (commit \texttt{c9b9e4e25e}).}
+
+Dentro da etapa~(v), a conferência contra o código de produção é o passo que separa a violação alcançável do falso positivo de modelagem. Foi ela que reclassificou como falso positivo o contador de FIFO do BMI088 (Seção~\ref{subsec:imu-fifo}), que já havia sido proposto \textit{upstream}.
+
+%% LC: a descricao de quais etapas seguem Sousa et al. ficou so na Secao de visao geral; aqui resta a distincao feita na etapa (v).
+%% LC 02: ordem real da primeira campanha.
+\corr{As etapas estão em ordem lógica, mas a execução nem sempre a seguiu na primeira campanha. No GPS e no contador de FIFO do BMI088, as \textit{issues} foram abertas logo depois da execução do ESBMC (iv), para pedir a triagem da comunidade; a conferência com o código de produção (v) veio depois, a partir da análise do código e das respostas dos mantenedores. A sequência efetiva foi, portanto, (i)--(iv), (vi), (v) e (vii). Essa inversão é discutida nas ameaças à validade (Seção~\ref{sec:ameacas-validade}). Na segunda campanha, a ordem prevista foi respeitada: nenhum candidato foi reportado antes da conferência e do \textit{replay} (Seção~\ref{sec:segunda-campanha}).}
+
+\corr{A Tabela~\ref{tab:etapas-ferramentas} resume, para cada etapa, as
+ferramentas, versões, opções e hipóteses de modelagem empregadas.}
+
+\begin{table}[!htbp]
+\centering
+\caption{\corr{Ferramentas, versões, opções e hipóteses de modelagem por etapa}}
+\label{tab:etapas-ferramentas}
+\scriptsize
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{3pt}
+\newcommand{\cel}{\raggedright\hspace{0pt}}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{1.91cm}|>{\raggedright\arraybackslash}p{3.53cm}|>{\raggedright\arraybackslash}p{4.67cm}|>{\raggedright\arraybackslash}p{3.91cm}|}
+\hline
+\cel\textbf{Etapa} & \cel\textbf{Ferramentas e versões} & \cel\textbf{Opções} & \cel\textbf{Hipóteses de modelagem} \tabularnewline
+\hline
+\cel\corr{(i) Seleção} & \cel\corr{leitura do código e da documentação do PX4 (commit \texttt{8be2590c15})} & \cel\corr{---} & \cel\corr{módulo isolável por \textit{stubs}; amostra não estatística} \tabularnewline
+\hline
+\cel\corr{(ii) Abstração} & \cel\corr{C/C++; \texttt{nondet\_T()}, \texttt{\_\_ESBMC\_assume} (1.ª campanha) e \texttt{\_\_VERIFIER\_assume} (2.ª)} & \cel\corr{---} & \cel\corr{E/S de \textit{hardware} sobreaproximada por valores não determinísticos; pré-condições da Tabela~\ref{tab:hipoteses-harness}} \tabularnewline
+\hline
+\cel\corr{(iii) Propriedades} & \cel\corr{\textit{assertions} no \textit{harness}} & \cel\corr{---} & \cel\corr{tradução de documento (\textit{datasheet}, manual, código) em predicado sobre variável de programa} \tabularnewline
+\hline
+\cel\corr{(iv) ESBMC} & \cel\corr{1.ª: ESBMC 8.1.0, Boolector 3.2.4, i7-13700K, Ubuntu 24.04. 2.ª: ver Tabela~\ref{tab:versoes-segunda}} & \cel\corr{1.ª: \texttt{--unwind 10 --no-unwinding-assertions --overflow-check}. 2.ª: \texttt{--unwind} por teste ou \texttt{--incremental-bmc}, \texttt{--overflow-check}} & \cel\corr{limite $k$; sem \textit{unwinding assertions}, laços maiores que $k$ são truncados} \tabularnewline
+\hline
+\cel\corr{(v) Contraexemplos} & \cel\corr{1.ª: leitura do código. 2.ª: \textit{replay} com g++~13.3.0 e ASan/UBSan} & \cel\corr{\texttt{-std=c++17 -O0} \texttt{-fsanitize=address,undefined}} & \cel\corr{E/S simulada de forma determinística} \tabularnewline
+\hline
+\cel\corr{(vi) Reporte} & \cel\corr{GitHub (PX4-Autopilot)} & \cel\corr{---} & \cel\corr{---} \tabularnewline
+\hline
+\cel\corr{(vii) Validação cruzada} & \cel\corr{CBMC 5.95.1 (MiniSat)} & \cel\corr{opções correspondentes, com diferenças (Tabela~\ref{tab:equivalencia-opcoes})} & \cel\corr{mesmo \textit{harness} e mesmas pré-condições do ESBMC} \tabularnewline
+\hline
+\cel\corr{(viii) ArduPilot} & \cel\corr{CBMC 5.95.1} & \cel\corr{\texttt{--unwind 10 --signed-overflow-check --unsigned-overflow-check --bounds-check}} & \cel\corr{lógica equivalente no driver do ArduPilot} \tabularnewline
+\hline
+\cel\corr{(viii) Integração contínua} & \cel\corr{CBMC 5.95.1; GitHub Actions (\texttt{ubuntu-latest})} & \cel\corr{\texttt{--unwind 10 --signed-overflow-check --unsigned-overflow-check --bounds-check}} & \cel\corr{versões reduzidas dos \textit{harnesses} do IMU e do GPS (verificação de fumaça)} \tabularnewline
+\hline
+\end{tabular}
+\end{table}
+
+\corr{Na segunda campanha, as versões das ferramentas, o \textit{solver} e o ambiente variaram conforme a execução. A Tabela~\ref{tab:versoes-segunda} registra, para cada veredito, o que consta nos cabeçalhos dos logs.}
+
+\begin{table}[!htb]
+\centering
+\caption{\corr{Ferramentas, \textit{solver} e ambiente de execução da segunda campanha}}
+\label{tab:versoes-segunda}
+\footnotesize
+\begin{tabular}{|>{\raggedright\arraybackslash}p{3.7cm}|>{\raggedright\arraybackslash}p{3.3cm}|>{\raggedright\arraybackslash}p{2.9cm}|>{\raggedright\arraybackslash}p{3.1cm}|}
+\hline
+\textbf{Módulo(s)} & \textbf{Ferramentas} & \textbf{\textit{Solver}} & \textbf{Ambiente e data} \\
+\hline
+\corr{Oito candidatos adicionais (Frente~A)} & \corr{ESBMC~8.1.0 e 8.5.0; CBMC~5.95.1} & \corr{Boolector~3.2.4 (padrão)} & \corr{máquina virtual em nuvem, Ubuntu 24.04; 12/10/2026} \\
+\hline
+\corr{\texttt{batmon}, execução em nuvem} & \corr{ESBMC~8.1.0 e 8.5.0; CBMC~5.95.1} & \corr{Boolector~3.2.4} & \corr{máquina virtual em nuvem; 13/10/2026} \\
+\hline
+\corr{\texttt{batmon}, execução na máquina da autora} & \corr{ESBMC~8.2.0; CBMC~5.95.1} & \corr{Z3~v4.8.12 (padrão do ESBMC~8.2.0)} & \corr{WSL2, Ubuntu 24.04.2; 28/10/2026} \\
+\hline
+\corr{RoboClaw (Frente~B)} & \corr{ESBMC~8.2.0; CBMC~5.95.1} & \corr{Z3 (padrão do ESBMC~8.2.0; não impresso no log)} & \corr{máquina da autora; 28/10/2026} \\
+\hline
+\end{tabular}
+\end{table}
+
+\corr{A máquina da autora é um computador com AMD Ryzen~7 5700U (8 núcleos, 16 \textit{threads}) e 15~GB de RAM, dos quais 11~GB ficam disponíveis ao WSL2 (Ubuntu 24.04.2 LTS).}
+
+%% LC: tabela padronizada com a Seção do RoboClaw (Z3, padrão do ESBMC 8.2.0, que o log não imprime) e com a Seção dos candidatos (ESBMC 8.1.0 e 8.5.0).
+
+
+%% LC: CPU e RAM da maquina da autora informadas; versao e solver de cada veredito reunidos na Tabela tab:versoes-segunda.
+\section{Visão Geral da Abordagem}
+\label{sec:visao-geral}
+
+\corr{A Figura~\ref{fig:metodologia-visao-geral} resume as oito etapas e mostra como foram aplicadas nas duas campanhas. O ponto central do fluxo é a conferência com o código de produção, que distingue violações reproduzíveis de resultados causados pelas limitações do modelo. As etapas~(i) e~(iv)--(vi) seguem o fluxo de Sousa et al.~\cite{Sousa2026}; as etapas~(ii) e~(iii) são específicas de \textit{firmware}, e as etapas~(vii) e~(viii) são acréscimos deste trabalho. A conferência (etapa~v) é feita por leitura do código na primeira campanha e por \textit{replay} do código real sob sanitizadores na segunda. No fluxo consolidado, o reporte~(vi) vem depois da conferência e é reservado aos achados que sobrevivem à triagem; falsos positivos e resultados sem violação não são reportados como defeitos. A exceção da primeira campanha (as \textit{issues} do GPS e do FIFO, abertas antes da conferência) está descrita na abertura do capítulo e na etapa~(vi).}
+
+%% LC 03: seta "sem violacao" -> reporte removida.
+\begin{figure}[!tb]
+\centering
+\resizebox{0.92\linewidth}{!}{%
+\begin{tikzpicture}[
+  font=\linespread{1}\footnotesize,
+  >={Stealth[length=2mm]},
+  node distance=4mm,
+  base/.style={draw=palEdge, rounded corners=2pt, align=center, inner sep=3pt,
+    fill=palPaper},
+  etapa/.style={base, text width=5.8cm, minimum height=7mm},
+  firm/.style={etapa, fill=palFill},
+  nova/.style={base, text width=4.8cm, minimum height=7mm, draw=palEdgeDark,
+    fill=palStrong},
+  dir/.style={base, text width=4.8cm, minimum height=7mm},
+  conf/.style={base, text width=6.2cm, fill=palFill, draw=palEdgeDark, very thick},
+  dec/.style={draw=palEdge, diamond, aspect=2.4, inner sep=1pt, fill=palPaper,
+    align=center},
+  desf/.style={base, text width=3.0cm, minimum height=10mm, fill=palStrong,
+    draw=palEdgeDark},
+  outn/.style={base, text width=3.0cm, minimum height=10mm, fill=palPaper},
+  rot/.style={font=\scriptsize\itshape, align=center}]
+
+  \node[etapa] (e1) {(i) Seleção de módulos críticos};
+  \node[firm, below=of e1] (e2) {(ii) Abstração das dependências de \textit{hardware}};
+  \node[firm, below=of e2] (e3) {(iii) Especificação de propriedades\\(\textit{datasheet}, documentação, código)};
+  \node[etapa, below=of e3] (e4) {(iv) Configuração e execução do ESBMC};
+  \node[etapa, below=of e4] (e5) {(v) Análise de contraexemplos};
+
+  \node[conf, below=6mm of e5] (conf) {\textbf{Conferência contra o código de produção}\\[1pt]
+    1.\textsuperscript{a} campanha: leitura do código\\
+    2.\textsuperscript{a} campanha: \textit{replay} do código real {\footnotesize+} ASan/UBSan};
+  \node[dec, below=6mm of conf] (dec) {Resultado da\\análise?};
+
+  \node[desf, below=10mm of dec] (def) {Defeito reproduzido};
+  \node[outn, left=20mm of def] (fp) {Falso positivo (de modelagem ou da ferramenta)};
+  \node[outn, left=8mm of fp] (dis) {Especificação disputada};
+  \node[outn, right=20mm of def] (ok) {Sem violação até o limite $k$};
+
+  \node[dir, right=2.4cm of e1.north east, anchor=north west] (e6) {(vi) Reporte à comunidade PX4\\(condicionado à revisão)};
+  \node[nova, below=of e6] (e7) {(vii) Validação cruzada (CBMC)\\e verificação de \textit{patch}};
+  \node[nova, below=of e7] (e8) {(viii) Reprodução (ArduPilot)\\e integração contínua};
+
+  \foreach \a/\b in {e1/e2,e2/e3,e3/e4,e4/e5,e5/conf,conf/dec,e6/e7,e7/e8}
+    \draw[->] (\a) -- (\b);
+
+  \draw[->] (dec) -- node[rot, right] {reproduz} (def);
+  \draw[->] (dec.west) -| node[rot, pos=0.25, above] {não\\reproduz} (fp.north);
+  \draw[->] (dec.west) -| node[rot, pos=0.25, above] {propriedade\\contestada} (dis.north);
+  \draw[->] (dec.east) -| node[rot, pos=0.25, above] {nenhuma\\violação} (ok.north);
+
+  \draw[->] (def.south) -- ++(0,-5mm) -| ([xshift=7mm]e6.east) -- (e6.east);
+
+  \node[firm, text width=3mm, minimum height=3mm, below=12mm of fp.south west,
+    anchor=north west] (l1) {};
+  \node[right=1mm of l1, font=\scriptsize, anchor=west] (t1) {etapas de \textit{firmware}};
+  \node[nova, text width=3mm, minimum height=3mm, right=5mm of t1] (l2) {};
+  \node[right=1mm of l2, font=\scriptsize, anchor=west] (t2) {acréscimos deste trabalho};
+  \node[conf, text width=3mm, minimum height=3mm, right=5mm of t2] (l3) {};
+  \node[right=1mm of l3, font=\scriptsize, anchor=west] {conferência (1.\textsuperscript{a} e 2.\textsuperscript{a} campanhas)};
+\end{tikzpicture}}
+\caption[Metodologia de verificação em oito etapas]{Metodologia de verificação em oito etapas, aplicada em duas campanhas. A classificação completa dos desfechos está na Seção~\ref{sec:contraexemplos}. Elaborado pela autora.}
+\label{fig:metodologia-visao-geral}
+\end{figure}
+
+%% Prof. Lucas: "O que voce define como verificacao modular?" -- CORRIGIDO
+\revisao{Adotou-se a verificação modular: o sistema é decomposto em unidades funcionais (módulos), verificadas de forma independente, em vez de tratado como um único artefato. Cada módulo é isolado de suas dependências por \textit{stubs}, e as propriedades de segurança são verificadas no escopo local da unidade, o que reduz o espaço de estados em cada execução~\cite{Cordeiro2012}. A escolha decorre do tamanho da base: a árvore \texttt{src/} do PX4 soma cerca de 710 mil linhas de C/C++ (arquivos-fonte e cabeçalhos, contadas com \texttt{wc -l} no commit 8be2590c15), o que torna a verificação monolítica impraticável pela explosão combinatória do espaço de estados~\cite{Biere1999}.}
+
+%% Prof. Lucas: "O que voce define como remessa?" -- CORRIGIDO
+\corr{A primeira campanha foi organizada em três rodadas. Uma rodada é um conjunto de módulos verificados no mesmo ciclo de trabalho, agrupados por afinidade funcional ou por criticidade. Isso permitiu escalonar o esforço: primeiro os componentes cuja falha mais afeta a segurança de voo, depois a ampliação da cobertura.}
+
+%% LC 04: definicao de harness em destaque.
+\corr{\paragraph{Definição de \textit{harness}.} Neste trabalho, um
+\textbf{\textit{harness} de verificação} é um arquivo C/C++ escrito
+especificamente para a verificação, que (a)~declara as entradas do código sob
+análise como valores não determinísticos, (b)~restringe essas entradas por
+pré-condições (\textit{assumptions}), (c)~invoca as funções do módulo e
+(d)~expressa as propriedades de segurança como \textit{assertions}. O
+\textit{harness} tem uma função de entrada própria (\texttt{main()} na primeira
+campanha; \texttt{harness\_main()} na segunda, porque o código original do PX4
+já define uma \texttt{main} por meio de \texttt{ModuleBase}) e seleciona, por
+uma variável de escolha, qual dos testes do arquivo será verificado.}
+
+O ESBMC aceita verificação modular por contratos de função, em que pré e pós-condições são especificadas formalmente para cada função\footnote{Documentação oficial do ESBMC sobre contratos de função: \url{https://esbmc.github.io/docs/function-contracts/}}. Aqui se optou por outra via: as propriedades foram escritas diretamente como \textit{assertions} nos \textit{harnesses}.
+%% LC 05: justificativa reescrita por campanha.
+\corr{Há duas razões. As propriedades de interesse vêm de documentos externos ao código (\textit{datasheets}, manuais e especificações de protocolo) e se expressam naturalmente como condições sobre o resultado de uma chamada, que é o que uma \textit{assertion} captura. Além disso, um contrato precisaria ser anotado na própria função verificada: na primeira campanha, as funções transcritas no \textit{harness} são curtas demais para justificar essa sobrecarga; na segunda, anotar contratos exigiria alterar o código-fonte do PX4, o que a campanha evita de propósito.}
+
+\subsection{Etapa~(i) --- Seleção de Módulos Críticos}
+
+A seleção dos módulos considerou dois critérios complementares: a relevância funcional para a segurança de voo e a viabilidade técnica da verificação isolada. O primeiro foi avaliado pela posição do módulo na cadeia de dados e de controle. Assim, receberam prioridade os drivers de sensores que fornecem dados ao estimador de estado (EKF2), os componentes de comunicação que processam comandos externos e os módulos de navegação responsáveis pela definição de trajetórias autônomas. Falhas nesses elementos podem afetar diretamente as decisões de voo. O segundo critério considerou a possibilidade de isolar o módulo das demais partes do \textit{firmware} por meio de abstrações, sem descaracterizar a lógica sob análise. \corr{Na segunda campanha, esses mesmos critérios orientaram a seleção de módulos de entrada, de sistema e de saída (Seção~\ref{sec:segunda-campanha}).}
+
+%% LC 06: redação do trecho sobre a construção dos harnesses ajustada.
+\revisao{Cabe justificar a divisão em rodadas, já que o tempo total de execução do
+verificador é da ordem de poucos minutos e, isoladamente, não a justificaria. O custo
+dominante desta metodologia não é o tempo de máquina, e sim o \textbf{esforço humano} que o
+antecede e o sucede: leitura do módulo, identificação das dependências a abstrair, construção
+do \textit{harness}, derivação das propriedades a partir da documentação técnica e,
+sobretudo, triagem dos contraexemplos.} \corr{Os \textit{harnesses} da primeira campanha somam
+aproximadamente $2.800$ linhas, construídas com assistência de IA generativa e
+revisadas pela autora, conforme a Declaração de Uso de Inteligência Artificial,
+nas páginas iniciais desta dissertação, ao passo que a campanha completa executa
+em cerca de $159$~s (Tabela~\ref{tab:resultados}).}
+
+\revisao{É esse desequilíbrio que organiza o ciclo. Verificar em rodadas permite que o
+aprendizado obtido em um conjunto de módulos --- quais abstrações são adequadas, quais
+configurações do verificador cada perfil de módulo exige, quais padrões de contraexemplo são
+recorrentes --- seja incorporado antes de investir esforço no conjunto seguinte. A necessidade
+de \texttt{--unwind 300} no MAVLink e de \texttt{--no-library} no VTOL, por exemplo, só se
+tornou conhecida durante a primeira rodada e informou a configuração das seguintes. A divisão
+é, portanto, um mecanismo de organização do trabalho e de priorização por criticidade, e não
+uma consequência do custo computacional.}
+
+\subsection{Etapa~(ii) --- Abstração das Dependências de \textit{Hardware}}
+
+%% LC 23: etapa reescrita distinguindo as duas campanhas.
+%% LC 22: explicacao de nao determinismo mantida so aqui.
+\corr{A instrumentação abstrai as entradas e saídas de \textit{hardware}, as chamadas ao sistema operacional NuttX e as dependências de outros módulos. Para isso, usa-se a primitiva \texttt{nondet\_T()}, em que \texttt{T} é o tipo do dado. Ela faz o verificador considerar qualquer valor representável por esse tipo, inclusive condições extremas, dados inválidos e respostas inesperadas do \textit{hardware}, sem exigir que os casos de teste sejam enumerados à mão~\cite{Cordeiro2012,ESBMC_GitHub}. Por exemplo, \texttt{nondet\_uint8()} representa qualquer valor entre $0$ e $255$.}
+
+\corr{As duas campanhas aplicam essa abstração de formas diferentes. Na
+\textbf{primeira}, os \textit{harnesses} não contêm funções de \textit{stub}: os
+bytes que o driver leria do barramento (SPI, I2C ou UART) são declarados como
+valores não determinísticos na própria função de teste e passados diretamente ao
+trecho do driver transcrito no \textit{harness}
+(Listagens~\ref{lst:stub_i2c} e~\ref{lst:main_imu}). Na \textbf{segunda}, o \textit{harness} do RoboClaw inclui o arquivo \texttt{.cpp} original do PX4, e por isso as funções de que ele depende precisam existir: foram escritos \textit{stubs} de fato --- \texttt{read}, \texttt{write} e \texttt{select} da UART, o \textit{middleware} uORB, o tempo, os parâmetros e o registro de mensagens ---, que preservam a assinatura original e devolvem valores não determinísticos, e um \texttt{harness\_main()}. Os \textit{harnesses} dos oito candidatos e do \texttt{batmon} transcrevem o trecho do código analisado e usam \texttt{main()}, como na primeira campanha, com a diferença de que o trecho é copiado do PX4 e depois reproduzido por \textit{replay} (Seção~\ref{sec:segunda-campanha}).}
+
+%% LC: descrição corrigida: só o harness do RoboClaw inclui o .cpp original; os demais transcrevem o trecho e usam main().
+
+
+%% LC 07: pre-condicoes tabuladas e justificadas.
+\corr{Os valores não determinísticos, porém, não ficam irrestritos. Cada \textit{harness} restringe parte das entradas por pré-condições (\texttt{\_\_ESBMC\_assume}), seja para refletir a faixa que o código de produção de fato recebe, seja para concentrar a busca numa região de interesse. Essas restrições delimitam o alcance de cada veredito e estão tabuladas, com a justificativa de cada uma, na Tabela~\ref{tab:hipoteses-harness}. Pré-condições estreitas demais podem mascarar defeitos; largas demais admitem estados que o driver real rejeita e produzem falsos positivos, como no candidato do contador de FIFO. Por isso, toda violação passa pela conferência contra o código de produção da etapa~(v).}
+
+\begin{table}[!htb]
+\centering
+\caption[Pré-condições dos \textit{harnesses} da primeira campanha]{\corr{Principais pré-condições dos \textit{harnesses} da primeira campanha e sua justificativa}}
+\label{tab:hipoteses-harness}
+\scriptsize
+\begin{tabular}{|>{\raggedright\arraybackslash}p{2.25cm}|>{\raggedright\arraybackslash}p{5.49cm}|>{\raggedright\arraybackslash}p{5.88cm}|}
+\hline
+\textbf{Módulo} & \textbf{Pré-condição (\texttt{\_\_ESBMC\_assume})} & \textbf{Justificativa} \\
+\hline
+\corr{GPS uBlox} & \corr{\texttt{0 < input\_len <= GPS\_DUMP\_DATA\_SIZE + 10}; \texttt{dump\_buffer.len >= GPS\_DUMP\_DATA\_SIZE - 5}} & \corr{tamanho do vetor de entrada do \textit{harness}; estado inicial próximo da fronteira (discutido na Seção~\ref{sec:exemplo-ilustrativo})} \\
+\hline
+\corr{IMU BMI088} & \corr{eixos do acelerômetro e do giroscópio em \texttt{[INT16\_MIN, INT16\_MAX]}; bytes de temperatura e FIFO irrestritos} & \corr{faixa do tipo; não restringe nada além do tipo} \\
+\hline
+\corr{MAVLink} & \corr{\texttt{0 < packet\_len <= BUFFER\_SIZE + 50}} & \corr{admite, de propósito, pacotes maiores que o \textit{buffer} (280 bytes), para exercitar a guarda de capacidade} \\
+\hline
+\corr{Expo RC} & \corr{entrada em $[-1;\,1]$ e expoente em $[0;\,1]$, finitos} & \corr{faixa normalizada do controle remoto e do parâmetro de expo} \\
+\hline
+\corr{RC Update} & \corr{\texttt{min} em $[800;1200]$, \texttt{trim} em $[1400;1600]$, \texttt{max} em $[1800;2200]$, \texttt{min < trim < max}} & \corr{faixas de calibração de canal em microssegundos} \\
+\hline
+\corr{PWM Output} & \corr{saída em $[\texttt{PWM\_MOTOR\_MIN}; \texttt{PWM\_MOTOR\_MAX}]$ no teste nominal; $[-10^4;\,10^4]$ no teste de robustez} & \corr{faixa de motor; teste de robustez com entrada fora da faixa} \\
+\hline
+\corr{EKF2} & \corr{variâncias finitas, não negativas e limitadas por \texttt{VAR\_VEL\_MAX}; \texttt{min\_var <= max\_var}} & \corr{limites das variâncias usados no estimador} \\
+\hline
+\corr{Magnetômetro} & \corr{variâncias finitas, em $[0;\,\texttt{MAX\_VAR\_ALLOWED}]$, com soma positiva; ângulos em $[0;\,\pi]$} & \corr{evita divisão por zero no ganho; faixa de ângulo} \\
+\hline
+\corr{Navigator} & \corr{índices \texttt{<= MAX\_MISSION\_ITEMS}; distância em $[0;\,10^5]$ m; raio de aceitação em $[0{,}1;\,1000]$ m} & \corr{tamanho máximo de missão; faixas físicas plausíveis} \\
+\hline
+\corr{VTOL} & \corr{densidade do ar em $[0{,}1;\,3]$; pesos em $[0{,}1;\,100]$; velocidade de transição em $[5;\,50]$ m/s} & \corr{faixas físicas plausíveis} \\
+\hline
+\corr{Barômetro} & \corr{pressão bruta em $[50000;\,110000]$ Pa; \textit{offsets} limitados; prioridade em $[-200;\,200]$} & \corr{faixa de operação de barômetros; teste de prioridade além da faixa válida} \\
+\hline
+\corr{Battery Monitor} & \corr{SoC em $[0;\,1]$; limiares ordenados; tensão de célula em $[3{,}0;\,4{,}5]$ V; 1 a 12 células} & \corr{faixas de bateria LiPo e de configuração} \\
+\hline
+\end{tabular}
+\end{table}
+
+%% LC: Battery Monitor limitado a 1--12 celulas; distinguido do batmon e reexecutado com 16 celulas (23/11/2026).
+
+
+%% LC 08: citacao Godefroid2005 removida.
+\corr{A restrição de 1 a 12 células vale só para o \textit{harness} do Battery Monitor da primeira campanha. Ela não se aplica ao driver \texttt{batmon} da segunda campanha, analisado à parte e cujo achado envolve configurações de 16 células; portanto, os resultados do Battery Monitor não cobrem os cenários de 15S e 16S da segunda. Para saber se o limite alterava o veredito, a autora reexecutou o \textit{harness} em 23/11/2026 com o limite elevado de 12 para 16 células (ESBMC~8.2.0, Z3, \texttt{--unwind 10 --overflow-check --no-unwinding-assertions}): o resultado foi \textsc{verification successful}, em 190~s. Numa nova execução no mesmo dia, com limite de 900~s e outro experimento rodando em paralelo na mesma máquina, o veredito foi o mesmo, em 278~s; com o limite de 120~s das execuções separadas, as três tentativas ficaram sem veredito (Seção~\ref{sec:resultados-gerais}). A diferença de tempo é compatível com a concorrência por processador e memória, e por isso só o veredito é comparável. O resultado diz respeito ao Battery Monitor, e não ao defeito do \texttt{batmon}, que é de outro módulo.}
+
+%% LC: faixas do PX4 conferidas em params.yaml (8be2590c15); harness reexecutado com as faixas reais em 29/12/2026 (comentário 25): SUCCESSFUL.
+\corr{No RC Update, as faixas do \textit{harness} da primeira campanha são mais estreitas que as declaradas no PX4. O arquivo \texttt{src/modules/rc\_update/params.yaml}, no \textit{commit} \texttt{8be2590c15}, aceita \texttt{RC<n>\_MIN} de 800 a 1500, \texttt{RC<n>\_TRIM} de 800 a 2200 e \texttt{RC<n>\_MAX} de 1500 a 2200, enquanto aquele \textit{harness} usa 800 a 1200, 1400 a 1600 e 1800 a 2200. Por isso, o \textit{harness} foi reexecutado em 29/12/2026 com as faixas do PX4 (ESBMC~8.1.0, solver Boolector): o veredito continuou \textsc{successful}, em 28~s, contra 23~s nas faixas originais. O ESBMC~8.2.0 com Z3 deu o mesmo veredito, em 68~s e 376~s. O resultado sem violação vale, portanto, para toda a faixa configurável pelo usuário, e não só para a Tabela acima.}
+
+
+\corr{Para cada módulo, um arquivo de \textit{harness} centraliza as entradas
+não determinísticas, as pré-condições, as funções de teste e a função de
+entrada.}
+
+\subsection{Etapa~(iii) --- Especificação de Propriedades}
+
+As propriedades verificadas foram organizadas em duas categorias: automáticas e customizadas. As propriedades automáticas são habilitadas por opções de linha de comando do ESBMC e abrangem classes gerais de defeitos, como acessos fora dos limites de vetores e \textit{buffers}, desreferências de ponteiros nulos e \textit{overflows} aritméticos em inteiros~\cite{Cordeiro2012}. Essas verificações dispensam \textit{assertions} específicas para cada módulo e podem ser aplicadas de maneira uniforme, desde que as opções correspondentes estejam habilitadas.
+
+%% LC 09: rastreabilidade atenuada (1.a) e afirmada (2.a).
+As propriedades customizadas capturam requisitos específicos de cada módulo,
+derivados de datasheets de fabricantes e da especificação do protocolo PX4. São
+expressas como assertions inseridas no harness, imediatamente após a chamada às
+funções verificadas. \corr{A rastreabilidade entre cada \textit{assertion} e o
+requisito de origem é registrada na Tabela~\ref{tab:proveniencia}. Nos
+\textit{harnesses} da primeira campanha, os comentários junto às funções de
+teste descrevem a especificação em linguagem natural (por exemplo,
+``ESPECIFICAÇÃO: Converter dados raw de temperatura para Celsius''), mas não
+indicam a seção nem a página do documento. Na segunda campanha, cada
+\textit{harness} anota, no cabeçalho, a origem de cada pré-condição e de cada
+propriedade, com seção e página do documento quando ele existe (por exemplo,
+o manual da RoboClaw, Rev.~6.0, pp.~48--49).}
+
+\subsection{Etapa~(iv) --- Configuração e Execução do ESBMC}
+
+A configuração do ESBMC depende, entre outros fatores, do limite de desenrolamento e do \textit{solver} SMT selecionado. O parâmetro \texttt{--unwind} determina quantas iterações de cada laço serão exploradas. Limites menores reduzem o custo da análise, mas podem deixar de alcançar defeitos que ocorram em iterações posteriores. Já a opção \texttt{--default-solver} seleciona o \textit{solver} utilizado e pode afetar tanto o tempo de execução quanto a obtenção de um resultado dentro do tempo-limite. Nesta pesquisa, o Z3 não produziu um veredito dentro do \textit{timeout} nos testes indicados para GPS, MAVLink e EKF2 com \texttt{--unwind 10}; por esse motivo, o Boolector foi adotado nas execuções correspondentes da primeira campanha (Seção~\ref{sec:ameacas-validade}). Como a primeira campanha rodou sem \textit{unwinding assertions}, um resultado \textsc{verification successful} significa ausência de violação até o limite $k$, e não demonstração de que a propriedade vale para todos os comportamentos possíveis.
+
+%% LC: limite de cada experimento reunido na Tabela tab:timeouts, a partir dos scripts e cabecalhos dos logs.
+\corr{O tempo-limite variou conforme o experimento. A Tabela~\ref{tab:timeouts} reúne o limite de cada um, tal como consta nos \textit{scripts} e nos cabeçalhos dos logs.}
+
+\begin{table}[!htb]
+\centering
+\caption{\corr{Tempo-limite de cada experimento}}
+\label{tab:timeouts}
+\footnotesize
+\begin{tabular}{|>{\raggedright\arraybackslash}p{5.0cm}|>{\raggedright\arraybackslash}p{2.8cm}|>{\raggedright\arraybackslash}p{5.6cm}|}
+\hline
+\textbf{Experimento} & \textbf{Ferramenta} & \textbf{Tempo-limite} \\
+\hline
+\corr{Primeira campanha (Tabela~\ref{tab:resultados}, medianas de três execuções)} & \corr{ESBMC~8.1.0} & \corr{\texttt{--timeout 120s}} \\
+\hline
+\corr{Comparação de versões do ESBMC (8.1.0 e 8.5.0)} & \corr{ESBMC} & \corr{\texttt{--timeout 120s}; o GPS foi refeito com \texttt{600s}} \\
+\hline
+\corr{Z3 \textit{versus} Boolector (GPS, MAVLink, EKF2)} & \corr{ESBMC~8.1.0} & \corr{300~s} \\
+\hline
+\corr{Reexecução com asserções de desenrolamento ligadas} & \corr{ESBMC~8.1.0} & \corr{\texttt{--timeout 600s}, com limite externo de 30~min por módulo} \\
+\hline
+\corr{Validação cruzada do GPS (\texttt{--unwind 10})} & \corr{CBMC~5.95.1} & \corr{30~min (não terminou)} \\
+\hline
+\corr{Segunda campanha: candidatos adicionais} & \corr{ESBMC~8.1.0, CBMC~5.95.1} & \corr{120~s (\texttt{externalChecks}, \texttt{ft7}, \texttt{IridiumSBD}, \texttt{bst}); 300~s (\texttt{MicroStrain}); 600~s (\texttt{logger}); nas demais, sem \texttt{--timeout} próprio, sob o limite externo de 60~min do roteiro} \\
+\hline
+\corr{Segunda campanha: RoboClaw e \texttt{batmon}} & \corr{ESBMC, CBMC} & \corr{limite de tempo não registrado nos logs} \\
+\hline
+\end{tabular}
+\end{table}
+
+%% LC 10: bit-blasting de ponto flutuante do ESBMC.
+\corr{Como o Boolector não suporta a teoria de ponto flutuante do padrão
+SMT-LIB, o ESBMC codifica as operações IEEE-754 de precisão simples e dupla como
+operações sobre vetores de bits (\textit{bit-blasting} de ponto flutuante),
+preservando a semântica de arredondamento, os valores especiais (NaN, infinitos)
+e os números subnormais; com solvers que suportam essa teoria, como o Z3, a
+codificação pode usá-la diretamente~\cite{Gadelha2020}. Essa codificação
+precisa é essencial para os módulos de sensores e de estimação, que usam
+aritmética de ponto flutuante.}
+
+A configuração é iterativa: parte-se de parâmetros padrão e ajusta-se conforme
+os resultados. Uma violação de asserção de desenrolamento (\textit{unwinding
+assertion}) indica que o limite atual é insuficiente para cobrir os laços do
+módulo, exigindo aumento do parâmetro \texttt{--unwind}, como mostra o teste de 12/10/2026 com o MAVLink: com as asserções
+ligadas e $k = 10$, falha a asserção de desenrolamento do laço do \texttt{memcpy}; com
+$k = 300$, o mesmo \textit{harness} é verificado com sucesso. A fase exploratória em que
+o valor 300 foi adotado não foi registrada, e esse teste é a evidência documentada. Quando as funções da biblioteca matemática
+tornam o modelo intratável, a opção \texttt{--no-library} desativa a biblioteca C
+abstrata do ESBMC: funções como \texttt{sinf} e \texttt{sqrtf} passam a
+retornar valores não determinísticos, uma sobreaproximação que não deixa escapar
+violações das demais verificações, mas deixa de verificar as propriedades
+internas à biblioteca --- caso do VTOL~\cite{ESBMC_GitHub}.
+
+%% LC: insuficiencia de k no MAVLink explicada pelo teste de 12/10/2026 (k=10 falha a unwinding assertion do memcpy; k=300 verifica); a fase exploratoria nao foi registrada e isso e declarado.
+\subsection{Etapa~(v) --- Análise de Contraexemplos e Conferência contra o Código de Produção}
+
+Quando o ESBMC reporta uma violação, o contraexemplo gerado
+apresenta valores concretos de entrada que conduzem ao estado de falha.
+\revisao{A análise começa pela leitura do traço: identifica-se qual propriedade foi
+violada, em que linha, e qual atribuição de valores conduziu ao estado. Nessa
+etapa o contraexemplo ainda é um \textbf{candidato}, na acepção fixada no
+Capítulo~\ref{cap:introducao} --- não há, até aqui, evidência de que o estado
+seja alcançável fora do ambiente de verificação.}
+
+\revisao{A classificação e a avaliação de impacto ocorrem depois, com base nas
+consequências da falha no contexto de voo. Um \textit{overflow} aritmético em
+variável de controle de atitude tem impacto distinto de uma violação de asserção
+em caminho inalcançável em condições normais. Essa triagem guia quais resultados
+seguem para as etapas seguintes e com qual prioridade.}
+
+\paragraph{Conferência contra o código de produção.}
+\label{subsec:etapa-replay}
+
+\revisao{Esta conferência permite avaliar se o candidato é um defeito reproduzido no código de produção ou se decorre de limitações do modelo de verificação. A análise também considera os casos em que a propriedade especificada é contestada pelos mantenedores e aqueles em que a violação resulta de uma limitação da própria ferramenta. Essa classificação sustenta a distinção que organiza os resultados deste trabalho: um contraexemplo é sempre válido \emph{para o modelo codificado}, e sua relevância para o código de produção depende de a violação persistir quando o \textit{harness} sai de cena e o código de produção entra em seu lugar, e de a propriedade ser adequada.}
+Ela pode ser feita de duas formas: por \textit{replay} ou por leitura do
+código de produção.
+
+%% LC 11: protocolo reescrito pelo que foi executado na
+%% segunda campanha (candidatos extras, RoboClaw e batmon).
+\corr{No \textit{replay}, o arquivo-fonte \emph{original} do driver é compilado
+com um compilador comum --- g++~13.3.0, com \texttt{-std=c++17 -O0} --- junto com
+\textit{stubs} determinísticos que substituem o \textit{hardware} e injetam os
+valores exatos do contraexemplo: a UART simulada registra cada pacote enviado e
+devolve as respostas escolhidas pelo programa de \textit{replay}. O programa é
+executado, sob os sanitizadores de endereço (ASan) e de comportamento indefinido
+(UBSan), e registra o efeito observável do caminho do contraexemplo, como o byte
+efetivamente enviado ao atuador ou o acesso a um índice fora dos limites. Os sanitizadores detectam acessos de memória e comportamento indefinido, mas não uma saída fora da faixa definida por um protocolo; nesses casos, como o byte 130 do RoboClaw, o efeito é lido no registro da UART simulada e comparado com a faixa que a documentação do dispositivo define como válida. O \textit{replay} executa a função do driver com \textit{stubs} determinísticos, e não o autopiloto completo em condições de voo.}
+
+\corr{O critério de decisão tem três desfechos, e não dois. Se a execução do código original reproduz o efeito previsto pelo contraexemplo --- por exemplo, um byte fora da faixa especificada no pacote enviado ---, o candidato é classificado como \textbf{defeito reproduzido no código de produção}, e só passa a \textbf{defeito confirmado} quando os mantenedores o reconhecem. Se não reproduz, investiga-se a razão: se o \textit{harness} omitiu uma guarda do código de produção, ou se a pré-condição do \textit{harness} admite um estado inicial que o código real nunca alcança, o candidato é \textbf{falso positivo de modelagem}; e se a violação decorre de uma interpretação da documentação que os mantenedores não aceitam como requisito, é \textbf{especificação disputada}. Duas verificações de sanidade acompanham o
+\textit{replay}: confirmar que a execução alcança a função analisada, e não
+termina antes, no código de preparação; e confirmar que o cenário crítico é
+derivado da entrada injetada, e não fixado por atribuição direta no programa de
+\textit{replay} --- caso em que se estaria demonstrando aritmética, e não
+alcançabilidade.}
+
+%% LC: criterio da etapa (v) reescrito com os tres desfechos (defeito reproduzido, falso positivo de modelagem, especificacao disputada), alinhado a caixa de classificacao da Introducao.
+Nos três contraexemplos da primeira campanha, a conferência foi
+feita por leitura do código de produção: o candidato do contador de FIFO foi
+refutado pela inspeção do driver do BMI088, e a inalcançabilidade do estado
+violador do GPS veio da revisão do mantenedor e da análise do código-fonte,
+depois verificada por prova indutiva (Seção~\ref{subsec:gps-inducao}).
+\corr{Na segunda campanha, o \textit{replay} com sanitizadores foi executado para
+os candidatos alcançáveis dos oito módulos adicionais, do driver da RoboClaw e do
+batmon (Seção~\ref{sec:segunda-campanha}); os programas de \textit{replay} e seus
+registros estão no repositório do trabalho (\texttt{candidatos\_extras\_v5/},
+\texttt{testes\_hardware/roboclaw/} e \texttt{novo\_achado\_batmon/}). Os ensaios em bancada são descritos na Seção~\ref{subsec:validacao-bancada}, e as Figuras~\ref{fig:bancada} e~\ref{fig:qgc} mostram a montagem usada nos do RoboClaw e do FT7 e a placa conectada ao QGroundControl. Registra-se,
+como limitação, que o \textit{replay} executável não foi aplicado aos candidatos
+do contador de FIFO e do GPS da primeira campanha, cuja conferência se deu apenas
+por leitura do código de produção; essa diferença de procedimento é retomada nas
+ameaças à validade (Seção~\ref{sec:ameacas-validade}).}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.42\linewidth]{figuras/montagem}
+\caption{\corr{Montagem dos ensaios em bancada: Pixhawk~6X~RT com o ESP32 ligado à porta TELEM2.}}
+\label{fig:bancada}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.6\linewidth]{figuras/qground}
+\caption{\corr{Tela de configuração do QGroundControl com a placa conectada: bússolas, giroscópio e acelerômetro no estado \textit{Ready}.}}
+\label{fig:qgc}
+\end{figure}
+
+\subsection{Etapa~(vi) --- Reporte \corr{à} Comunidade PX4}
+
+%% LC 12: desfecho de cada reporte e momento do reporte.
+\corr{Os candidatos que sobrevivem à conferência são reportados como
+\textit{issues} no repositório oficial do PX4 no GitHub, acompanhados de:
+descrição do achado, contraexemplo com valores concretos, trecho de código
+afetado, referência ao documento que define o comportamento esperado e, quando
+houver, proposta de correção. Esse formato permite aos mantenedores reproduzir o
+problema sem acesso ao ambiente de verificação~\cite{PX4_GitHub}.}
+
+\corr{O reporte não garante aceitação --- e, nesta pesquisa, os da primeira
+campanha não foram aceitos como defeitos. A observação de temperatura do BMI088
+(\textit{Issue}~\#26865) foi recusada pelos mantenedores, que não reconheceram a
+faixa operacional do \textit{datasheet} como restrição de software
+(Seção~\ref{subsec:imu-temperatura}); o PR~\#27575, que tratava da temperatura e
+do FIFO, também não foi aceito; e a guarda proposta para o GPS
+(\textit{Issue}~\#26866, PR~\#27576) foi enquadrada pelo mantenedor como
+endurecimento defensivo, depois que a revisão mostrou o estado violador
+inalcançável no driver de produção. A revisão pela comunidade é, assim, a única
+etapa capaz de elevar um achado à condição de defeito confirmado, e também a que
+pode recusá-lo.}
+
+\corr{O momento do reporte pesou nesses desfechos. Para o GPS e para o contador
+de FIFO, a \textit{issue} foi aberta antes da conferência contra o código de
+produção, pedindo a própria triagem; a conferência veio depois, e no caso do FIFO
+rebaixou o candidato a falso positivo. A lição incorporada à segunda campanha foi
+reportar apenas depois da conferência, do \textit{replay}, da consulta à
+especificação com página citada e da verificação de que o código ainda é o mesmo
+na branch principal e de que não há \textit{issue} aberta sobre o assunto. Em
+coerência com essa lição e com a orientação da pesquisa, nenhum achado da segunda
+campanha foi reportado sem a prévia revisão do orientador. No caso do RoboClaw,
+em que o driver havia sido reescrito na branch principal, o relato indicou
+explicitamente o ramo de \textit{release} em que o código analisado permanece
+(Seção~\ref{subsec:2c-roboclaw}).}
+
+\subsection{Etapa~(vii) --- \revisao{Validação Cruzada com Verificador Independente} e Verificação de \textit{Patch}}
+\label{subsec:etapa-validacao-cruzada}
+
+\revisao{Os candidatos são submetidos a um segundo
+verificador, o CBMC~5.95.1~\cite{Kroening2014}, sobre o mesmo módulo e com opções
+correspondentes, cujas diferenças estão na Tabela~\ref{tab:equivalencia-opcoes}. O objetivo é distinguir defeito de artefato de \textit{toolchain}:
+se apenas um dos verificadores reporta a violação, a hipótese de artefato ganha
+força; se ambos reportam, ela perde.}
+
+\revisao{Cabe uma ressalva de escopo, aplicada de forma sistemática no
+Capítulo~\ref{cap:experimentos}: a concordância entre dois verificadores sobre o
+mesmo \textit{harness} corrobora a codificação do problema, e não a
+alcançabilidade do estado no driver de produção. Os dois partem da mesma
+abstração e das mesmas pré-condições. Acresce que os verificadores podem
+classificar o mesmo defeito sob propriedades formais distintas, conforme tratem a
+conversão entre tipos com e sem sinal --- o que é informação adicional, e não
+contradição.} \corr{Na segunda campanha, a comparação foi estendida a todos os
+\textit{harnesses}, e não apenas aos candidatos, para medir também a
+aplicabilidade de cada ferramenta ao código do PX4
+(Seção~\ref{subsec:2c-protocolo}).}
+
+Quando uma correção é proposta, o mesmo \textit{harness} é reverificado com
+o \textit{patch} aplicado, nas mesmas pré-condições: sem o \textit{patch}, a
+violação deve aparecer; com ele, deve desaparecer. A comparação só isola o efeito
+da guarda se as pré-condições forem as mesmas nos dois casos
+(Seção~\ref{subsec:patch-gps}).
+
+%% LC 13: etapa renomeada; reproducao so com CBMC.
+\subsection{Etapa~(viii) --- \corr{Reprodução em Outro Autopiloto e Integração Contínua}}
+\label{subsec:etapa-ardupilot-ci}
+
+Quando a lógica de um achado tem equivalente em outro autopiloto, ele é
+conferido também lá. \corr{Na primeira campanha, essa reprodução foi feita
+apenas com o CBMC~5.95.1, e não com o ESBMC; trata-se, portanto, de uma
+reprodução da observação em outro código, e não de uma verificação completa do
+outro autopiloto.} A observação de temperatura do BMI088 foi reproduzida
+no driver equivalente do ArduPilot~\cite{ArduPilot}
+(\texttt{AP\_InertialSensor\_BMI088.cpp}, linhas 383--385; \textit{Issue}
+\#33272), onde um mantenedor encerrou a \textit{issue} citando a faixa de
+medição de $-104$ a $150\,^{\circ}$C do \textit{datasheet}. A reprodução serve
+apenas como verificação de consistência: os dois projetos recusaram a
+observação.
+\corr{A repetição dessa reprodução com o ESBMC~8.5, para que a etapa empregasse
+as duas ferramentas também no ArduPilot, fica como refinamento futuro; como
+executada, a reprodução usou somente o CBMC.}
+
+%% LC 14: workflow lido no fork (esbmc-verify.yml).
+%% Observacao de fidelidade: o workflow instala e roda o CBMC (nao o ESBMC) sobre
+%% versoes reduzidas dos harnesses do IMU e do GPS -- descrito como smoke check.
+%% So o tempo medido de uma rodada permanece pendente (aba Actions).
+\corr{Por fim, um \textit{workflow} do GitHub Actions
+(\texttt{esbmc-verify.yml}), em um \textit{fork} do PX4
+(\url{https://github.com/marcela2881/PX4-Autopilot}), executa a cada
+\textit{push} e \textit{pull request} para a \textit{branch} \texttt{main} uma
+verificação de fumaça (\textit{smoke check}) com o CBMC, em \textit{runner}
+\texttt{ubuntu-latest}, sobre versões reduzidas dos \textit{harnesses} do IMU
+BMI088 e do GPS uBlox (\texttt{--unwind 10}, com checagem de \textit{overflow}
+com e sem sinal e de limites). O \textit{workflow} é uma prova de conceito de integração contínua, e não uma salvaguarda contra regressões: ele analisa cópias dos \textit{harnesses} coladas no próprio YAML, de modo que alterar o driver do PX4 não altera o resultado, e foi executado uma única vez, em 1/6/2026, falhando antes da verificação porque usa a ação \texttt{upload-artifact@v3}, descontinuada. Emprega o CBMC, e não o ESBMC, por ser mais simples de instalar no ambiente de integração contínua. Tornar o fluxo realmente automático exigiria atualizar a ação e compilar o arquivo real do driver; isso fica como trabalho futuro.}
+
+%% LC: workflow reclassificado como prova de conceito, com a execução única de 1/6/2026 e a falha declaradas; 'salvaguarda contra regressões' retirado.
+
+
+\section{Exemplo Ilustrativo: GPS uBlox}
+\label{sec:exemplo-ilustrativo}
+
+A Listagem~\ref{lst:exemplo-harness-gps} apresenta o fragmento central do harness construído para o GPS uBlox, destacando os elementos essenciais da metodologia: a declaração da entrada não determinística (\revisao{\texttt{nondet\_size\_t()}}), a \textit{assumption} que restringe o domínio (\texttt{\_\_ESBMC\_assume}) e a \textit{assertion} que expressa a propriedade de segurança verificada. O código completo de todos os harnesses e os logs de execução do ESBMC estão disponíveis em \url{https://github.com/marcela2881/dissertacao-px4-esbmc}.
+
+\begin{lstlisting}[
+  caption={\revisao{Fragmento do harness de verificação do GPS uBlox, função \texttt{test\_gps\_real\_bit\_operation}, transcrito de \texttt{test\_gps\_driver.cpp}.}},
+  label={lst:exemplo-harness-gps},
+  numbers=left,
+  frame=single,
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  language=C]
+// Entrada simbolica - o solver escolhe o valor
+size_t input_len = nondet_size_t();
+
+// Restricao do dominio: o buffer de entrada tem
+// GPS_DUMP_DATA_SIZE + 10 = 210 bytes
+__ESBMC_assume(input_len > 0 && input_len <= GPS_DUMP_DATA_SIZE + 10);
+
+uint8_t input_data[GPS_DUMP_DATA_SIZE + 10];
+gps_dump_s dump_buffer;
+
+// Estado inicial do buffer, proximo da fronteira
+dump_buffer.len = nondet_uint8();
+__ESBMC_assume(dump_buffer.len >= GPS_DUMP_DATA_SIZE - 5);
+
+// Execucao da transcricao adaptada de dumpGpsData() sobre a entrada
+// simbolica (capacidade 200 no harness; 79 no PX4)
+dumpGpsData(input_data, input_len, gps_dump_comm_mode_t::Full,
+            /* msg_to_gps_device = */ true,
+            &dump_buffer, gps_dump_comm_mode_t::Full);
+
+// Propriedade de seguranca: o comprimento acumulado nao deve
+// ultrapassar GPS_DUMP_DATA_SIZE, considerado o bit 7 de sinalizacao
+assert(dump_buffer.len == 0 ||
+       dump_buffer.len <= GPS_DUMP_DATA_SIZE ||
+       (dump_buffer.len & 0x7F) <= GPS_DUMP_DATA_SIZE);
+\end{lstlisting}
+
+%% LC: comentario da listagem corrigido; trata-se de transcricao adaptada, com capacidade 200 (harness) e 79 (PX4).
+\revisao{As duas pré-condições delimitam o espaço de entradas e, com ele, o alcance
+do veredito. A primeira restringe \texttt{input\_len} ao tamanho do vetor de
+entrada declarado no próprio \textit{harness}, $210$ bytes, evitando que o
+verificador reporte acessos fora dos limites do vetor de teste em vez do defeito
+sob investigação. A segunda posiciona \texttt{dump\_buffer.len} a no máximo cinco
+unidades da fronteira de $200$ bytes, concentrando a busca na vizinhança em que a
+subtração sem sinal pode dar a volta. Trata-se de decisão de modelagem que
+restringe a busca: violações que exigissem estados iniciais distantes da
+fronteira não seriam alcançadas por este \textit{harness}.}
+
+\corr{Os limites desse \textit{harness} --- a \textit{assertion} final, que é uma tautologia, as diferenças em relação ao driver de produção e o reexame com propriedade não tautológica --- são discutidos na Seção~\ref{subsec:gps-limites-harness}, junto ao estudo de caso.}
+
+Para concretizar a aplicação da metodologia, esta seção percorre \revisao{as oito etapas} tendo o driver GPS uBlox como objeto. O driver tem \revisao{$1.712$ linhas de código} (o \textit{harness} correspondente tem 294) e interpreta as mensagens do protocolo UBX recebidas pela UART, atualizando as estruturas de posição e velocidade que o estimador EKF2 consome.
+
+\textbf{Seleção.} O GPS uBlox entrou na primeira rodada por ocupar uma posição crítica na cadeia de navegação: coordenadas corrompidas podem comprometer o Return-to-Launch e outras funções de \textit{failsafe} que dependem de posição absoluta~\cite{Wanner2024}.
+
+\textbf{Instrumentação.} \corr{Os bytes que o driver receberia da UART foram declarados como valores não determinísticos na função de teste e passados ao trecho transcrito do driver}, o que simula tanto pacotes UBX bem formados quanto dados corrompidos ou truncados. A função \texttt{dumpGpsData()}, que copia os pacotes recebidos para um buffer de diagnóstico, entrou no \textit{harness} porque sua verificação de espaço disponível faz aritmética com tipos sem sinal.
+
+\textbf{Propriedades.} Além das verificações automáticas de segurança de memória, especificou-se a propriedade~\eqref{eq:prop_gps}: depois de qualquer escrita, o comprimento do buffer de diagnóstico não deve superar \texttt{GPS\_DUMP\_DATA\_SIZE} (200 bytes no \textit{harness}; no driver de produção, o registro tem 79 bytes).
+
+\textbf{Execução.} A verificação foi executada com Boolector 3.2.4,
+\texttt{--unwind 10} e \texttt{--overflow-check}, \revisao{concluindo em $64{,}9$
+segundos, como mediana de três execuções no servidor descrito na
+Seção~\ref{sec:config-experimental}}.
+
+\textbf{Análise.} \revisao{O ESBMC parou na primeira violação, um \textit{underflow} aritmético. Quando \texttt{dump\_data->len} supera 200, a subtração \texttt{GPS\_DUMP\_DATA\_SIZE - dump\_data->len} (um \texttt{\#define} de valor 200, do tipo \texttt{int}, menos um \texttt{uint8\_t} promovido a \texttt{int}) dá um valor negativo ($200 - 207 = -7$ no contraexemplo). Convertido para \texttt{size\_t}, esse valor vira um número enorme na comparação com \texttt{write\_len}, a guarda de proteção fica sempre falsa e o \texttt{memcpy} seguinte copia sem limite, violando os limites do objeto alocado. O contraexemplo, produzido pela função \texttt{test\_gps\_real\_bit\_operation} (\texttt{test\_choice = 3}), tem \texttt{input\_len = 10} e \texttt{dump\_buffer.len = 207}.}
+\revisao{Esse estado, porém, não ocorre no driver real. No driver de produção (\texttt{gps.cpp}, linha 741), a expressão correspondente é \texttt{sizeof(dump\_data->data) - dump\_data->len}, avaliada em \texttt{size\_t} (sem sinal) sobre um buffer de 79 bytes (\texttt{msg/GpsDump.msg}), e o laço de escrita limita \texttt{write\_len} ao espaço livre e zera \texttt{len} depois de publicar o registro. Foi o que mostraram a revisão do mantenedor no PR~\#27576 e a análise do código de produção, e a inalcançabilidade foi depois verificada formalmente por prova indutiva (Seção~\ref{subsec:gps-inducao}).}
+
+\textbf{Reporte.} O \revisao{achado} foi reportado à comunidade PX4 via Issue
+\#26866\footnote{\url{https://github.com/PX4/PX4-Autopilot/issues/26866}},
+acompanhado do contraexemplo completo, e a correção foi proposta como uma
+guarda no PR~\#27576, que o mantenedor enquadrou como
+endurecimento defensivo~\cite{PX4_GitHub}.
+
+\textbf{Validação cruzada e \textit{patch}.} O CBMC~5.95.1 sinaliza a
+mesma violação apenas com \texttt{--unwind} 2, 3 e 5; com \texttt{--unwind 10},
+não terminou em 30 minutos. Com as mesmas pré-condições, o ESBMC e o CBMC
+acusam a violação sem o \textit{patch} e não a acusam com o \textit{patch} do PR
+nem com a forma sugerida pelo mantenedor (Seção~\ref{subsec:patch-gps}).
+\corr{Na comparação refeita em 19/10/2026 com o ESBMC~8.5.0 e o tempo-limite de
+$600$~s, o ESBMC voltou a encontrar a violação em cerca de $137$~s (mediana de
+três execuções) e o CBMC não terminou dentro do limite
+(Seção~\ref{subsec:2c-protocolo}).}
+
+\textbf{Integração contínua.} O \textit{harness} do GPS roda no
+\textit{workflow} de integração contínua do \textit{fork} a cada \textit{push}
+(Seção~\ref{subsec:etapa-ardupilot-ci}). A etapa de reprodução no ArduPilot não
+se aplica a este achado, já que ela foi feita apenas para a observação de
+temperatura do BMI088.
+
+\section{Seleção dos Módulos para Verificação}
+\label{sec:selecao-modulos}
+
+\revisao{O procedimento de seleção combinou duas etapas de natureza distinta, e convém explicitá-las separadamente. A primeira é o \textbf{levantamento do conjunto candidato}, que não foi algorítmico: os módulos foram indicados pela equipe do projeto SAGRES em reunião, com base na experiência operacional da equipe sobre quais componentes são mais determinantes para missões de sensoriamento remoto em áreas remotas. Trata-se, portanto, de elicitação junto a especialistas do domínio, e não de um estudo sistemático de criticidade --- distinção que se registra aqui para que o leitor possa avaliar o alcance da amostra (Seção~\ref{sec:ameacas-validade}, no Capítulo~\ref{cap:experimentos}).}
+
+\revisao{A segunda etapa é a \textbf{filtragem por critérios objetivos}, essa sim sistematizável e reproduzível, formalizada no Algoritmo~\ref{alg:selecao}.} \revisao{Cada candidato indicado foi submetido pela autora a três verificações sequenciais: leitura do código-fonte, para avaliar a complexidade interna e a superfície de entrada não confiável; leitura da documentação e do datasheet, para identificar requisitos de segurança explícitos; e avaliação da viabilidade técnica de isolamento por meio de \textit{stubs}. Apenas os módulos que atendem aos três critérios são incluídos no conjunto final.}
+
+\begin{algorithm}[H]
+\caption{Procedimento de seleção de módulos críticos do PX4}
+\label{alg:selecao}
+\begin{algorithmic}[1]
+\Require Repositório PX4-Autopilot (ramo main, commit 8be2590c15), datasheets dos componentes e conjunto de candidatos indicado pela equipe SAGRES com base na criticidade operacional
+\Ensure Conjunto $M$ de módulos que atendem aos critérios técnicos de verificação
+\State $M \gets \emptyset$
+\State $\text{candidatos} \gets$ módulos previamente indicados pela equipe SAGRES
+\ForAll{$m \in \text{candidatos}$}
+    \State ler código-fonte de $m$ \Comment{análise da lógica interna}
+    \State $\text{superficie}(m) \gets$ pontos de entrada de dado não confiável em $m$
+    \State ler datasheet e documentação associados a $m$
+    \State $\text{requisitos}(m) \gets$ requisitos de segurança extraídos dos documentos
+    \State $\text{isolavel}(m) \gets$ avaliação da viabilidade de abstração via \textit{stubs}
+    \If{$\text{superficie}(m) \neq \emptyset \,\land\, \text{requisitos}(m) \neq \emptyset \,\land\, \text{isolavel}(m) = \text{verdadeiro}$}
+        \State $M \gets M \cup \{m\}$
+    \EndIf
+\EndFor
+\State \Return $M$
+\end{algorithmic}
+\end{algorithm}
+
+O tamanho do conjunto candidato indicado pela equipe e os eventuais
+descartes em cada critério não foram registrados durante a pesquisa; por isso,
+não se pode afirmar quantos candidatos o filtro eliminou, e a etapa de
+levantamento do conjunto candidato não é inteiramente reproduzível. Registra-se
+essa limitação junto com outra, apontada também no artigo derivado: selecionar
+módulos pela viabilidade de isolamento por \textit{stubs} sub-representa os
+módulos com forte acoplamento ao \textit{hardware} ou ao escalonador, de modo
+que a amostra não é estatisticamente representativa do PX4
+(Seção~\ref{sec:ameacas-validade}).
+
+\corr{Assim, a criticidade operacional foi utilizada na formação do conjunto candidato, por elicitação junto à equipe SAGRES; o Algoritmo~\ref{alg:selecao} formaliza apenas a filtragem técnica posterior. A criticidade não foi convertida em uma pontuação nem aplicada como limiar quantitativo.}
+Aplicado ao PX4 Autopilot (ramo main, commit 8be2590c15), o procedimento resultou em 12 módulos, organizados em três rodadas conforme a Seção~\ref{sec:visao-geral}. Os quatro da primeira rodada foram escolhidos por sua criticidade direta para a segurança de voo: drivers de sensores (IMU BMI088 e GPS uBlox), \corr{comunicação (MAVLink, \textit{buffer} de transmissão)} e controle de entrada (Expo RC). As rodadas seguintes ampliam a cobertura para monitoramento de sistema, navegação e estimação de estado.
+
+%% LC: registro retrospectivo escrito pela autora (30/12/2026): a data da indicacao nao foi anotada.
+A indicação ocorreu nas reuniões semanais da equipe SAGRES. Os módulos indicados são os mesmos doze aqui verificados; a data da reunião em que cada um foi indicado não foi registrada na época, e este parágrafo é um registro retrospectivo, feito pela autora, sem ata que o comprove.
+
+
+%% LC 19: citacao deSorbo2022 removida.
+\corr{Em todos os casos, priorizaram-se componentes cuja falha pode resultar na perda de controle do VANT ou na execução incorreta de missões autônomas.}
+Os resultados quantitativos da verificação de cada módulo \revisao{(veredito, achados e tempo de execução)} são apresentados no Capítulo~\ref{cap:experimentos} (Experimentos e Resultados), juntamente com a discussão dos contraexemplos e das decisões de configuração do ESBMC específicas para cada módulo.
+
+Os primeiros módulos são drivers de sensores. O driver da IMU BMI088 integra acelerômetro e
+giroscópio via SPI~\cite{PX4_Documentation}: lê registradores, converte os dados brutos para
+unidades físicas (m/s² e rad/s), aplica a calibração e lê a temperatura. Dados incorretos da
+IMU propagam-se para a estimação de atitude e podem causar instabilidade de
+voo~\cite{Siddiqi2022}. O driver GPS uBlox interpreta mensagens do
+protocolo UBX via UART~\cite{PX4_Documentation}; falhas no parser podem
+corromper as coordenadas e comprometer funções de \textit{failsafe}, como o Return-to-Launch.
+%% LC 20: renomeado "MAVLink (buffer de transmissao)".
+\corr{O módulo MAVLink implementa o protocolo de comunicação entre o autopiloto
+e a estação de controle~\cite{Ficco2022, Hamza2024}. O \textit{harness} deste
+trabalho não verifica o \textit{parser} de mensagens recebidas, e sim o
+\textit{buffer} de transmissão (\texttt{send\_bytes}, em
+\texttt{src/modules/mavlink/mavlink\_main.cpp}): o preenchimento não deve exceder
+o tamanho máximo de pacote. Por isso, o módulo é referido neste texto como
+``MAVLink (\textit{buffer} de transmissão)''.}
+%% LC 21: citacao trocada pelo arquivo-fonte.
+\corr{O módulo Expo implementa a curva exponencial aplicada aos comandos do
+controle remoto, com aritmética de ponto flutuante; a função verificada é
+\texttt{math::expo()}, definida em
+\texttt{src/lib/mathlib/math/Functions.hpp} no commit \texttt{8be2590c15}.}
+A Figura~\ref{fig:px4-modular} mostra a organização modular do PX4 em que
+esses módulos se inserem.
+
+\begin{figure}[htb]
+    \centering
+    \resizebox{\textwidth}{!}{%
+    \begin{tikzpicture}[
+      font=\linespread{1}\footnotesize, >={Stealth[length=2mm]},
+      ver/.style={draw=palEdgeDark, fill=palStrong, very thick, rounded corners=2pt,
+        align=center, text width=3.2cm, minimum height=9mm},
+      nver/.style={draw=palEdge, fill=palPaper, rounded corners=2pt, align=center,
+        text width=3.2cm, minimum height=9mm},
+      bus/.style={draw=palEdgeDark, very thick, fill=palFill, rounded corners=3pt, align=center,
+        text width=2.6cm, minimum height=3.6cm},
+      tit/.style={font=\small\bfseries}]
+      \node[bus] (u) {\textbf{uORB}\\(barramento de mensagens\\\textit{publish--subscribe})};
+      \node[ver, left=22mm of u, yshift=24mm] (imu) {\textbf{IMU BMI088}};
+      \node[ver, below=3mm of imu] (gps) {\textbf{GPS uBlox}};
+      \node[ver, below=3mm of gps] (mag) {\textbf{Magnetômetro}\\e \textbf{Barômetro}};
+      \node[ver, below=3mm of mag] (rc) {\textbf{RC Update}\\e \textbf{Expo RC}};
+      \node[ver, below=3mm of rc] (bat) {\textbf{Battery Monitor}};
+      \node[tit, above=3mm of imu] {Publicadores};
+      \node[ver, right=22mm of u, yshift=24mm] (ekf) {\textbf{EKF2}\\(covariância)};
+      \node[ver, below=3mm of ekf] (nav) {\textbf{Navigator/Mission}};
+      \node[nver, below=3mm of nav] (ctl) {Controle de posição\\e de atitude};
+      \node[ver, below=3mm of ctl] (vtol) {\textbf{VTOL}};
+      \node[ver, below=3mm of vtol] (pwm) {\textbf{PWM Output}};
+      \node[tit, above=3mm of ekf] {Assinantes};
+      \foreach \n in {imu,gps,mag,rc,bat} \draw[->] (\n.east) -- (u.west);
+      \foreach \n in {ekf,nav,ctl,vtol,pwm} \draw[->] (u.east) -- (\n.west);
+      \node[ver, below=10mm of u, text width=3.6cm] (mav) {\textbf{MAVLink}\\(enlace com a estação de solo)};
+      \draw[<->] (u.south) -- (mav.north);
+      \node[left=1mm of u.north west, anchor=south east, font=\scriptsize\itshape] {\texttt{orb\_publish()}};
+      \node[right=1mm of u.north east, anchor=south west, font=\scriptsize\itshape] {\texttt{orb\_copy()}};
+      \node[ver, text width=4mm, minimum height=4mm, below=6mm of mav.south west, xshift=-52mm, anchor=north west] (l1) {};
+      \node[right=1mm of l1, anchor=west, font=\scriptsize] (t1) {módulo verificado neste trabalho (12 módulos)};
+      \node[nver, text width=4mm, minimum height=4mm, right=6mm of t1] (l2) {};
+      \node[right=1mm of l2, anchor=west, font=\scriptsize] {módulo não verificado};
+    \end{tikzpicture}}
+    \caption[Organização modular do PX4 Autopilot]{Organização modular do PX4 Autopilot, com destaque para os doze módulos da primeira campanha. Elaborado pela autora com base em~\cite{PX4_Documentation}.}
+    \label{fig:px4-modular}
+\end{figure}
+
+\section{Instrumentação e Preparação do Código}
+\label{sec:instrumentacao}
+
+Verificar firmware embarcado esbarra nas dependências de \textit{hardware}. O PX4 usa intensamente a HAL do NuttX e as bibliotecas de comunicação I2C, SPI e UART~\cite{PX4_Documentation}, e executar o verificador sobre o código original falharia na compilação, porque essas dependências não existem no ambiente de verificação.
+
+%% LC 22: explicacao de nao determinismo removida daqui.
+\corr{A Etapa~(ii) descreveu como essas dependências são abstraídas por valores
+não determinísticos. Esta seção mostra como isso aparece nos \textit{harnesses}
+da primeira campanha; a instrumentação da segunda campanha, com \textit{stubs}
+de fato, é descrita na Seção~\ref{sec:segunda-campanha}.}
+
+Nos \textit{harnesses} depositados, a abstração da E/S de
+\textit{hardware} fica na própria função de teste: os bytes que o driver leria do
+barramento (SPI, I2C ou UART) são declarados como valores não determinísticos e
+passados diretamente ao trecho do driver sob verificação. A
+Listagem~\ref{lst:stub_i2c} mostra a função \texttt{updateTemperature()} como
+transcrita no \textit{harness} do IMU, e a Listagem~\ref{lst:main_imu}, a função
+de teste que a exercita.
+
+\begin{lstlisting}[
+  caption={Função \texttt{updateTemperature()} transcrita no \textit{harness} do IMU BMI088 (\texttt{test\_bmi088\_imu.cpp}, comentários omitidos)},
+  label={lst:stub_i2c},
+  numbers=left,
+  frame=single,
+  language=C,
+  breaklines=true,
+  basicstyle=\ttfamily\small]
+float updateTemperature(uint8_t temp_msb, uint8_t temp_lsb) {
+    uint16_t Temp_uint11 = (temp_msb * 8) + (temp_lsb / 32);
+    int16_t Temp_int11 = 0;
+
+    if (Temp_uint11 > 1023) {
+        Temp_int11 = Temp_uint11 - 2048;
+    } else {
+        Temp_int11 = Temp_uint11;
+    }
+
+    float temperature = (Temp_int11 * 0.125f) + 23.0f;
+    return temperature;
+}
+\end{lstlisting}
+
+\begin{lstlisting}[
+  caption={Função de teste da temperatura no \textit{harness} do IMU BMI088 (\texttt{test\_bmi088\_imu.cpp}, comentários omitidos)},
+  label={lst:main_imu},
+  numbers=left,
+  frame=single,
+  language=C,
+  breaklines=true,
+  basicstyle=\ttfamily\small]
+void test_temperature_calculation() {
+    uint8_t temp_msb = nondet_uint8();
+    uint8_t temp_lsb = nondet_uint8();
+
+    float temperature = updateTemperature(temp_msb, temp_lsb);
+
+    assert(temperature >= -40.0f && temperature <= 85.0f);
+
+    assert(!isnan(temperature));
+    assert(!isinf(temperature));
+}
+\end{lstlisting}
+
+A função da Listagem~\ref{lst:stub_i2c} é uma transcrição do trecho
+correspondente do driver BMI088 do PX4, copiada para dentro do
+\textit{harness}, e não a função compilada a partir do código de produção. É assim
+em todos os \textit{harnesses} \corr{da primeira campanha}: cada um reescreve, como modelo, a lógica do trecho
+correspondente do PX4, que não foi modificado. A proporção de linhas idênticas ao código do PX4 é
+baixa: contaram-se as linhas de código do \textit{harness} (sem comentários e sem linhas em branco, e com pelo menos 12 caracteres) que, descontados os espaços, são iguais a alguma linha de \texttt{src/} no \textit{commit} analisado; linhas adaptadas contam como modelo (Seção~\ref{sec:modulos-verificados}). Isso tem uma consequência que se registra aqui e nas
+ameaças à validade (Seção~\ref{sec:ameacas-validade}): o que se verifica é a
+cópia da lógica, e uma guarda presente no driver e omitida no trecho transcrito
+produz um falso positivo --- exatamente o mecanismo do candidato do contador de
+FIFO (Seção~\ref{subsec:imu-fifo}). É por isso que a conferência contra o código
+de produção, na etapa~(v), é obrigatória. \corr{Essa limitação é a principal
+motivação da segunda campanha.}
+
+\section{Propriedades Verificadas}
+\label{sec:propriedades}
+
+Esta seção detalha as duas categorias de propriedades apresentadas na etapa~(iii): as automáticas, ativadas por \textit{flags} do ESBMC, e as customizadas, escritas como \textit{assertions} nos \textit{harnesses}.
+
+\subsection{Propriedades Automáticas}
+
+O ESBMC verifica automaticamente diversas classes de defeitos quando habilitado
+pelas flags de configuração. Seguindo a formalização de Cordeiro et al.~\cite{Cordeiro2012}, uma propriedade de safety $\phi$ é violada quando existe um estado alcançável $s_i$ tal que $s_i \not\models \phi$. \revisao{Em segurança de memória, o verificador detecta acessos fora dos limites de arranjos e desreferências de ponteiros nulos. Em aritmética inteira, identifica \textit{overflows} e \textit{underflows} de inteiros com sinal. Verifica ainda divisões por zero}~\cite{Cordeiro2012,ESBMC_GitHub}.
+
+A Tabela~\ref{tab:propriedades-automaticas} detalha as principais classes de defeitos verificadas automaticamente pelo ESBMC nesta pesquisa, suas descrições e as \textit{flags} de linha de comando associadas, conforme a documentação da ferramenta~\cite{ESBMC_GitHub}.
+
+\begin{table}[!htb]
+\centering
+\caption{Propriedades automáticas verificadas pelo ESBMC neste trabalho}
+\label{tab:propriedades-automaticas}
+\footnotesize
+\begin{tabular}{|>{\raggedright\arraybackslash}p{2.8cm}|>{\raggedright\arraybackslash}p{6.2cm}|>{\raggedright\arraybackslash}p{4.0cm}|}
+\hline
+\textbf{Classe} & \textbf{Descrição} & \textbf{Flag ESBMC} \\
+\hline
+Acesso fora dos limites & Leitura/escrita em endereços inválidos de arrays e buffers & padrão (\texttt{--no-bounds-check} desliga) \\
+\hline
+Ponteiro nulo & Desreferência de ponteiro igual a \texttt{NULL} & padrão (\texttt{--no-pointer-check} desliga) \\
+\hline
+Overflow aritmético & Operações com inteiros com sinal que excedem a capacidade do tipo & \texttt{--overflow-check} \\
+\hline
+Divisão por zero & Operações de divisão ou módulo com divisor nulo & padrão (\texttt{--no-div-by-zero-check} desliga) \\
+\hline
+\end{tabular}
+
+\footnotesize
+\begin{flushleft}
+\revisao{Acesso fora dos limites, ponteiro nulo e divisão por zero são verificados por padrão pelo ESBMC~8.1, que só oferece opções para desligá-los; a
+verificação de \textit{overflow} aritmético é habilitada explicitamente na
+invocação (Listagem~\ref{lst:comando-esbmc}).}
+\end{flushleft}
+\end{table}
+
+As verificações de deslocamento indefinido (\texttt{--ub-shift-check}), de NaN (\texttt{--nan-check}) e de vazamento de memória
+(\texttt{--memory-leak-check}) não foram habilitadas na invocação da
+Listagem~\ref{lst:comando-esbmc}, como no artigo derivado, e não constam dos \textit{scripts} nem dos registros da segunda campanha. O enunciado de que
+os \textit{harnesses} de dez módulos não apresentam violações vale, portanto, para
+as quatro classes da tabela e para as \textit{assertions} customizadas. NaN e
+infinito são verificados apenas onde o \textit{harness} tem \textit{assertion}
+explícita (\texttt{!isnan}, \texttt{!isinf}), o que ocorre em oito dos doze
+módulos: IMU BMI088, Expo RC, EKF2, magnetômetro, barômetro, bateria, RC Update e
+VTOL.
+
+\revisao{Essas verificações são aplicadas uniformemente a todos os 12 módulos
+analisados, sem necessidade de instrumentação específica por módulo. A flag
+\texttt{--overflow-check} foi habilitada em todas as execuções, dado o uso
+intensivo de aritmética inteira nos drivers de sensores do PX4.}
+Ela não cobre o \textit{wraparound} de inteiros sem sinal, que a norma da
+linguagem define e que só seria sinalizado com \texttt{--unsigned-overflow-check},
+não usada nesta campanha, nem a conversão de um valor negativo para um tipo sem
+sinal. Por isso, o \textit{underflow} do GPS não aparece como
+\textit{overflow} aritmético, e sim como acesso fora dos limites dentro do
+\texttt{memcpy} (Seção~\ref{sec:exemplo-ilustrativo}).
+
+\subsection{Assertions Customizadas}
+
+Além das verificações automáticas, foram adicionadas assertions baseadas em
+especificações de fabricantes e requisitos do PX4~\cite{PX4_Documentation}.
+Formalmente, cada assertion customizada expressa uma propriedade
+$\phi_i$ da forma $\phi_i(s) \equiv \texttt{expr}$, onde \texttt{expr} é uma
+condição booleana sobre o estado $s$ do programa~\cite{Cordeiro2012}.
+
+Cada propriedade customizada é apresentada em três níveis de abstração: (i) \textbf{especificação em linguagem natural}, extraída do datasheet do fabricante ou da documentação do protocolo; (ii) \textbf{formalização}, expressando a propriedade como predicado lógico sobre o estado do programa; e (iii) \textbf{implementação}, por meio de \textit{assertion} inserida no \textit{harness} de verificação.
+
+\textbf{Propriedade 1 --- Faixa operacional de temperatura do BMI088.}
+
+\textit{Especificação em linguagem natural:} conforme o datasheet do fabricante Bosch Sensortec~\cite{Bosch2021}, a temperatura lida do sensor de temperatura integrado ao BMI088 deve estar contida na faixa operacional do componente, definida entre $-40\,^{\circ}$C e $+85\,^{\circ}$C. Adotou-se, como propriedade exploratória, a hipótese de que valores fora dessa faixa indicariam leitura inválida e não deveriam ser usados como entrada para os cálculos de compensação térmica do EKF2; essa hipótese não é um requisito de software comprovado, como se discute a seguir.
+
+\textit{Formalização:}
+
+\begin{equation}
+\phi_{\text{temp}}(s) \equiv -40{,}0 \leq \texttt{temperature}(s) \leq 85{,}0
+\label{eq:prop_temp}
+\end{equation}
+
+\revisao{Registre-se desde já que a passagem de uma faixa operacional de componente
+físico para uma restrição sobre variável de programa é um passo de modelagem
+contestável: o \textit{datasheet} declara em que faixa o sensor opera dentro da
+especificação, e não que o software esteja proibido de representar uma leitura
+fora dela. Foi precisamente esse passo que os mantenedores do PX4 recusaram, e a
+discussão consta da Seção~\ref{subsec:imu-temperatura}. A propriedade é mantida
+aqui como exemplo justamente por isso: ela ilustra a categoria de propriedade
+cuja tradução exige mais cuidado, discutida na
+Seção~\ref{subsec:proveniencia}.} Como a conversão afim do driver não
+limita o valor, qualquer leitura bruta fora da faixa viola $\phi_{\text{temp}}$
+por construção; por isso, como no artigo derivado, $\phi_{\text{temp}}$ é tratada
+não como garantia do \textit{hardware}, mas como uma sonda de cobertura que
+sinaliza a ausência de validação da faixa de entrada no driver.
+
+\textit{Implementação:}
+
+\begin{lstlisting}[
+  numbers=left,
+  frame=single,
+  language=C,
+  basicstyle=\ttfamily\small]
+float temperature = updateTemperature(temp_msb, temp_lsb);
+assert(temperature >= -40.0f && temperature <= 85.0f);
+\end{lstlisting}
+
+\textbf{Propriedade 2 --- Integridade do buffer de diagnóstico do GPS uBlox.}
+
+\textit{Especificação em linguagem natural:} o nível de preenchimento do buffer de diagnóstico usado pela função \texttt{dumpGpsData()} deve permanecer dentro da capacidade do registro. No driver de produção, essa capacidade é \texttt{sizeof(dump\_data->data)}, 79 bytes (\texttt{msg/GpsDump.msg}); no \textit{harness}, ela é modelada pela macro \texttt{GPS\_DUMP\_DATA\_SIZE}, de valor 200, que não existe no código do PX4. Após qualquer operação de escrita no buffer, o comprimento acumulado \texttt{dump\_data.len} não deve exceder esse limite, sob pena de acesso fora dos limites da memória alocada.
+
+\textit{Formalização:}
+
+\begin{equation}
+\phi_{\text{gps}}(s) \equiv \texttt{dump\_data.len}(s) \leq
+\texttt{GPS\_DUMP\_DATA\_SIZE}
+\label{eq:prop_gps}
+\end{equation}
+
+Como \texttt{len} é entrada livre, verificar $\phi_{\text{gps}}$ na entrada da
+função seria trivialmente violado pela própria entrada. A verificação que importa
+é a do acesso no ponto de uso, o \texttt{memcpy}: a violação reportada pelo ESBMC
+é um acesso fora dos limites dentro do \texttt{memcpy} (\textit{dereference
+failure}), e não a \textit{assertion} abaixo, que é a propriedade de mais alto
+nível do \textit{harness}. \corr{Como discutido na
+Seção~\ref{sec:exemplo-ilustrativo}, essa \textit{assertion} é tautológica na
+forma depositada. O resultado do GPS deve ser lido, portanto, a partir da verificação automática de limites e da análise posterior do código de produção, e não a partir dessa \textit{assertion}.}
+
+\textit{Implementação:}
+
+\begin{lstlisting}[
+  numbers=left,
+  frame=single,
+  language=C,
+  basicstyle=\ttfamily\small]
+dumpGpsData(input_data, input_len, gps_dump_comm_mode_t::Full,
+            /* msg_to_gps_device = */ true,
+            &dump_buffer, gps_dump_comm_mode_t::Full);
+assert(dump_buffer.len == 0 ||
+       dump_buffer.len <= GPS_DUMP_DATA_SIZE ||
+       (dump_buffer.len & 0x7F) <= GPS_DUMP_DATA_SIZE);
+\end{lstlisting}
+
+\textbf{\revisao{Propriedade 3 --- Ganho de Kalman no intervalo unitário.}}
+
+\revisao{\textit{Especificação em linguagem natural:} no filtro de Kalman
+implementado pelo módulo de fusão do magnetômetro, o ganho $K$ pondera quanto da
+inovação da medição é incorporado à estimativa.} No \textit{harness}, ele
+é calculado como $K = P/(P + R)$, em que $P$ é a variância do estado e $R$, a da
+observação.  \revisao{Por definição, trata-se de um
+fator de ponderação entre a predição e a observação, e portanto deve permanecer
+no intervalo $[0;\,1]$. Valor fora desse intervalo indica erro numérico na
+atualização da covariância e faz a estimativa divergir da observação em vez de
+convergir para ela.}
+
+\revisao{Diferentemente das duas anteriores, esta propriedade não deriva de
+\textit{datasheet} nem de constante do código-fonte, mas da definição matemática
+do estimador. Por isso, ela não depende da fidelidade entre documento e implementação nem exige traduzir grandeza física em variável de programa. Ainda assim, a prova vale para a função \texttt{compute\_kalman\_gain} escrita no \textit{harness}, e não para o estimador do PX4: depende, portanto, da fidelidade desse modelo ao código de produção.}
+
+%% LC: frase reescrita: a propriedade é bem definida pela matemática do estimador, mas a prova vale para a função escrita no harness e depende da fidelidade do modelo.
+
+
+\revisao{\textit{Formalização:}}
+
+\begin{equation}
+\phi_{\text{kalman}}(s) \equiv 0 \leq K(s) \leq 1
+\label{eq:prop_kalman}
+\end{equation}
+
+\revisao{\textit{Implementação:}}
+
+\begin{lstlisting}[
+  numbers=left,
+  frame=single,
+  language=C,
+  basicstyle=\ttfamily\small]
+float compute_kalman_gain(float state_var, float obs_var)
+{
+    if (state_var + obs_var <= 0.0f) return 0.0f;
+    return state_var / (state_var + obs_var);
+}
+
+float gain = compute_kalman_gain(state_var, obs_var);
+assert(gain >= 0.0f);
+assert(gain <= 1.0f);
+assert(!isnan(gain));
+\end{lstlisting}
+
+As variâncias de entrada são não determinísticas, restritas por
+\textit{assumptions} a valores finitos, não negativos e com soma positiva.
+
+%% LC 24: funcao escrita no harness, modela
+%% VehicleMagnetometer.cpp.
+\corr{A função \texttt{compute\_kalman\_gain} não é código do PX4: ela foi escrita
+no próprio \textit{harness} (\texttt{test\_vehicle\_magnetometer.cpp}) para
+modelar o cálculo do ganho feito em
+\texttt{src/modules/sensors/vehicle\_magnetometer/VehicleMagnetometer.cpp}.
+O veredito desta propriedade vale, portanto, para o modelo escrito no
+\textit{harness}, e não diretamente para o código do PX4. Além disso, com
+$P, R \geq 0$ e soma positiva, $K = P/(P+R) \in [0,1]$ vale por construção, e a
+propriedade não pode falhar. Ela é apresentada como verificação de sanidade do
+modelo, e não como evidência sobre o PX4.}
+
+%% LC: propriedade do ganho de Kalman reapresentada como verificacao de sanidade do modelo, nao como evidencia sobre o PX4.
+No MAVLink, verificou-se que o preenchimento do buffer de transmissão
+nunca excede sua capacidade, de 280 bytes, o tamanho máximo de pacote do
+protocolo, mesmo com pacotes de entrada maiores que ela e após envios
+sucessivos.
+
+\subsection{\revisao{Proveniência das Propriedades}}
+\label{subsec:proveniencia}
+
+\revisao{A rastreabilidade entre cada propriedade verificada e o documento que a
+originou é parte da metodologia: sem ela, não há como um terceiro auditar se a propriedade
+traduz corretamente o requisito, nem como a comunidade avaliar um contraexemplo. A
+Tabela~\ref{tab:proveniencia} registra essa correspondência para todas as propriedades
+customizadas deste trabalho.}
+
+%% LC 25: arquivo-fonte e funcao do harness
+%% acrescentados; numeros de linha do PX4 e pagina do datasheet seguem pendentes.
+%% LC 26: Battery Monitor e Barometer acrescentados.
+\begin{table}[!htb]
+\centering
+\caption[Proveniência das propriedades customizadas (primeira campanha)]{\revisao{Proveniência das propriedades customizadas verificadas} \corr{(primeira campanha)}}
+\label{tab:proveniencia}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{2.5cm}|>{\raggedright\arraybackslash}p{1.7cm}|>{\raggedright\arraybackslash}p{2.0cm}|>{\raggedright\arraybackslash}p{7.8cm}|}
+\hline
+\textbf{Propriedade} & \textbf{Módulo} & \textbf{Origem} & \textbf{Referência exata} \\
+\hline
+Faixa operacional de temperatura & IMU BMI088 & Datasheet do fabricante &
+Bosch Sensortec, BST-BMI088-DS000-19, rev.~1.9~\cite{Bosch2021}; \corr{\textit{harness}: \texttt{test\_temperature\_calculation}} \\
+\hline
+Capacidade do buffer FIFO & IMU BMI088 & Código-fonte do PX4 &
+Constante \texttt{FIFO::SIZE = 1024} em \texttt{Bosch\_BMI088\_\allowbreak Accelerometer\_Registers.hpp}, \corr{l.~152}; \corr{\textit{harness}: \texttt{test\_fifo\_count\_calculation}} \\
+\hline
+Limite do buffer de diagnóstico & GPS uBlox & Código-fonte do PX4 &
+\texttt{sizeof(dump\_data->data)}, 79 bytes, em \texttt{msg/GpsDump.msg}; no \textit{harness}, macro \texttt{GPS\_DUMP\_\allowbreak DATA\_SIZE = 200}; \corr{\texttt{src/drivers/gps/gps.cpp}, l.~741} \\
+\hline
+Capacidade do buffer de transmissão & MAVLink & Especificação de protocolo &
+Tamanho máximo de pacote MAVLink, 280 bytes (\texttt{MAVLINK\_MAX\_\allowbreak PACKET\_LEN})~\cite{PX4_Documentation}; \corr{\texttt{Mavlink::send\_bytes} em \texttt{src/modules/mavlink/mavlink\_main.cpp}, l.~852} \\
+\hline
+Faixa de entrada do rádio & Expo RC, RC Update & Documentação do PX4 &
+Intervalo normalizado $[-1;\,1]$~\cite{PX4_Documentation}; \corr{\texttt{math::expo()} em \texttt{src/lib/mathlib/math/Functions.hpp}, l.~84; \texttt{src/modules/rc\_update/rc\_update.cpp}} \\
+\hline
+Limites de PWM & PWM Output & Documentação do PX4 &
+Faixas de motor e servo~\cite{PX4_Documentation}; \corr{\texttt{src/drivers/pwm\_out/PWMOut.cpp}; constantes \texttt{PWM\_MOTOR\_MIN}/\texttt{PWM\_MOTOR\_MAX} do \textit{harness}} \\
+\hline
+Variância não negativa & EKF2, Magnetômetro & Requisito matemático &
+Propriedade de matriz de covariância; \corr{\texttt{src/modules/ekf2/EKF/covariance.cpp}} \\
+\hline
+Ganho de Kalman em $[0;\,1]$ & Magnetômetro & Requisito matemático &
+Definição do filtro de Kalman; \corr{modelado no \textit{harness} a partir de \texttt{VehicleMagnetometer.cpp}} \\
+\hline
+Índice de missão válido & Navigator & Código-fonte do PX4 &
+Limites de \textit{waypoint}; \corr{\texttt{src/modules/navigator/mission.cpp}} \\
+\hline
+\textit{Thrust} em $[0;\,0{,}9]$ & VTOL & Documentação do PX4 &
+Limite de transição~\cite{PX4_Documentation}; \corr{\texttt{src/modules/vtol\_att\_control/vtol\_type.cpp}} \\
+\hline
+\corr{Fator de escala de tensão em $[1{,}0;\,1{,}3]$; avisos e falhas coerentes com os limiares} & \corr{Battery Monitor} & \corr{Código-fonte do PX4} & \corr{\texttt{src/lib/battery/battery.cpp} (\texttt{determineWarning}, \texttt{determineFaults}, \texttt{computeScale})} \\
+\hline
+\corr{Prioridade em $[0;\,100]$; pressão corrigida finita e em $[30000;\,120000]$ Pa} & \corr{Barômetro} & \corr{Código-fonte do PX4} & \corr{\texttt{src/lib/sensor\_calibration/Barometer.cpp}} \\
+\hline
+\end{tabular}
+\end{table}
+
+As \textit{assertions} de cada linha da tabela estão no
+\textit{harness} do módulo correspondente, no repositório de artefatos, em
+\texttt{resultados/<módulo>/test\_*.cpp}: \texttt{IMU\_BMI088},
+\texttt{GPS}, \texttt{MAVLink}, \texttt{Expo\_RC}, \texttt{RC\_Update},
+\texttt{PWM\_Output}, \texttt{EKF2\_Covariance}, \texttt{Magnetometer},
+\texttt{Navigator\_Mission}, \texttt{VTOL}\corr{, \texttt{Battery\_Monitor} e
+\texttt{Barometer}.}
+
+\corr{No \textit{datasheet} do BMI088 (BST-BMI088-DS000-19, rev.~1.9, janeiro de 2024), a faixa operacional de $-40$ a $+85\,^{\circ}$C está na Seção~1.1, Tabela~1 (parâmetro \textit{Operating Temperature}, $T_A$), p.~7; a conversão do valor lido para graus Celsius, com resolução de $0{,}125\,^{\circ}$C por unidade, está na Seção~5.3.7 (registradores \texttt{0x22}--\texttt{0x23}), p.~28.}
+
+\revisao{A distinção entre as três origens não é apenas documental: ela determina a
+força da conclusão. Propriedades derivadas do \textbf{código-fonte} são as mais seguras, pois
+a constante verificada é a mesma que o compilador usa. Propriedades derivadas da
+\textbf{documentação ou de especificação de protocolo} dependem da fidelidade entre documento
+e implementação. Propriedades derivadas de \textbf{datasheet} são as mais delicadas, porque o
+documento descreve o comportamento do componente físico, e não necessariamente uma restrição
+sobre a variável de software que o representa --- ponto discutido em detalhe na
+Seção~\ref{subsec:imu-temperatura} do Capítulo~\ref{cap:experimentos}.}
+
+\section{Análise de Contraexemplos}
+\label{sec:contraexemplos}
+
+%% LC 27: secao reduzida a escala de classificacao.
+%% LC 28: falha reportada e limite do memcpy.
+\corr{O procedimento de análise foi descrito na etapa~(v)
+(Seção~\ref{subsec:etapa-replay}). Esta seção registra apenas a escala usada
+para classificar os resultados, fixada no Capítulo~\ref{cap:introducao}:}
+\textbf{falso positivo de modelagem}, quando a violação decorre de uma diferença
+entre o modelo e o código de produção, seja por guarda de produção omitida no
+\textit{harness} (o contador de FIFO e o \texttt{bst}), seja por pré-condição do
+\textit{harness} que admite um estado inicial que o código real nunca alcança (o
+GPS e o \texttt{Common}); \textbf{especificação disputada}, quando a violação é real
+no modelo, mas a própria propriedade, derivada do \textit{datasheet}, foi
+contestada pelos mantenedores (a observação de temperatura); e \textbf{defeito
+reproduzido}, quando o efeito previsto foi reproduzido no código real.
+\begin{table}[!htb]
+\centering
+\caption{\corr{Classificação dos desfechos adotada neste trabalho}}
+\label{tab:classificacao-desfechos}
+\footnotesize
+\begin{tabular}{|>{\raggedright\arraybackslash}p{4.2cm}|>{\raggedright\arraybackslash}p{9.4cm}|}
+\hline
+\textbf{Classificação} & \textbf{Significado} \\
+\hline
+\corr{Defeito reproduzido} & \corr{o efeito previsto aparece na execução do código de produção} \\
+\hline
+\corr{Falso positivo de modelagem} & \corr{a violação decorre de diferença entre o modelo e o código real (guarda omitida ou pré-condição ampla)} \\
+\hline
+\corr{Falso positivo da ferramenta} & \corr{o alerta decorre de falha ou limitação do verificador, e não do modelo nem do código; é registrado à parte} \\
+\hline
+\corr{Especificação disputada} & \corr{a violação é real no modelo, mas a propriedade não é reconhecida como requisito pelos mantenedores} \\
+\hline
+\corr{Sem violação (ou sem defeito de memória)} & \corr{nenhuma violação foi encontrada no escopo e no limite $k$ analisados} \\
+\hline
+\end{tabular}
+\end{table}
+
+\corr{No caso do GPS, a falha reportada pelo
+ESBMC não é a violação da \textit{assertion} da propriedade~\eqref{eq:prop_gps},
+e sim a verificação automática de limites dentro do \texttt{memcpy}
+(\textit{dereference failure}), consequência do \textit{underflow} descrito na
+Seção~\ref{sec:exemplo-ilustrativo}.}
+
+\corr{Na segunda campanha, essa mesma escala foi aplicada, com uma distinção
+adicional: um \textbf{falso positivo da ferramenta} decorre do verificador, e não
+do modelo nem do código. Os desfechos da segunda campanha e os valores concretos
+de cada contraexemplo são apresentados no Capítulo~\ref{cap:experimentos} e no
+Apêndice~\ref{apend:contraexemplos}.}
+
+\section[Segunda Campanha]{\corr{Segunda Campanha: Código de Produção, \textit{Replay} e Sanitizadores}}
+\label{sec:segunda-campanha}
+
+\corr{A primeira campanha mostrou a limitação de verificar trechos transcritos:
+o veredito vale para a cópia, e a conclusão sobre o driver depende de uma
+conferência que, nos casos do FIFO e do GPS, inverteu o resultado. A segunda
+campanha foi desenhada para reduzir essa distância. Ela mantém as oito etapas,
+mas endurece a conferência contra o código de produção (etapa~v): cada candidato
+alcançável é submetido a \textit{replay} do \emph{código real} do PX4 sob
+sanitizadores dinâmicos (ASan/UBSan), e a validação cruzada com o CBMC passa a
+cobrir todos os \textit{harnesses}, não apenas os candidatos. Dois achados
+desta campanha foram reportados à comunidade em 12/11/2026, depois da revisão do
+orientador: o do RoboClaw (\textit{Issue}~\#29785) e o do batmon
+(\textit{Issue}~\#29787). Na data de fechamento deste texto, ambos permaneciam sem triagem. A \textit{Issue}~\#29785 recebeu resposta de um contribuidor em 14/11/2026, que não espera levar a refatoração (\textit{backport}) para a versão 1.18 e pediu um novo teste no driver refatorado (PR~\#29473). Para a \#29787, um terceiro abriu um PR de correção (\#30169, de 4/12/2026), ainda aberto e sem revisão formal, o que reforça o achado do \texttt{batmon}.}
+
+%% LC: situação da #29785, #29787 e do PR #30169 atualizada (estado conferido nas páginas públicas em 29/12/2026).
+
+
+%% LC: desfechos por frente movidos para o capítulo de Resultados (Seção~\ref{sec:resultados-segunda-campanha}); aqui ficam o protocolo e a organização.
+
+
+\corr{A campanha reúne dez módulos complementares aos doze da primeira, em três
+frentes: (A)~oito candidatos adicionais em módulos de entrada e de sistema;
+(B)~o driver de saída \textbf{RoboClaw}; e (C)~o driver de bateria
+\textbf{batmon}. As frentes compartilham o protocolo de evidência --- verificação
+com ESBMC e CBMC, \textit{replay} do código real e sanitizadores ---, mas
+diferem no commit e no desfecho, apresentados no capítulo de Resultados
+(Seção~\ref{sec:resultados-segunda-campanha}). Esta seção descreve o protocolo
+comum às três frentes.}
+
+\subsection{\corr{Protocolo de conferência contra o código de produção}}
+\label{subsec:2c-protocolo}
+
+\corr{As três frentes seguem o mesmo protocolo de evidência, que operacionaliza a
+etapa~(v) (Seção~\ref{subsec:etapa-replay}). As entradas do código verificado são
+declaradas não determinísticas e restritas por pré-condições
+(\texttt{\_\_VERIFIER\_assume}, aceita pelo ESBMC e pelo CBMC), com a origem de
+cada pré-condição anotada no cabeçalho do \textit{harness}: um limite de
+parâmetro declarado no \texttt{module.yaml}, o modo como o próprio PX4 chama a
+função, ou uma constante do código. No RoboClaw, por exemplo, a saída recebida do
+\textit{mixer} foi restrita à faixa $[0;\,257]$ porque o \texttt{module.yaml}
+declara \texttt{failsafe: \{min: 0, max: 257\}}; uma pré-condição mais estreita
+teria ocultado o Bug~1.}
+
+\corr{Cada candidato alcançável passa por \textit{replay}: a função \emph{real}
+do PX4 é compilada com um compilador comum (g++) e executada com os valores do
+contraexemplo, sob ASan e UBSan. O critério é o da etapa~(v). Se o código real
+reproduz o efeito previsto (o byte 130 no RoboClaw, o acesso a
+\texttt{voltage\_cell\_v[14]} no batmon, a escrita em \texttt{\_port[128]} no
+MicroStrain), o candidato é defeito reproduzido. Se não reproduz, investiga-se a
+causa: uma guarda de produção que o \textit{harness} omitiu (como no \texttt{bst}) ou uma
+pré-condição ampla demais (como no \texttt{Common}) o tornam falso positivo de modelagem; e uma propriedade que os
+mantenedores não aceitam como requisito o torna especificação disputada. Uma falha do próprio verificador, como o modelo de \texttt{snprintf} do ESBMC no \texttt{logger}, é registrada à parte, como falso positivo da ferramenta, e não conta como desfecho do módulo. Quando há
+correção, o mesmo \textit{harness} é reverificado com o \textit{patch}
+(\texttt{-DCORRECAO}) e deve passar; para os três candidatos corrigidos
+\textit{upstream}, a reverificação usa a correção do próprio PX4
+(\texttt{-DCORRECAO\_UPSTREAM}).}
+
+\corr{O que o \textit{replay} executa varia por módulo. No RoboClaw, ele compila o arquivo do PX4. No \texttt{sumd}, copia a função \texttt{sumd\_decode()} inteira, sem alteração. No \texttt{ft7\_technologies}, copia o corpo do laço de \texttt{collect()} (linhas 158 a 234 do \textit{commit} analisado), sem a publicação uORB e o \textit{checksum}, que não alteram os índices. No \texttt{batmon}, no \texttt{IridiumSBD}, no \texttt{externalChecks} e no \texttt{MicroStrain}, reescreve à mão a lógica do trecho (no \texttt{MicroStrain}, o construtor, com \texttt{math::min} replicado; no \texttt{IridiumSBD}, a função \texttt{write()}, linhas 635 a 690). Portanto, só no RoboClaw a função real é compilada; nos demais, o \textit{replay} reproduz o comportamento do trecho copiado, e a ligação com o código de produção depende da fidelidade da cópia.}
+
+%% LC: descrição por módulo do que o replay executa (RoboClaw compila o arquivo do PX4; sumd e ft7 copiam a função/laço; batmon, IridiumSBD, externalChecks e MicroStrain usam trechos transcritos).
+
+
+\corr{A validação cruzada com o CBMC foi estendida a todos os \textit{harnesses},
+com as opções mapeadas para os equivalentes mais próximos
+(Tabela~\ref{tab:equivalencia-opcoes}). Divergências entre as ferramentas são
+registradas como resultado da comparação: elas vêm de modelagem de biblioteca
+(por exemplo, \texttt{isfinite} tratado pelo CBMC como retorno arbitrário, que
+exigiu um prelúdio de modelagem) ou de diferença de versão na contagem de
+propriedades, e não de desacordo sobre a existência das violações.}
+
+\begin{table}[!htb]
+\centering
+\caption{\corr{Correspondência de opções entre ESBMC e CBMC~5.95 (com as diferenças)}}
+\label{tab:equivalencia-opcoes}
+\footnotesize
+\begin{tabular}{|>{\raggedright\arraybackslash}p{6.5cm}|>{\raggedright\arraybackslash}p{7.0cm}|}
+\hline
+\textbf{ESBMC} & \textbf{CBMC} \\
+\hline
+\corr{checagens padrão (limites, ponteiros, divisão por zero)} & \corr{\texttt{--bounds-check --pointer-check} (a divisão por zero não foi habilitada no CBMC)} \\
+\hline
+\corr{\texttt{--overflow-check}} & \corr{\texttt{--signed-overflow-check}; nos candidatos adicionais, também \texttt{--unsigned-overflow-check}, sem equivalente na invocação do ESBMC} \\
+\hline
+\corr{com \textit{unwinding assertions} (padrão) / \texttt{--no-unwinding-assertions}} & \corr{\texttt{--unwinding-assertions} / padrão} \\
+\hline
+\corr{\textit{solver} Boolector ou Z3} & \corr{MiniSat (padrão)} \\
+\hline
+\end{tabular}
+\end{table}
+
+
+\section{Resumo}
+\label{sec:resumo-metodologia}
+
+Este capítulo descreveu a metodologia aplicada ao PX4 Autopilot com o ESBMC: oito etapas, duas campanhas e 22 módulos distintos. Partiu-se dos critérios de seleção dos módulos e da abstração das dependências de \textit{hardware} e do NuttX; seguiram-se a definição das propriedades de segurança, a configuração do verificador e a análise dos contraexemplos, com conferência contra o código de produção, validação cruzada com o CBMC e verificação de correções. O GPS uBlox ilustrou o fluxo da primeira campanha. A segunda ampliou a análise para dez módulos complementares e passou a executar o código original sob sanitizadores. Os resultados quantitativos, a classificação e a discussão dos achados ficam no Capítulo~\ref{cap:experimentos}.

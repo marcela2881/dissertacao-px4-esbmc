@@ -1,0 +1,157 @@
+\chapter{Introdução}
+\label{cap:introducao}
+
+Os Veículos Aéreos Não Tripulados (VANTs) são empregados em atividades como monitoramento ambiental, agricultura de precisão, inspeção de infraestruturas críticas e operações de busca e salvamento~\cite{Wanner2024,Siddiqi2022}. A ampliação dessas aplicações está associada aos avanços tecnológicos e à redução dos custos dos equipamentos. Em todos esses contextos, a operação dos veículos depende de sistemas de controle embarcados confiáveis e seguros~\cite{Mohsan2023}. Falhas nesses sistemas podem causar a perda do equipamento e, conforme as condições da operação, representar riscos às pessoas e ao meio ambiente~\cite{Wanner2024}.
+
+Essa preocupação é particularmente relevante em missões realizadas em regiões remotas. No monitoramento ambiental da Amazônia, por exemplo, uma falha durante o voo pode resultar na perda de um equipamento de difícil recuperação e interromper uma coleta de dados cuja repetição nem sempre é possível. Esta pesquisa está vinculada ao projeto SAGRES, que utiliza VANTs em operações dessa natureza. Nesse cenário, avaliar o comportamento do firmware responsável pelo controle de voo é uma medida importante para identificar possíveis problemas antes da utilização dos equipamentos em campo.
+
+Entre as plataformas empregadas no desenvolvimento de sistemas de controle de voo está o PX4 Autopilot, uma solução de código aberto implementada em C e C++~\cite{PX4_GitHub}. Em projetos de grande porte, atividades como testes e revisão de código são fundamentais para avaliar a qualidade do software. No entanto, essas práticas exercitam cenários previamente definidos e não garantem a análise de todos os comportamentos possíveis~\cite{Godefroid2005}. Assim, falhas relacionadas a combinações específicas de entradas, condições extremas ou limites de operação podem permanecer sem identificação.
+
+Entre os problemas relevantes para esse tipo de sistema estão os \textit{overflows} aritméticos, os acessos inválidos à memória e as violações de limites estabelecidos para sensores. Para investigar situações dessa natureza, esta pesquisa utiliza a técnica de \textit{Bounded Model Checking} (BMC). O BMC analisa sistematicamente as execuções representadas no modelo até um limite de desenrolamento previamente estabelecido. Quando uma propriedade é violada dentro desse limite, o verificador pode produzir um contraexemplo, isto é, uma sequência de execução que evidencia a violação no modelo~\cite{Biere1999}. Dessa forma, a técnica permite examinar combinações de entradas e condições que podem não estar contempladas nos testes tradicionais~\cite{Biere1999}.
+
+%% LC: frase apoiada em Biere1999, no lugar de Beyer2022 (que descreve a história e as ferramentas, sem comparar BMC com testes).
+
+
+Os resultados do BMC dependem das propriedades especificadas, da representação das dependências do programa e do limite de desenrolamento adotado. Portanto, a ausência de contraexemplos significa que não foram encontradas violações nas condições analisadas, mas não demonstra, por si só, que o programa esteja livre de defeitos. Essa limitação é especialmente importante em sistemas embarcados, nos quais dependências de \textit{hardware} e componentes externos precisam ser representados para que os módulos possam ser analisados isoladamente.
+
+A verificação é realizada com o ESBMC (\textit{Efficient SMT-Based Context-Bounded Model Checker})~\cite{Cordeiro2012}, ferramenta que oferece suporte às linguagens C e C++, utilizadas no desenvolvimento do PX4. Sua escolha considera o suporte a construções modernas de C++, a integração com diferentes solvers SMT e a experiência do grupo de pesquisa com a ferramenta~\cite{Song2024}. Entre os solvers disponíveis estão Z3~\cite{deMoura2008}, Boolector~\cite{Brummayer2009}, cvc5~\cite{Barbosa2022} e Bitwuzla~\cite{Niemetz2023}.
+
+Outras ferramentas também foram consideradas. O LLBMC opera sobre a representação intermediária do LLVM e exige uma cadeia de compilação compatível~\cite{Merz2012}, ao passo que o ESBMC processa C++ por meio de um \textit{front-end} baseado na AST do Clang~\cite{Song2024}, o que pesou na escolha para o PX4, escrito em C++17. O CBMC foi mantido como ferramenta complementar, usado para confrontar resultados específicos.
+
+Como os contraexemplos produzidos pelo verificador se referem ao modelo analisado, sua interpretação exige uma etapa de triagem. A violação de uma propriedade demonstra que as condições codificadas permitem determinada execução no modelo, mas não comprova, isoladamente, que o mesmo comportamento ocorra na implementação de produção. Por esse motivo, esta dissertação distingue o resultado da verificação da avaliação de sua correspondência com o código original.
+
+%% LC: categoria 'falso positivo de modelagem' ampliada com duas causas (guarda omitida e pre-condicao ampla); VAM deixa de ser categoria de triagem. Definicoes completas na Secao sec:contraexemplos (Cap. 4).
+Para tornar essa distinção explícita, os candidatos são classificados em categorias definidas na Seção~\ref{sec:contraexemplos}. Um \emph{falso positivo de modelagem} é uma violação que decorre de diferença entre o modelo e o código de produção, seja por uma guarda que o \textit{harness} omitiu, seja por uma pré-condição ampla demais. Uma \emph{especificação disputada} é uma propriedade violada cuja interpretação, apoiada na documentação do fabricante, os mantenedores não reconhecem como requisito. Um \emph{defeito reproduzido no código de produção} é um problema cuja ocorrência foi obtida na implementação original, e só se torna \emph{defeito confirmado} quando os mantenedores o reconhecem. Neste texto, \textit{harness} é o programa que instancia o trecho sob verificação, fornece entradas não determinísticas e as propriedades a avaliar, e substitui dependências externas por \textit{stubs}.
+
+Os casos do GPS uBlox e do BMI088 ilustram essa distinção entre violação no modelo e problema reproduzido no código de produção. No primeiro, a análise do código original e a prova indutiva apresentada nesta dissertação demonstraram que o estado violador admitido pelo \textit{harness} não ocorre no driver de produção, levando à classificação como falso positivo por pré-condição ampla (Seções~\ref{sec:caso-gps} e~\ref{subsec:gps-inducao}). No segundo, o candidato relacionado ao contador de FIFO foi classificado como falso positivo por guarda omitida, pois o \textit{harness} não reproduzia uma condição de proteção existente no driver (Seção~\ref{subsec:imu-fifo}). Já a observação relacionada à temperatura do BMI088 foi classificada como especificação disputada. Esses casos reforçam a necessidade de confrontar os contraexemplos com a implementação real.
+
+Essa necessidade tem uma medida concreta nesta pesquisa. Os \textit{harnesses} da primeira campanha são, em sua maior parte, modelos escritos para a verificação: apenas $2{,}4\,\%$ de suas linhas de código coincidem com linhas do PX4 (Tabela~\ref{tab:linhas-extraidas}). Os vereditos dessa campanha valem, portanto, para o modelo, e a conclusão sobre cada driver depende da conferência com o código de produção.
+
+A aplicação do BMC ao PX4 considera um conjunto delimitado de módulos do ramo \textit{main}, no commit \texttt{8be2590c15}. O propósito não é verificar integralmente o firmware, mas avaliar componentes selecionados segundo sua relevância operacional, sua representatividade na arquitetura e a possibilidade de isolá-los para análise. As etapas do procedimento são apresentadas na Seção~\ref{sec:delimitacao}.
+
+%% LC: sete -> oito classes de entrada; a Tabela tab:modulos esta no capitulo de resultados (cap:experimentos).
+A amostra principal reúne 12 módulos, distribuídos em oito classes de entrada do sistema de controle de voo, desde sensores seriais até componentes relacionados à estimação de estado. A composição da amostra é apresentada no Capítulo~\ref{cap:experimentos}, na Tabela~\ref{tab:modulos}. A seleção também considerou a possibilidade de isolar cada módulo por meio de \textit{stubs}, condição que facilita a verificação, mas pode introduzir viés na composição da amostra. Essa limitação é discutida na Seção~\ref{sec:ameacas-validade}.
+
+Diante desse contexto, a pesquisa busca responder à seguinte questão: é viável aplicar \textit{Bounded Model Checking} a um firmware de controle de voo de porte industrial, com tempo de máquina por verificação de até 120~s, limiar adotado neste trabalho (Capítulo~\ref{cap:metodologia}), produzindo evidências auditáveis sobre propriedades de segurança relacionadas à memória e à aritmética, respeitados os limites do modelo e do desenrolamento?
+
+%% LC: pergunta restrita ao tempo de maquina, com limiar de 120 s (criterio do trabalho); esforco humano declarado fora da pergunta.
+\corr{O esforço humano (escrever \textit{harnesses}, triar contraexemplos e conferir o código de produção) não faz parte da pergunta: não foi medido, e o Capítulo~\ref{cap:conclusao} o declara como limitação.}
+
+
+%% LC: acrescentada a QE4 (eficacia: defeitos reproduzidos versus falsos positivos), que a segunda campanha responde; resposta no Cap. de resultados.
+Essa questão é desdobrada em quatro questões experimentais, respondidas no Capítulo~\ref{cap:experimentos}:
+
+\begin{description}[leftmargin=1.5cm, style=nextline]
+\item[\textbf{QE1}] Qual é a latência de verificação por módulo em \textit{hardware} de prateleira?
+
+\item[\textbf{QE2}] Em código que os testes unitários existentes do PX4 não referenciam, o BMC expõe candidatos que sobrevivem à triagem como defeito reproduzido?
+
+\item[\textbf{QE3}] Quais configurações são necessárias para tornar a verificação de cada módulo tratável?
+
+\item[\textbf{QE4}] Como os candidatos identificados se distribuem entre defeitos reproduzidos no código de produção, falsos positivos de modelagem e especificações disputadas?
+\end{description}
+
+%% LC: QE2 reescrita com a mesma redação da Introdução e do Capítulo de resultados (critério: defeito reproduzido após a triagem).
+
+
+\section{Delimitação: método e estudo de caso}
+\label{sec:delimitacao}
+
+A contribuição principal desta pesquisa é uma metodologia de verificação formal para firmware de sistemas críticos. O PX4 Autopilot, no ramo \textit{main} e no commit \texttt{8be2590c15}, constitui o estudo de caso utilizado para aplicar e avaliar o procedimento. Essa distinção permite separar a contribuição metodológica dos resultados obtidos especificamente nessa plataforma.
+
+A metodologia compreende oito etapas. Seis delas são agnósticas ao domínio: seleção de unidades verificáveis (i), execução do verificador (iv), análise dos contraexemplos com conferência do código de produção (v), reporte à comunidade responsável pelo projeto (vi), validação cruzada entre ferramentas e verificação de \textit{patches} (vii), e avaliação da portabilidade entre projetos e da integração contínua (viii). As outras duas etapas são específicas para firmware embarcado: abstração das dependências de \textit{hardware} (ii), para substituir barramentos, sensores e chamadas ao sistema operacional de tempo real; e especificação de propriedades derivadas de \textit{datasheets} (iii), traduzindo limites definidos pelos fabricantes em asserções sobre variáveis do programa. O procedimento completo é apresentado no Capítulo~\ref{cap:metodologia}, Figura~\ref{fig:metodologia-visao-geral}.
+
+Embora a estrutura metodológica possa ser adaptada a outros sistemas, essa transferência não foi demonstrada em diferentes domínios nesta pesquisa. As evidências concentram-se no estudo de caso do PX4 e em uma replicação mínima da lógica equivalente no ArduPilot, descrita na Etapa~viii do Capítulo~\ref{cap:metodologia}. A aplicação a sistemas industriais, automotivos ou dispositivos médicos exigiria adaptar as dependências abstraídas e as propriedades às características de cada sistema.
+
+A avaliação experimental foi organizada em duas campanhas. A primeira abrange os 12 módulos da amostra principal, analisados com \textit{harnesses} e \textit{stubs}. A segunda aplica o mesmo procedimento a dez módulos complementares: oito módulos adicionais do PX4, o driver RoboClaw e o driver \texttt{batmon}. Seu propósito é examinar a aplicação do método além da amostra principal. Os resultados dessa campanha são apresentados separadamente, pois não integram as tabelas consolidadas da primeira campanha nem os resultados do artigo derivado. Além disso, o driver \texttt{batmon} foi analisado em um \textit{commit} posterior do ramo \textit{main} (\texttt{c9b9e4e25e}).
+
+\section{Objetivos}
+\label{sec:objetivos}
+
+O objetivo geral desta pesquisa é desenvolver e avaliar uma metodologia de verificação formal baseada em \textit{Bounded Model Checking} para identificar e triar candidatos a violações de propriedades de segurança em módulos críticos do firmware PX4 Autopilot, utilizando o ESBMC como ferramenta principal.
+
+Para alcançar esse objetivo, foram definidos três objetivos específicos, relacionados às questões experimentais:
+
+\begin{description}[leftmargin=1.5cm, style=nextline, font=\normalfont\bfseries]
+
+\item[O1] Propor uma metodologia sistemática e replicável para a verificação formal de firmware embarcado em C/C++, contemplando a seleção de módulos, a abstração das dependências de \textit{hardware}, a especificação de propriedades de segurança derivadas de \textit{datasheets} e a análise dos contraexemplos gerados pelo ESBMC~\cite{Cordeiro2012}. Esse objetivo está relacionado principalmente à \textbf{QE3}.
+
+\item[O2] Aplicar a metodologia ao PX4 Autopilot em duas campanhas experimentais, verificando módulos de diferentes naturezas e classificando os candidatos encontrados como falsos positivos de modelagem, especificações disputadas ou defeitos reproduzidos no código de produção. Os achados também são submetidos à avaliação da comunidade PX4, por meio do reporte de contraexemplos e de propostas de correção. Esse objetivo está relacionado à \textbf{QE2} e à \textbf{QE4}.
+
+\item[O3] Avaliar a viabilidade da abordagem por meio da medição do tempo de verificação de cada módulo e do registro das configurações necessárias para tornar a análise tratável. Esse objetivo está relacionado à \textbf{QE1} e à \textbf{QE3}.
+
+\end{description}
+
+A Tabela~\ref{tab:rastreabilidade} relaciona os objetivos específicos às etapas da metodologia, aos resultados utilizados em sua avaliação e às respectivas questões experimentais.
+
+%% LC: coluna Resultados agora indica a secao, tabela ou figura que evidencia cada objetivo, incluindo a segunda campanha.
+\begin{table}[H]
+\centering
+\caption[Rastreabilidade entre objetivos, metodologia, resultados e questões]{Rastreabilidade entre objetivos, metodologia, resultados e questões experimentais.}
+\label{tab:rastreabilidade}
+\footnotesize
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Objetivo} & \textbf{Metodologia} &
+\textbf{Resultados} & \textbf{Questão} \\
+\midrule
+O1 & Cap.~\ref{cap:metodologia} (etapas i--viii) &
+Tab.~\ref{tab:resultados} e Tab.~\ref{tab:desfechos-segunda} & QE3 \\
+O2 & Seções~\ref{sec:selecao-modulos} e
+\ref{sec:caso-gps} &
+Seç.~\ref{sec:caso-gps}, Tab.~\ref{tab:desfechos-segunda} e Seç.~\ref{subsec:validacao-bancada} & QE2, QE4 \\
+O3 & Cap.~\ref{cap:metodologia} (etapa iv) &
+Tab.~\ref{tab:resultados}, Fig.~\ref{fig:visao-resultados} e Seç.~\ref{sec:config-experimental} & QE1, QE3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Justificativa}
+\label{sec:justificativa}
+
+A verificação de software embarcado precisa considerar as restrições de memória, processamento e tempo de resposta impostas pelo ambiente de execução~\cite{Mzid2024}. Nos alvos do PX4 considerados nesta pesquisa, o NuttX é utilizado em modo \textit{flat}, no qual não há isolamento de memória entre os componentes da aplicação. Embora os microcontroladores STM32 disponham de unidade de proteção de memória (MPU), sua utilização depende dos modos \textit{protected} ou \textit{kernel} do NuttX, e não do modo \textit{flat} adotado nos alvos analisados~\cite{NuttX}. Essa configuração torna pertinente investigar possíveis violações de propriedades de memória e aritmética nos módulos do sistema de controle de voo.
+
+Nesse contexto, o BMC oferece uma forma complementar de analisar comportamentos que podem não ser exercitados pelos testes tradicionais. Como seus resultados dependem das propriedades especificadas e da fidelidade do modelo, a inspeção dos contraexemplos e a conferência com o código de produção são partes necessárias do processo.
+
+A pesquisa também se justifica por sua relação com o projeto SAGRES, voltado ao monitoramento ambiental em regiões remotas da Amazônia. Nessas localidades, a recuperação de equipamentos pode ser difícil e a interrupção de uma missão pode comprometer a continuidade da coleta de dados. Investigar propriedades de segurança do firmware antes da utilização operacional dos VANTs contribui para avaliar possíveis problemas nos componentes responsáveis pelo controle de voo.
+
+Quanto ao contexto regulatório, no Brasil, o enquadramento de uma operação em linha de visada visual (VLOS) ou além dela (BVLOS) é estabelecido pela ICA~100-40 do DECEA~\cite{DECEA_ICA10040} e depende das características de cada operação, e não apenas de ela ocorrer em região remota. Para esta pesquisa, o que importa é a dificuldade de acesso e de recuperação do equipamento, qualquer que seja o regime.
+
+%% LC: referencia atualizada para a edicao de 2026 (Portaria 2.094/DNOR8, em vigor desde 1/7/2026); definicoes de VLOS e BVLOS conferidas no texto das duas edicoes em 29/12/2026: sem mudanca de conteudo (a de 2023 acrescenta ao VLOS a clausula sobre as responsabilidades de afastamento e de evitar colisoes, que a de 2026 nao repete na definicao).
+
+
+Por fim, a documentação do procedimento e dos artefatos experimentais permite que outros pesquisadores examinem e reproduzam as etapas realizadas. A contribuição não consiste em garantir a segurança integral do sistema ou eliminar todos os defeitos, mas em oferecer um processo sistemático para selecionar módulos, instrumentá-los, verificar propriedades delimitadas e analisar as evidências produzidas.
+
+\section{Contribuições Científicas}
+\label{sec:contribuicoes}
+
+Este trabalho apresenta cinco contribuições principais. As três primeiras estão relacionadas à primeira campanha e correspondem, em conteúdo, às contribuições do artigo derivado~\cite{Rodrigues2026}. A demonstração formal de que o estado violador do GPS não é alcançável no driver de produção, incluída na terceira contribuição, constitui um resultado adicional desta dissertação. A quarta contribuição apresenta a investigação complementar realizada na segunda campanha, e a quinta disponibiliza os artefatos para reprodução.
+
+\begin{enumerate}
+
+\item \textbf{Metodologia de verificação em oito etapas:} definição de um procedimento para a verificação formal de firmware, com seis etapas agnósticas ao domínio e duas específicas para sistemas embarcados: abstração das dependências de \textit{hardware} e especificação de propriedades derivadas de \textit{datasheets}. O procedimento também contempla a validação cruzada entre ferramentas e a verificação de \textit{patches} (Capítulo~\ref{cap:metodologia}).
+
+\item \artigo{\textbf{Evidência experimental delimitada pelo modelo:} os \textit{harnesses} de dez módulos do PX4 foram verificados sem violações das propriedades instrumentadas de segurança de memória e de \textit{overflow} aritmético, até o limite de desenrolamento adotado. O tempo total da campanha com os 12 módulos foi de aproximadamente 159 segundos, ou 94 segundos quando desconsiderado o GPS uBlox (Capítulo~\ref{cap:experimentos}).}
+
+\item \novo{\textbf{Triagem documentada dos achados da primeira campanha:} classificação dos três contraexemplos produzidos em dois módulos, com dois falsos positivos de modelagem e uma especificação disputada. No GPS uBlox, a violação no modelo (CWE-191 $\rightarrow$ CWE-195 $\rightarrow$ CWE-787, Issue~\#26866) levou a uma guarda proposta no PR~\#27576; a prova indutiva sobre o laço real de \texttt{dumpGpsData()}, feita com ESBMC e CBMC, mostrou que o estado violador não ocorre no driver de produção, e o candidato foi classificado como falso positivo por pré-condição ampla (Seções~\ref{subsec:patch-gps} e~\ref{subsec:gps-inducao}). No BMI088, o contador de FIFO foi classificado como falso positivo por guarda omitida, e a observação de temperatura (Issue~\#26865, PR~\#27575), também reproduzida no ArduPilot (Issue~\#33272), como especificação disputada, por não ter sido aceita pelos mantenedores.}
+
+\item \novo{\textbf{Segunda campanha: aplicação complementar do método:} aplicação da metodologia a dez módulos complementares, sendo oito módulos adicionais do PX4, o driver RoboClaw e o driver \texttt{batmon}, para avaliar sua aplicação além da amostra principal. No RoboClaw, foi identificado um defeito na rotina de terminação de voo: o driver envia ao controlador do motor valores de byte superiores a 127, fora da faixa aceita pelo protocolo de comunicação. A ocorrência foi reproduzida por \textit{replay} no código original e observada em bancada, em uma Pixhawk~6X~RT com o controlador de motores emulado. O defeito do driver do sensor de vento FT7 também foi observado em bancada, antes e depois da correção. No \texttt{batmon}, foi identificada uma escrita fora dos limites do arranjo \texttt{voltage\_cell\_v[14]} quando a contagem de células atinge 16, no \textit{commit} \texttt{c9b9e4e25e}. Quatro dos sete defeitos reproduzidos já eram públicos quando a campanha foi executada (três corrigidos pelo projeto em setembro de 2026 e o \texttt{sumd}, relatado por terceiro em 8/10), e redescobri-los valida o método. Os achados novos são o RoboClaw e o \texttt{batmon}, que aguardavam triagem dos mantenedores no fechamento do texto, e o \texttt{MicroStrain}, de impacto desprezível e não reportado. Os resultados dos oito módulos adicionais, incluindo defeitos já corrigidos, candidatos ainda não corrigidos, falsos positivos e casos sem violação, são detalhados no Capítulo~\ref{cap:experimentos}.}
+
+\item \artigo{\textbf{Artefato público para reprodução:} disponibilização dos \textit{harnesses}, dos registros de execução e dos \textit{scripts} utilizados na pesquisa, permitindo a consulta e a reprodução dos experimentos (\url{https://github.com/marcela2881/dissertacao-px4-esbmc}; Zenodo, DOI \texttt{10.5281/zenodo.23282236}).}
+
+\end{enumerate}
+
+\lc{As pastas de novembro citadas no texto (\texttt{fifo\_guardas}, \texttt{baseline\_cppcheck}, \texttt{roboclaw\_uninit}, \texttt{evidencia\_segunda\_campanha}) estão só em um \textit{branch} de trabalho. Leve-as ao \texttt{main}, crie uma \textit{tag}, arquive nova versão no Zenodo e cite essa versão.}
+
+
+%% LC: descoberta separada de redescoberta na quarta contribuição (quatro dos sete defeitos já eram públicos; achados novos: RoboClaw, batmon e MicroStrain).
+
+
+\section{Organização do Trabalho}
+\label{sec:organizacao}
+
+A dissertação está organizada em seis capítulos. O Capítulo~\ref{cap:fundamentacao} apresenta os conceitos de verificação formal, \textit{model checking}, \textit{bounded model checking}, solvers SMT, ESBMC e a arquitetura do PX4 Autopilot. O Capítulo~\ref{cap:relacionados} discute trabalhos relacionados à verificação formal em sistemas embarcados e veículos autônomos.
+
+O Capítulo~\ref{cap:metodologia} descreve o procedimento adotado, incluindo os critérios de seleção dos módulos, a criação de \textit{stubs}, a definição das propriedades de segurança e a configuração do ESBMC. O Capítulo~\ref{cap:experimentos} apresenta os experimentos e seus resultados, incluindo a análise dos contraexemplos, a classificação dos achados e a avaliação da viabilidade da abordagem. Por fim, o Capítulo~\ref{cap:conclusao} reúne as conclusões, as contribuições, as limitações e as possibilidades de trabalhos futuros.
+
+A dissertação inclui ainda três apêndices: o Apêndice~\ref{apend:producoes} registra a produção científica derivada do trabalho; o Apêndice~\ref{apend:harness-gps} apresenta o \textit{harness} do GPS uBlox; e o Apêndice~\ref{apend:contraexemplos} reúne os contraexemplos gerados pelo ESBMC para os três candidatos submetidos à triagem.

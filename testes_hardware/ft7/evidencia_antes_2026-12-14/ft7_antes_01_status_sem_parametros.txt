@@ -1,0 +1,5 @@
+
+NuttShell (NSH) NuttX-11.0.0
+nsh> ft7_technologies status
+ERROR [ft7_technologies] driver not running
+nsh>

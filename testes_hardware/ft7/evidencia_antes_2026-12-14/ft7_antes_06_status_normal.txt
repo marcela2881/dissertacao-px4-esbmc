@@ -1,0 +1,11 @@
+nsh> ft7_technologies status
+ft7_technologies: port: /dev/ttyS5
+ft7_technologies: read: 503 events, 50367957us elapsed, 100135.10us avg, min 100028us max 101767us 221.988us rms
+ft7_technologies: com_err: 0 events
+nsh> ft7_technologies start -d /dev/ttyS5
+WARN  [ft7_technologies] already started
+nsh> ft7_technologies status
+ft7_technologies: port: /dev/ttyS5
+ft7_technologies: read: 552 events, 55274539us elapsed, 100135.03us avg, min 100028us max 101767us 221.824us rms
+ft7_technologies: com_err: 0 events
+nsh>

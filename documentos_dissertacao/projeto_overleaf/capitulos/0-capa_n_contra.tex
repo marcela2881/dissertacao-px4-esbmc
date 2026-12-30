@@ -1,0 +1,207 @@
+\title{Verificação Formal de Módulos Críticos do PX4 Autopilot usando ESBMC}
+
+\foreigntitle{Formal Verification of Critical PX4 Autopilot Modules using ESBMC}
+
+\author{Marcela Alves}{Rodrigues}
+
+\advisor{Prof.}{Lucas Carvalho}{Cordeiro}{D.Sc.}
+
+\socoadvisor{Prof.}{José Reginaldo}{Hughes de Carvalho}{D.Sc.}
+
+\examiner{Prof.}{Raimundo da Silva Barreto}{D.Sc.}
+
+\department{MEE}
+
+\date{12}{2026}
+
+\maketitle
+
+\renewcommand\makefrontpage{%
+  \thispagestyle{empty}
+  \vspace*{\fill}
+  \begin{center}Ficha Catalográfica\end{center}
+  \begin{center}
+  \fbox{\begin{minipage}{110mm}\vspace*{25mm}
+  \vspace*{25mm}\end{minipage}}
+  \end{center}
+  \vspace*{\fill}
+  \clearpage
+  \thispagestyle{empty}
+  \begin{center}FOLHA DE APROVAÇÃO\end{center}
+  \vspace*{10mm}
+  \begin{center}
+  {\large\textbf{Marcela Alves Rodrigues}}\\[8mm]
+  {\large\textbf{Verificação Formal de Módulos Críticos do PX4 Autopilot usando ESBMC}}\\[12mm]
+  \end{center}
+  \begin{center}
+  BANCA EXAMINADORA\\[8mm]
+  Prof. Dr. Lucas Carvalho Cordeiro --- Presidente (Orientador)\\
+  PPGEE --- Universidade Federal do Amazonas (UFAM)\\[6mm]
+  Prof. Dr. Raimundo da Silva Barreto --- Membro\\
+  PPGI --- Universidade Federal do Amazonas (UFAM)\\[6mm]
+  Prof. Dr. Yuri Bessa --- Membro\\
+  PPGEE --- Universidade Federal do Amazonas (UFAM)\\[10mm]
+  \end{center}
+  \vspace*{\fill}
+  \clearpage
+  \thispagestyle{empty}
+  \vspace*{\fill}
+  \mbox{}
+  \vspace*{\fill}
+  \clearpage}
+
+\frontmatter
+
+\chapter*{Agradecimentos}
+\addcontentsline{toc}{chapter}{Agradecimentos}
+
+\begin{flushright}
+\begin{minipage}{0.62\textwidth}
+\raggedleft
+\textit{``Consagre ao Senhor tudo o que você faz,\\
+e os seus planos serão bem-sucedidos.''}\\[1mm]
+Provérbios 16:3
+\end{minipage}
+\end{flushright}
+
+\vspace{1mm}
+
+Sempre acreditei que o amor transforma vidas; ao longo desta trajetória, o
+mestrado me mostrou que o estudo também transforma.
+
+Agradeço ao projeto SAGRES pela oportunidade de integrar uma cooperação tão
+significativa, e estendo meu agradecimento ao Prof. Dr. Lucas Carvalho Cordeiro
+e ao Prof. Dr. José Reginaldo Hughes de Carvalho pela orientação ao longo desta
+pesquisa. Agradeço também à Universidade de Manchester pelo acolhimento durante
+a visita técnica, experiência que ampliou minha formação e enriqueceu este
+trabalho.
+
+Agradeço, por fim, à minha família, que é o meu alicerce. À minha mãe, Maria, e
+à minha avó, Maria, pelo amor e pelo apoio de sempre; e à minha tia Gely, pelo
+carinho e pelo incentivo em cada etapa. De modo especial, agradeço ao meu tio
+Raul, que me inspirou a seguir por esta área e cuja influência foi decisiva para
+que eu chegasse até aqui.
+
+O presente trabalho foi realizado com apoio da Coordenação de Aperfeiçoamento de
+Pessoal de Nível Superior -- Brasil (CAPES) -- Código de Financiamento 001.
+
+\begin{abstract}
+
+Este trabalho avalia a viabilidade de aplicar \textit{Bounded Model Checking} a módulos do PX4 Autopilot, plataforma de código aberto para controle de voo, e propõe uma metodologia para triar os contraexemplos produzidos pelo verificador. Em duas campanhas com o ESBMC, dez dos 12 módulos da primeira foram verificados sem violação das propriedades de segurança de memória e de \textit{overflow}, no modelo e até o limite de desenrolamento adotado, e cada verificação levou menos de 90 segundos. Os três contraexemplos dos outros dois módulos (GPS uBlox e IMU BMI088) foram triados como dois falsos positivos de modelagem e uma especificação disputada; como apenas $2{,}4\,\%$ das linhas desses \textit{harnesses} coincidem com o PX4, seus vereditos valem para o modelo. Na segunda campanha, aplicada a dez módulos complementares sobre o código original, sete tiveram o defeito reproduzido por \textit{replay} sob sanitizadores. Quatro deles já eram públicos quando a campanha foi executada (três corrigidos pelo projeto em setembro de 2026 e um relatado por terceiro), e sua redescoberta valida o método. Os achados novos são o RoboClaw, cujo driver envia à controladora um byte de dados fora da faixa de 0 a 127 do protocolo, observado em bancada numa Pixhawk~6X~RT, e o \texttt{batmon}, com escrita fora dos limites de um arranjo de tensões de célula; ambos aguardavam triagem dos mantenedores no fechamento do texto. O método tem oito etapas: seleção dos módulos, abstração das dependências de \textit{hardware}, especificação de propriedades, execução do verificador, conferência contra o código de produção, reporte, validação cruzada com o CBMC e reprodução em outro autopiloto. Dos achados novos, nenhum havia sido confirmado pelos mantenedores no fechamento do texto.
+
+\noindent
+\textbf{Palavras-chave}: Verificação Formal; PX4 Autopilot; ESBMC; Bounded Model Checking; VANT; Sistemas Embarcados.
+
+%% LC: resumo reduzido a um parágrafo único (NBR 6028), abrindo pelos resultados; método em duas frases.
+
+
+%% LC: redescobertas (quatro dos sete já públicos) separadas dos achados novos (RoboClaw e batmon).
+
+\end{abstract}
+
+\begin{foreignabstract}
+
+This work assesses the feasibility of applying Bounded Model Checking to modules of the PX4 Autopilot, an open-source flight control platform, and proposes a methodology for triaging the counterexamples produced by the verifier. In two campaigns with ESBMC, ten of the 12 modules of the first were verified with no violation of the memory-safety and overflow properties, in the model and up to the adopted unwinding bound, and each verification took less than 90 seconds. The three counterexamples from the other two modules (GPS uBlox and IMU BMI088) were triaged as two modelling false positives and one disputed specification; since only 2.4\% of the lines of these harnesses coincide with PX4 code, their verdicts hold for the model. In the second campaign, applied to ten complementary modules on the original code, seven had the defect reproduced by replay under sanitizers. Four of them were already public when the campaign was run (three fixed by the project in September 2026 and one reported by a third party), and rediscovering them validates the method. The new findings are RoboClaw, whose driver sends the motor controller a data byte outside the protocol range of 0 to 127, observed on a bench with a Pixhawk~6X~RT, and \texttt{batmon}, with an out-of-bounds write to a cell-voltage array; both awaited maintainer triage when the text was closed. The method has eight steps: module selection, abstraction of hardware dependencies, property specification, verifier execution, checking against production code, reporting, cross-validation with CBMC and reproduction on another autopilot. Of the new findings, none had been confirmed by the maintainers when the text was closed.
+
+\noindent
+\textbf{Keywords}: Formal Verification; PX4 Autopilot; ESBMC; Bounded Model Checking; UAV; Embedded Systems.
+\end{foreignabstract}
+
+\chapter*{Declaração de Uso de Inteligência Artificial}
+\addcontentsline{toc}{chapter}{Declaração de Uso de Inteligência Artificial}
+\vspace*{-0.9cm}
+
+{\small
+
+Durante a escrita desta dissertação, foi utilizada a ferramenta de Inteligência Artificial Generativa Claude (Anthropic), em atendimento à Portaria CNPq nº 2.664, de 6 de março de 2026, que institui a Política de Integridade na Atividade Científica do CNPq~\cite{CNPq2026Portaria}\corr{, e em consonância com as recomendações do ICMJE~\cite{ICMJE2026} e da WAME~\cite{WAME2023} sobre a declaração do uso de IA em trabalhos científicos}. O Claude foi empregado entre novembro de 2025 e a conclusão deste trabalho, em versões disponibilizadas pelo fornecedor ao longo do período, como apoio na escrita, na revisão bibliográfica e na parte experimental. Em todas as frentes, a autoria, as decisões técnicas e o conteúdo final permanecem de responsabilidade da autora.
+
+Na escrita, a ferramenta auxiliou na revisão gramatical, na clareza do texto em português e em ajustes pontuais de formatação em LaTeX. Na revisão bibliográfica, o Google Scholar e gerenciadores de referências com recursos de IA foram usados para localizar trabalhos relacionados; toda referência incluída no arquivo \textit{.bib} foi conferida pela autora, após leitura do resumo original, antes de ser citada.
+
+%% LC: conferencia refeita: a autora confirmou em 29/12/2026 a leitura dos resumos originais; Khairullah2022, Mzid2024, Wu2024, Luckcuck2019 e Astree/Polyspace ajustados no texto (cap. 2 e 3); Bernardeschi2023 ajustado para PVS e co-simulacao FMI.
+
+
+Na parte experimental, o uso da ferramenta foi maior, e é descrito separadamente para cada campanha. Na \emph{primeira campanha}, os \textit{harnesses} de verificação foram montados com apoio do Claude, a partir das regras de instrumentação do ESBMC e do código-fonte de cada módulo, e revisados pela autora contra o código do PX4 antes da execução; a ferramenta apoiou também a sintaxe de \textit{assertions}, o uso de valores não determinísticos e a composição dos comandos. Na \emph{segunda campanha}, o Claude apoiou ainda a construção dos \textit{harnesses}, dos programas de \textit{replay} e dos \textit{scripts} de execução, e parte das execuções de 12 e 13/10/2026 foi realizada em ambiente de nuvem operado com a ferramenta; a Tabela~\ref{tab:versoes-segunda} registra a origem de cada resultado. As execuções posteriores, de novembro de 2026, foram feitas pela autora, em sua própria máquina, a partir de \textit{scripts} preparados com apoio da ferramenta. Nas duas campanhas, a definição das propriedades, a decisão sobre a versão final de cada \textit{harness}, a interpretação dos contraexemplos, a classificação de cada achado e o reporte à comunidade são da autora. A conferência dos números contra os registros de execução e a montagem em \LaTeX{} das figuras dos contraexemplos também contaram com a ferramenta. Todo o material gerado com seu apoio foi revisado pela autora, que permanece responsável pelo conteúdo final desta dissertação.
+
+%% LC: uso descrito de forma única e por campanha, coerente com os Capítulos de metodologia e resultados.
+
+
+\par}
+
+\tableofcontents
+
+\cleardoublepage
+\addcontentsline{toc}{chapter}{\listfigurename}
+\listoffigures
+
+\cleardoublepage
+\addcontentsline{toc}{chapter}{\listtablename}
+\listoftables
+
+\chapter*{Lista de Siglas}
+\addcontentsline{toc}{chapter}{Lista de Siglas}
+
+\begin{description}
+\item[ASan]      AddressSanitizer
+\item[AST]     Abstract Syntax Tree
+\item[BDD]     Binary Decision Diagram
+\item[BMC]     Bounded Model Checking
+\item[BSD]     Berkeley Software Distribution
+\item[BVLOS]     Beyond Visual Line of Sight
+\item[CAN]     Controller Area Network
+\item[CAPES]   Coordenação de Aperfeiçoamento de Pessoal de Nível Superior
+\item[CBMC]    C Bounded Model Checker
+\item[CI]      Continuous Integration
+\item[CRC]     Cyclic Redundancy Check
+\item[CTL]     Computation Tree Logic
+\item[CVE]     Common Vulnerabilities and Exposures
+\item[CWE]     Common Weakness Enumeration
+\item[DDS]     Data Distribution Service
+\item[DECEA]     Departamento de Controle do Espaço Aéreo
+\item[DOI]     Digital Object Identifier
+\item[EKF2]    Extended Kalman Filter 2
+\item[ESBMC]   Efficient SMT-Based Context-Bounded Model Checker
+\item[FIFO]    First In, First Out
+\item[GPS]     Global Positioning System
+\item[HAL]     Hardware Abstraction Layer
+\item[I2C]     Inter-Integrated Circuit
+\item[IA]      Inteligência Artificial
+\item[ICA]       Instrução do Comando da Aeronáutica
+\item[IEEE]    Institute of Electrical and Electronics Engineers
+\item[IMU]     Inertial Measurement Unit
+\item[LLVM]    Low Level Virtual Machine
+\item[LoC]     Lines of Code
+\item[LPE]     Local Position Estimator
+\item[LTL]     Linear Temporal Logic
+\item[MAVLink] Micro Air Vehicle Link
+\item[MMU]     Memory Management Unit
+\item[MPU]       Memory Protection Unit
+\item[NaN]       Not a Number
+\item[POSIX]   Portable Operating System Interface
+\item[PPGEE]   Programa de Pós-Graduação em Engenharia Elétrica
+\item[PR]      \textit{Pull Request}
+\item[PWM]     Pulse Width Modulation
+\item[PX4]     PX4 Autopilot
+\item[QE]      Questão Experimental
+\item[RC]      Radio Control
+\item[RTPS]    Real-Time Publish-Subscribe
+\item[SAT]     Satisfiability
+\item[SBESC]   Simpósio Brasileiro de Engenharia de Sistemas Computacionais
+\item[SITL]    Software-in-the-Loop
+\item[SMBus]     System Management Bus
+\item[SMT]     Satisfiability Modulo Theories
+\item[SoC]       State of Charge
+\item[SPI]     Serial Peripheral Interface
+\item[SSA]       Static Single Assignment
+\item[SV-COMP] International Competition on Software Verification
+\item[UART]    Universal Asynchronous Receiver/Transmitter
+\item[UAV]     Unmanned Aerial Vehicle
+\item[UAVCAN]  Uncomplicated Application-level Vehicular Computing and Networking
+\item[UBSan]     UndefinedBehaviorSanitizer
+\item[UBX]     u-blox Binary Protocol
+\item[UNSAT]   Unsatisfiable
+\item[uORB]    micro Object Request Broker
+\item[VANT]    Veículo Aéreo Não Tripulado
+\item[VCC]     Verification Condition
+\item[VLOS]      Visual Line of Sight
+\item[VTOL]    Vertical Take-Off and Landing
+\end{description}
