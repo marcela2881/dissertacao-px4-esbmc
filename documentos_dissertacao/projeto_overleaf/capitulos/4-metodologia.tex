@@ -390,7 +390,7 @@ depois verificada por prova indutiva (Seção~\ref{subsec:gps-inducao}).
 os candidatos alcançáveis dos oito módulos adicionais, do driver da RoboClaw e do
 batmon (Seção~\ref{sec:segunda-campanha}); os programas de \textit{replay} e seus
 registros estão no repositório do trabalho (\texttt{candidatos\_extras\_v5/},
-\texttt{testes\_hardware/roboclaw/} e \texttt{novo\_achado\_batmon/}). Os ensaios em bancada são descritos na Seção~\ref{subsec:validacao-bancada}, e a Figura~\ref{fig:bancada} mostra a montagem usada nos do RoboClaw e do FT7. Registra-se,
+\texttt{testes\_hardware/roboclaw/} e \texttt{novo\_achado\_batmon/}). Os ensaios em bancada são descritos na Seção~\ref{subsec:validacao-bancada}, e as Figuras~\ref{fig:bancada} e~\ref{fig:qgc} mostram a montagem usada nos do RoboClaw e do FT7 e a placa conectada ao QGroundControl. Registra-se,
 como limitação, que o \textit{replay} executável não foi aplicado aos candidatos
 do contador de FIFO e do GPS da primeira campanha, cuja conferência se deu apenas
 por leitura do código de produção; essa diferença de procedimento é retomada nas
@@ -401,6 +401,13 @@ ameaças à validade (Seção~\ref{sec:ameacas-validade}).}
 \includegraphics[width=0.42\linewidth]{figuras/montagem}
 \caption{\corr{Montagem dos ensaios em bancada: Pixhawk~6X~RT com o ESP32 ligado à porta TELEM2.}}
 \label{fig:bancada}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.6\linewidth]{figuras/qground}
+\caption{\corr{Tela de configuração do QGroundControl com a placa conectada: bússolas, giroscópio e acelerômetro no estado \textit{Ready}.}}
+\label{fig:qgc}
 \end{figure}
 
 \subsection{Etapa~(vi) --- Reporte \corr{à} Comunidade PX4}
